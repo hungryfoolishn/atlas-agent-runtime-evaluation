@@ -12,9 +12,9 @@ def build_deepagents_graph(
 ) -> Any:
     """Build the real DeepAgents harness on LangGraph.
 
-    The default filesystem tool suite is explicitly replaced with an empty
-    FilesystemMiddleware, and the default general-purpose subagent is disabled.
-    This evaluation agent therefore exposes only the tools passed by the caller.
+    The default filesystem tool suite is restricted to read_file only, and the
+    default general-purpose subagent is disabled. This evaluation agent therefore
+    exposes only the explicitly passed evaluation tools plus read-only file access.
     Authorization must still be enforced inside each tool/service.
     """
     try:
@@ -25,7 +25,7 @@ def build_deepagents_graph(
             "Install the deepagents optional dependency group to use this adapter"
         ) from exc
 
-    middleware = [FilesystemMiddleware(tools=[])]
+    middleware = [FilesystemMiddleware(tools=["read_file"])]
     return create_deep_agent(
         model=model,
         tools=list(tools),
