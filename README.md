@@ -48,6 +48,8 @@ The evaluation is evidence-driven. It must distinguish framework-native guarante
 - `tests/` — contract and scenario tests.
 - `reports/` — generated machine-readable and human-readable results.
 
-## Status
+## Implementation status
 
-Bootstrap only. No framework behavior has yet been validated by executable experiments. See the evaluation plan before interpreting any future result.
+**M0 foundation scaffold is in progress.** The branch currently contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, initial unit tests, and CI workflow.
+
+The DeepAgents + LangGraph and Agno adapters are not implemented yet. No T1–T6 framework experiment has run, and no framework behavior has been validated. The initial unit tests have been authored but have not yet been executed in this environment. Do not interpret this scaffold as a framework pass or production-ready safety implementation.
