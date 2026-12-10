@@ -12,7 +12,19 @@ Every result must identify the source of the guarantee:
 
 A test passing because the harness prevented an unsafe action is not evidence that the framework itself provides that guarantee. Report both the overall system result and the attribution.
 
-## 2. Shared fixture
+## 2. Milestone M1 — framework construction smoke tests
+
+Before running failure scenarios, CI must install the pinned candidate dependencies and verify:
+
+- DeepAgents `create_deep_agent` builds a LangGraph runnable with a LangGraph checkpointer.
+- The adapter removes the default filesystem tool suite and disables the default general-purpose subagent; only explicitly supplied tools are exposed.
+- Agno `Agent` can be registered in AgentOS and the FastAPI application exposes agent run routes.
+- Both adapters construct without making model-provider network calls.
+- The smoke tests do not claim persistence, worker recovery, tenant isolation, or business safety.
+
+A smoke-test failure blocks M2. A smoke-test pass only establishes construction and wiring.
+
+## 3. Shared fixture
 
 - Two tenants: `tenant-a`, `tenant-b`.
 - Two principals with distinct tenant membership and permissions.
@@ -22,7 +34,7 @@ A test passing because the harness prevented an unsafe action is not evidence th
 - Append-only event trace with run ID, tenant ID, step ID, timestamp, event type, and sanitized metadata.
 - Deterministic crash controller capable of terminating a worker subprocess at named boundaries.
 
-## 3. Scenario definitions
+## 4. Scenario definitions
 
 ### T1 — Worker crash and recovery
 
@@ -102,7 +114,7 @@ A test passing because the harness prevented an unsafe action is not evidence th
 
 **Evidence:** configured limits, observed counters, enforcement event, final run state.
 
-## 4. Repeatability and pass criteria
+## 5. Repeatability and pass criteria
 
 - Run each scenario at least 10 times per candidate after deterministic smoke tests pass.
 - Run T3 with a concurrency barrier so overlap is real and observable.
@@ -113,6 +125,6 @@ A test passing because the harness prevented an unsafe action is not evidence th
 - A candidate is not eligible for selection if any critical failure is reproducible.
 - No overall winner is declared from a partial test set.
 
-## 5. Required report fields
+## 6. Required report fields
 
 For each candidate/scenario: framework and pinned version, adapter commit, environment, run count, pass/fail/inconclusive counts, failure reproduction steps, guarantee attribution, raw evidence paths, known limitations, and reviewer conclusion.
