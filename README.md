@@ -50,6 +50,9 @@ The evaluation is evidence-driven. It must distinguish framework-native guarante
 
 ## Implementation status
 
-**M0 foundation scaffold is in progress.** The branch currently contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, initial unit tests, and CI workflow.
+**M0 completed; M1 implementation is in CI validation.** The branch contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, and two framework adapter factories:
 
-The DeepAgents + LangGraph and Agno adapters are not implemented yet. No T1–T6 framework experiment has run, and no framework behavior has been validated. The initial unit tests have been authored but have not yet been executed in this environment. Do not interpret this scaffold as a framework pass or production-ready safety implementation.
+- DeepAgents + LangGraph: uses the public `create_deep_agent` API, replaces the default filesystem middleware with an empty tool set, disables the default general-purpose subagent, and accepts a LangGraph checkpointer.
+- Agno + AgentOS: builds an Agno Agent and AgentOS FastAPI app; durable queue setup is explicit and defaults to one attempt.
+
+Pinned versions and adapter construction smoke tests are included. GitHub Actions is currently validating the unit and framework-smoke jobs. No T1–T6 failure experiment has run yet. An M1 smoke-test pass will prove only imports, construction, and wiring—not crash durability, exactly-once effects, tenant isolation, or production readiness.
