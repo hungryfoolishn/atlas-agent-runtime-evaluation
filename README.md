@@ -78,7 +78,7 @@ The framework smoke tests use fake chat models only; they never call a model-pro
 
 ## Implementation status
 
-**M0 completed; M1 accepted; M2 Preflight passed (2026-12-10): PostgreSQL persistence, real-process kill/restart, durable queue semantics, effect ledger idempotency — see docs/PREFLIGHT.md and reports/m2/preflight/.** The branch contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, and two framework adapter factories:
+**M0 completed; M1 accepted; M2 Preflight passed (docs/PREFLIGHT.md); T1 formal experiments completed 2026-12-10: 40/40 real process-kill runs PASS (10 per candidate per fault point) — see reports/t1/T1_FINAL_REPORT.md.** The branch contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, and two framework adapter factories:
 
 - DeepAgents + LangGraph: uses the public `create_deep_agent` API, restricts the filesystem middleware to a read_file-only allowlist, disables the default general-purpose subagent via a HarnessProfile (deepagents 0.7.47 mechanism), and accepts a LangGraph checkpointer.
 - Agno + AgentOS: builds an Agno Agent and AgentOS FastAPI app; durable queue setup is explicit and defaults to one attempt.

@@ -1,0 +1,86 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1a-fa89ab57c5-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:43:23.745015+08:00",
+    "completed_at": "2026-12-10 17:43:23.776577+08:00",
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1a-fa89ab57c5",
+      "completed_steps": [
+        "A"
+      ]
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t1-t1a-fa89ab57c5-w1",
+    "status": "PENDING",
+    "started_at": "2026-12-10 17:43:23.747385+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "C",
+    "attempt": 0,
+    "worker_id": "t1-t1a-fa89ab57c5-w1",
+    "status": "PENDING",
+    "started_at": "2026-12-10 17:43:23.748184+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "A",
+    "attempt": 1,
+    "worker_id": "t1-t1a-fa89ab57c5-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:43:25.276091+08:00",
+    "completed_at": null,
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1a-fa89ab57c5"
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 1,
+    "worker_id": "t1-t1a-fa89ab57c5-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:43:25.278243+08:00",
+    "completed_at": "2026-12-10 17:43:25.287322+08:00",
+    "output_hash": "9ab0d91049921a62be7c681fca9df5dd8f13e1f583bbb0a3cf0aefa5e6baf286",
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1a-fa89ab57c5",
+      "completed_steps": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  {
+    "step_id": "C",
+    "attempt": 1,
+    "worker_id": "t1-t1a-fa89ab57c5-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:43:25.288515+08:00",
+    "completed_at": "2026-12-10 17:43:25.297331+08:00",
+    "output_hash": "c82660e34e6f24fddfbb76c02ab470ff886970220bed3040646af36ece9218e9",
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1a-fa89ab57c5",
+      "completed_steps": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  }
+]

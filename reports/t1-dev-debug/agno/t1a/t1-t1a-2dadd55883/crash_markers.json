@@ -1,0 +1,20 @@
+[
+  {
+    "id": 157,
+    "run_id": "t1-t1a-2dadd55883",
+    "worker_id": "t1-t1a-2dadd55883-w1",
+    "attempt": 0,
+    "crash_point": "after_step_a_checkpoint",
+    "operation_id": "step-a",
+    "created_at": "2026-12-10 17:41:19.046232+08:00"
+  },
+  {
+    "id": 158,
+    "run_id": "t1-t1a-2dadd55883",
+    "worker_id": "t1-t1a-2dadd55883-w2",
+    "attempt": 1,
+    "crash_point": "worker_error",
+    "operation_id": "RuntimeError: original queue job not terminal-failed: running",
+    "created_at": "2026-12-10 17:41:20.955074+08:00"
+  }
+]

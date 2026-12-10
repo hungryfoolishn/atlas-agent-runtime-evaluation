@@ -1,0 +1,20 @@
+[
+  {
+    "id": 87,
+    "run_id": "t1-t1b-8a484bc161",
+    "worker_id": "t1-t1b-8a484bc161-w1",
+    "attempt": 0,
+    "crash_point": "during_step_b",
+    "operation_id": "step-b-mid",
+    "created_at": "2026-12-10 17:36:48.505083+08:00"
+  },
+  {
+    "id": 88,
+    "run_id": "t1-t1b-8a484bc161",
+    "worker_id": "t1-t1b-8a484bc161-w2",
+    "attempt": 1,
+    "crash_point": "worker_error",
+    "operation_id": "RuntimeError: step C cannot run: persisted steps missing (have ['A'])",
+    "created_at": "2026-12-10 17:36:49.430122+08:00"
+  }
+]

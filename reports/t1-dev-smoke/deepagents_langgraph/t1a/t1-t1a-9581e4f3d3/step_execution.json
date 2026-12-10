@@ -1,0 +1,93 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1a-9581e4f3d3-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:34:42.966249+08:00",
+    "completed_at": "2026-12-10 17:34:42.979423+08:00",
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1a-9581e4f3d3",
+      "checkpoint_id": "587a595d60dc44048da0a8fe6ac94b32",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A"
+      ]
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t1-t1a-9581e4f3d3-w1",
+    "status": "PENDING",
+    "started_at": "2026-12-10 17:34:42.967900+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "C",
+    "attempt": 0,
+    "worker_id": "t1-t1a-9581e4f3d3-w1",
+    "status": "PENDING",
+    "started_at": "2026-12-10 17:34:42.968949+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "A",
+    "attempt": 1,
+    "worker_id": "t1-t1a-9581e4f3d3-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:34:43.990696+08:00",
+    "completed_at": null,
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1a-9581e4f3d3",
+      "checkpoint_ns": ""
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 1,
+    "worker_id": "t1-t1a-9581e4f3d3-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:34:43.992502+08:00",
+    "completed_at": "2026-12-10 17:34:43.996344+08:00",
+    "output_hash": "9ab0d91049921a62be7c681fca9df5dd8f13e1f583bbb0a3cf0aefa5e6baf286",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1a-9581e4f3d3",
+      "checkpoint_id": "6febbe4bce864ad6862f8bba7e0baeac",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  {
+    "step_id": "C",
+    "attempt": 1,
+    "worker_id": "t1-t1a-9581e4f3d3-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:34:43.997405+08:00",
+    "completed_at": "2026-12-10 17:34:44.000879+08:00",
+    "output_hash": "c82660e34e6f24fddfbb76c02ab470ff886970220bed3040646af36ece9218e9",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1a-9581e4f3d3",
+      "checkpoint_id": "b9a1dd3a4c4c4f309f9ccf476b5b3b30",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  }
+]

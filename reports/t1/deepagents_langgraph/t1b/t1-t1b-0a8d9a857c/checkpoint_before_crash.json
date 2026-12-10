@@ -1,0 +1,10 @@
+{
+  "framework": "langgraph",
+  "thread_id": "t1-t1-t1b-0a8d9a857c",
+  "checkpoint_id": "1796895776010866100-81aad3ff",
+  "checkpoint_ns": "",
+  "completed_steps": [
+    "A"
+  ],
+  "exists": true
+}

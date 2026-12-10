@@ -1,0 +1,66 @@
+{
+  "name": "t1/agno/t1b/t1-t1b-570e1b929f",
+  "run_id": "t1-t1b-570e1b929f",
+  "candidate": "agno",
+  "scenario": "t1b",
+  "verdict": "PASS",
+  "parent_pid": 7004,
+  "worker1": {
+    "worker_id": "t1-t1b-570e1b929f-w1",
+    "pid": 15888,
+    "exited": true,
+    "exit_code": 1,
+    "killed_properly": true,
+    "kill_requested_at": 1796895209.0422595,
+    "marker_created_at": "2026-12-10 17:33:28.859950+08:00"
+  },
+  "queue_evidence": {
+    "job_id": "668e3689-1513-4596-a895-83090d80e635",
+    "status": "failed",
+    "error": "worker lost (t1 formal experiment): terminal per max_attempts=1",
+    "attempt": 1,
+    "max_attempts": 1,
+    "sweep_touched": true,
+    "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+    "reclaimable_after_fail": false
+  },
+  "recovery": {
+    "worker_id": "t1-t1b-570e1b929f-w2",
+    "pid": 21536,
+    "exit_code": 0,
+    "same_run_identity": true
+  },
+  "framework_state_before_recovery": {
+    "framework": "agno",
+    "session_id": "t1-t1-t1b-570e1b929f",
+    "completed_steps": [
+      "A"
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "agno",
+    "session_id": "t1-t1-t1b-570e1b929f",
+    "completed_steps": [
+      "A",
+      "B",
+      "C"
+    ],
+    "exists": true
+  },
+  "run_status": "completed",
+  "assertions": {
+    "worker_killed_by_os": true,
+    "marker_persisted_before_kill": true,
+    "step_a_persisted_before_recovery": true,
+    "recovery_uses_same_run_identity": true,
+    "run_completed": true,
+    "step_a_not_reexecuted": true,
+    "unfinished_steps_not_skipped": true,
+    "interrupted_b_not_completed": true,
+    "recovery_exit_zero": true,
+    "step_b_execution_observable": true,
+    "final_result_correct": true,
+    "agno_job_terminal_failed": true
+  }
+}

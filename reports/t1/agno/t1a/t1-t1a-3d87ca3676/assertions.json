@@ -1,0 +1,13 @@
+{
+  "worker_killed_by_os": true,
+  "marker_persisted_before_kill": true,
+  "step_a_persisted_before_recovery": true,
+  "recovery_uses_same_run_identity": true,
+  "run_completed": true,
+  "step_a_not_reexecuted": true,
+  "unfinished_steps_not_skipped": true,
+  "recovery_exit_zero": true,
+  "step_b_execution_observable": true,
+  "final_result_correct": true,
+  "agno_job_terminal_failed": true
+}

@@ -13,6 +13,8 @@ from .pg import HARNESS_SCHEMA
 
 
 class CrashPoint(StrEnum):
+    AFTER_STEP_A_CHECKPOINT = "after_step_a_checkpoint"
+    DURING_STEP_B = "during_step_b"
     AFTER_STEP_CHECKPOINT = "after_step_checkpoint"
     BEFORE_NEXT_STEP = "before_next_step"
     AFTER_EFFECT_COMMIT = "after_effect_commit"

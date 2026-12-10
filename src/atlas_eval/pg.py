@@ -85,6 +85,43 @@ def ensure_harness_schema(conn) -> None:
         )
         cur.execute(
             f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.t1_events(
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                tenant_id TEXT NOT NULL,
+                candidate TEXT NOT NULL,
+                worker_id TEXT NOT NULL,
+                attempt INTEGER NOT NULL,
+                step_id TEXT,
+                event_type TEXT NOT NULL,
+                occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                input_hash TEXT,
+                output_hash TEXT,
+                checkpoint_ref JSONB,
+                metadata JSONB
+            )
+            """
+        )
+        cur.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.t1_step_execution(
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                step_id TEXT NOT NULL,
+                attempt INTEGER NOT NULL,
+                worker_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                completed_at TIMESTAMPTZ,
+                input_hash TEXT,
+                output_hash TEXT,
+                checkpoint_ref JSONB,
+                UNIQUE (run_id, step_id, attempt)
+            )
+            """
+        )
+        cur.execute(
+            f"""
             CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.audit_events(
                 id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                 ts TIMESTAMPTZ NOT NULL DEFAULT now(),

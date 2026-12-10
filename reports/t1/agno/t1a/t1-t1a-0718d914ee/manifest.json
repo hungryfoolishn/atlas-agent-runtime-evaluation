@@ -1,0 +1,8 @@
+{
+  "run_id": "t1-t1a-0718d914ee",
+  "candidate": "agno",
+  "scenario": "t1a",
+  "tenant_id": "tenant-t1",
+  "crash_point": "after_step_a_checkpoint",
+  "parent_pid": 17892
+}

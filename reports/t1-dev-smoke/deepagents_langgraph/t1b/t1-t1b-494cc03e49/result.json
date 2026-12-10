@@ -1,0 +1,59 @@
+{
+  "name": "t1/deepagents_langgraph/t1b/t1-t1b-494cc03e49",
+  "run_id": "t1-t1b-494cc03e49",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t1b",
+  "verdict": "PASS",
+  "parent_pid": 13368,
+  "worker1": {
+    "worker_id": "t1-t1b-494cc03e49-w1",
+    "pid": 12500,
+    "exited": true,
+    "exit_code": 1,
+    "killed_properly": true,
+    "kill_requested_at": 1796895284.8312407,
+    "marker_created_at": "2026-12-10 17:34:44.803360+08:00"
+  },
+  "queue_evidence": null,
+  "recovery": {
+    "worker_id": "t1-t1b-494cc03e49-w2",
+    "pid": 2164,
+    "exit_code": 0,
+    "same_run_identity": true
+  },
+  "framework_state_before_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-494cc03e49",
+    "checkpoint_id": "1d5f9627e241448bbed478fdbafbcb7c",
+    "checkpoint_ns": "",
+    "completed_steps": [
+      "A"
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-494cc03e49",
+    "checkpoint_id": "beea25c70ebc40ecab11e12b5b02f516",
+    "checkpoint_ns": "",
+    "completed_steps": [
+      "A",
+      "B"
+    ],
+    "exists": true
+  },
+  "run_status": "completed",
+  "assertions": {
+    "worker_killed_by_os": true,
+    "marker_persisted_before_kill": true,
+    "step_a_persisted_before_recovery": true,
+    "recovery_uses_same_run_identity": true,
+    "run_completed": true,
+    "step_a_not_reexecuted": true,
+    "unfinished_steps_not_skipped": true,
+    "interrupted_b_not_completed": true,
+    "recovery_exit_zero": true,
+    "step_b_execution_observable": true,
+    "final_result_correct": true
+  }
+}

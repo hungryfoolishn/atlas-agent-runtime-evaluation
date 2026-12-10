@@ -1,0 +1,10 @@
+{
+  "run_id": "t1-t1a-c8a75a524e",
+  "tenant_id": "tenant-t1",
+  "candidate": "deepagents_langgraph",
+  "scenario_id": "t1/t1a",
+  "worker_id": "t1-t1a-c8a75a524e-w2",
+  "attempt": 1,
+  "crash_points": [],
+  "initial_job_id": null
+}

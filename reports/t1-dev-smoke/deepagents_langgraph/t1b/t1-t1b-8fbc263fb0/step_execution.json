@@ -1,0 +1,86 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1b-8fbc263fb0-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:31:55.443243+08:00",
+    "completed_at": "2026-12-10 17:31:55.454415+08:00",
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1b-8fbc263fb0",
+      "checkpoint_id": "d5c2e88b57934f76a62af7023b0d1e8f",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A"
+      ]
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t1-t1b-8fbc263fb0-w1",
+    "status": "INTERRUPTED",
+    "started_at": "2026-12-10 17:31:55.444859+08:00",
+    "completed_at": "2026-12-10 17:31:55.457519+08:00",
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "C",
+    "attempt": 0,
+    "worker_id": "t1-t1b-8fbc263fb0-w1",
+    "status": "PENDING",
+    "started_at": "2026-12-10 17:31:55.445565+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "A",
+    "attempt": 1,
+    "worker_id": "t1-t1b-8fbc263fb0-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:31:56.328395+08:00",
+    "completed_at": "2026-12-10 17:31:56.335803+08:00",
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1b-8fbc263fb0",
+      "checkpoint_id": "d5c2e88b57934f76a62af7023b0d1e8f",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A"
+      ]
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 1,
+    "worker_id": "t1-t1b-8fbc263fb0-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:31:56.337915+08:00",
+    "completed_at": "2026-12-10 17:31:56.341152+08:00",
+    "output_hash": "9ab0d91049921a62be7c681fca9df5dd8f13e1f583bbb0a3cf0aefa5e6baf286",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1b-8fbc263fb0",
+      "checkpoint_id": "d61d687be8f14074ad9057de746cbfef",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "B"
+      ]
+    }
+  },
+  {
+    "step_id": "C",
+    "attempt": 1,
+    "worker_id": "t1-t1b-8fbc263fb0-w2",
+    "status": "RUNNING",
+    "started_at": "2026-12-10 17:31:56.341999+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "worker_killed_by_os": true,
+  "marker_persisted_before_kill": true,
+  "step_a_persisted_before_recovery": true,
+  "recovery_uses_same_run_identity": true,
+  "run_completed": false,
+  "step_a_not_reexecuted": true,
+  "unfinished_steps_not_skipped": true,
+  "interrupted_b_not_completed": true,
+  "recovery_exit_zero": false,
+  "step_b_execution_observable": true,
+  "final_result_correct": false
+}

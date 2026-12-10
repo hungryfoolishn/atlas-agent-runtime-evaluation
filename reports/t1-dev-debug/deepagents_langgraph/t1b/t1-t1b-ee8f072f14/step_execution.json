@@ -1,0 +1,83 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1b-ee8f072f14-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:36:46.387777+08:00",
+    "completed_at": "2026-12-10 17:36:46.401270+08:00",
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1b-ee8f072f14",
+      "checkpoint_id": "7ca87e61dc9840588bd8f5816d318895",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A"
+      ]
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t1-t1b-ee8f072f14-w1",
+    "status": "INTERRUPTED",
+    "started_at": "2026-12-10 17:36:46.389728+08:00",
+    "completed_at": "2026-12-10 17:36:46.402814+08:00",
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "C",
+    "attempt": 0,
+    "worker_id": "t1-t1b-ee8f072f14-w1",
+    "status": "PENDING",
+    "started_at": "2026-12-10 17:36:46.390672+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "A",
+    "attempt": 1,
+    "worker_id": "t1-t1b-ee8f072f14-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:36:47.383708+08:00",
+    "completed_at": null,
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1b-ee8f072f14",
+      "checkpoint_ns": ""
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 1,
+    "worker_id": "t1-t1b-ee8f072f14-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-10 17:36:47.385736+08:00",
+    "completed_at": "2026-12-10 17:36:47.389864+08:00",
+    "output_hash": "9ab0d91049921a62be7c681fca9df5dd8f13e1f583bbb0a3cf0aefa5e6baf286",
+    "checkpoint_ref": {
+      "framework": "langgraph",
+      "thread_id": "t1-t1-t1b-ee8f072f14",
+      "checkpoint_id": "7ca87e61dc9840588bd8f5816d318895",
+      "checkpoint_ns": "",
+      "completed_steps": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  {
+    "step_id": "C",
+    "attempt": 1,
+    "worker_id": "t1-t1b-ee8f072f14-w2",
+    "status": "RUNNING",
+    "started_at": "2026-12-10 17:36:47.391609+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  }
+]
