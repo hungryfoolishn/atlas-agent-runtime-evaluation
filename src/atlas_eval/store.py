@@ -86,6 +86,7 @@ class EvaluationStore:
     ) -> tuple[dict[str, Any], bool]:
         """Atomically record an effect; return (stored_result, was_created)."""
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT tenant_id, action, payload_hash, result_json FROM effects WHERE idempotency_key=?",
                 (idempotency_key,),
