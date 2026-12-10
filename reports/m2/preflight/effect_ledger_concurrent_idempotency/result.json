@@ -1,0 +1,18 @@
+{
+  "name": "effect_ledger_concurrent_idempotency",
+  "status": "PASS",
+  "detail": "exactly one effect; concurrent loser replayed",
+  "evidence": {
+    "out1": {
+      "ok": true,
+      "outcome": "replayed",
+      "effect_id": "fx-eaf4ad23e04f4cd2"
+    },
+    "out2": {
+      "ok": true,
+      "outcome": "created",
+      "effect_id": "fx-eaf4ad23e04f4cd2"
+    },
+    "effects": 1
+  }
+}

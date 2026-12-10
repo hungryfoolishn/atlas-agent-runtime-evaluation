@@ -1,0 +1,18 @@
+{
+  "run_id": "m2-4c7a18d714e3",
+  "tenant_id": "tenant-agno-73385c",
+  "operation_id": "op-investigate-1",
+  "idempotency_key": "tenant-agno-73385c:refund:A-1001",
+  "action": "simulate_refund",
+  "payload_hash": "f31b0cc81c454350dc0fa2715733e4ca7968c9618428dfd8785489143b0ef58c",
+  "result": {
+    "refund_id": "R-A-1001",
+    "executed": true
+  },
+  "worker_id": "m2-4c7a18d714e3-w0",
+  "attempt": 0,
+  "candidate": "agno",
+  "crash_points": [
+    "after_step_checkpoint"
+  ]
+}

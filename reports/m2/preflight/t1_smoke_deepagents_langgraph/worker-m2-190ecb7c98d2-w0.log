@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\src\atlas_eval\worker_proc.py", line 251, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\src\atlas_eval\worker_proc.py", line 145, in main
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'reports\\m2\\preflight\\t1_smoke_deepagents_langgraph\\worker-m2-190ecb7c98d2-w0-config.json'

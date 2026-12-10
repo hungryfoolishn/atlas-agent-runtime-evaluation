@@ -1,0 +1,16 @@
+{
+  "name": "effect_ledger_payload_conflict",
+  "status": "PASS",
+  "detail": "same key, different payload -> rejected",
+  "evidence": {
+    "first": {
+      "ok": true,
+      "outcome": "created",
+      "effect_id": "fx-9e18e0edd2374d41"
+    },
+    "second": {
+      "ok": true,
+      "outcome": "conflict_rejected"
+    }
+  }
+}

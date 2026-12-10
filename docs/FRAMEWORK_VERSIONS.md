@@ -52,3 +52,11 @@ M1 verifies imports, construction, and API/graph wiring. It does not establish:
 - server-side budget enforcement.
 
 Those are the purpose of M2–M5.
+
+## M2 preflight persistence baseline (2026-12-10)
+
+| Component | Pin | Role |
+|---|---:|---|
+| langgraph-checkpoint-postgres | 3.2.1 | Postgres checkpointer for candidate A (2.0.x conflicts with langgraph-checkpoint>=4.3 required by langgraph 1.3.1) |
+| psycopg[binary] | 3.3.10 | PostgreSQL driver for LangGraph checkpointer, Agno PostgresDb and harness ledger |
+| PostgreSQL (test instance) | 16.16 | Unified durable store: framework state, harness effect ledger, crash markers |

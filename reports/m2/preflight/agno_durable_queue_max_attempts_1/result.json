@@ -1,0 +1,13 @@
+{
+  "name": "agno_durable_queue_max_attempts_1",
+  "status": "PASS",
+  "detail": "worker loss -> terminal failed; no auto replay",
+  "evidence": {
+    "ok": true,
+    "retry_or_fail_status": "failed",
+    "final_status": "failed",
+    "final_error": "worker lost (preflight)",
+    "reclaimable_after_fail": false,
+    "max_attempts": 1
+  }
+}

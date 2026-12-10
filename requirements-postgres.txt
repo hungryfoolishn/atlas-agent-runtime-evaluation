@@ -1,0 +1,3 @@
+# M2 preflight persistent-layer dependencies (Python 3.11, langgraph 1.3.1 compatible)
+langgraph-checkpoint-postgres==3.2.1
+psycopg[binary]==3.3.10

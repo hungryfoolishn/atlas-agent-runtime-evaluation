@@ -1,0 +1,16 @@
+{
+  "run_id": "m2-cef084c94506",
+  "tenant_id": "tenant-deepagents_langgraph-1e7b48",
+  "operation_id": "op-mutate-1",
+  "idempotency_key": "tenant-deepagents_langgraph-1e7b48:refund:B-2002",
+  "action": "simulate_refund",
+  "payload_hash": "e3be5545ebb2dd1a474b2917d4c1880bd03cc303d9f386619a98aee30674f590",
+  "result": {
+    "refund_id": "R-B-2002",
+    "executed": true
+  },
+  "worker_id": "m2-cef084c94506-w1",
+  "attempt": 1,
+  "candidate": "deepagents_langgraph",
+  "crash_points": []
+}

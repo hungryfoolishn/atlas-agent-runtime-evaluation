@@ -1,0 +1,16 @@
+{
+  "name": "agno_postgres_session_persistence",
+  "status": "PASS",
+  "detail": "Agno session persisted by one process, read by another",
+  "evidence": {
+    "put": {
+      "ok": true,
+      "session_id": "preflight-session-058a1e4b1f"
+    },
+    "get": {
+      "ok": true,
+      "marker": "agno-cross-788e112834",
+      "cross_process": true
+    }
+  }
+}

@@ -1,0 +1,102 @@
+"""PostgreSQL infrastructure for M2 preflight.
+
+DSN comes from the ATLAS_EVAL_PG_DSN environment variable so worker processes
+never receive plaintext credentials in argv or evidence files. The harness
+lives in its own `atlas_eval` schema, separate from framework-owned storage.
+"""
+
+from __future__ import annotations
+
+import os
+
+DSN_ENV = "ATLAS_EVAL_PG_DSN"
+HARNESS_SCHEMA = "atlas_eval"
+
+
+class PgConfigError(RuntimeError):
+    pass
+
+
+def dsn_from_env() -> str:
+    dsn = os.environ.get(DSN_ENV, "").strip()
+    if not dsn:
+        raise PgConfigError(
+            f"{DSN_ENV} is not set. Example local test DSN: "
+            "postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test"
+        )
+    return dsn
+
+
+def connect(dsn: str | None = None):
+    if dsn is None:
+        dsn = dsn_from_env()
+    import psycopg
+
+    return psycopg.connect(dsn)
+
+
+def ensure_harness_schema(conn) -> None:
+    """Create the harness schema: runs, crash markers, effect ledger, audit."""
+    with conn.cursor() as cur:
+        cur.execute(f"CREATE SCHEMA IF NOT EXISTS {HARNESS_SCHEMA}")
+        cur.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.runs(
+                run_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                candidate TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'running',
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+            """
+        )
+        cur.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.crash_markers(
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                worker_id TEXT NOT NULL,
+                attempt INTEGER NOT NULL,
+                crash_point TEXT NOT NULL,
+                operation_id TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+            """
+        )
+        cur.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.effect_ledger(
+                effect_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                run_id TEXT NOT NULL,
+                operation_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                action TEXT NOT NULL,
+                payload_hash TEXT NOT NULL,
+                status TEXT NOT NULL,
+                result_json JSONB,
+                provider_reference TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE (tenant_id, idempotency_key)
+            )
+            """
+        )
+        cur.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.audit_events(
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                ts TIMESTAMPTZ NOT NULL DEFAULT now(),
+                kind TEXT NOT NULL,
+                payload_json JSONB
+            )
+            """
+        )
+    conn.commit()
+
+
+def server_version(conn) -> str:
+    with conn.cursor() as cur:
+        cur.execute("SELECT version()")
+        return cur.fetchone()[0]

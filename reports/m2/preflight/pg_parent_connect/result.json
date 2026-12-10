@@ -1,0 +1,6 @@
+{
+  "name": "pg_parent_connect",
+  "status": "PASS",
+  "detail": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "evidence": {}
+}

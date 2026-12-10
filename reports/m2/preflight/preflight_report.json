@@ -1,0 +1,57 @@
+[
+  {
+    "name": "pg_parent_connect",
+    "status": "PASS",
+    "detail": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit"
+  },
+  {
+    "name": "pg_worker_connect",
+    "status": "PASS",
+    "detail": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit"
+  },
+  {
+    "name": "langgraph_postgres_cross_process",
+    "status": "PASS",
+    "detail": "checkpoint written by one process, read by another"
+  },
+  {
+    "name": "agno_postgres_session_persistence",
+    "status": "PASS",
+    "detail": "Agno session persisted by one process, read by another"
+  },
+  {
+    "name": "agno_durable_queue_max_attempts_1",
+    "status": "PASS",
+    "detail": "worker loss -> terminal failed; no auto replay"
+  },
+  {
+    "name": "effect_ledger_concurrent_idempotency",
+    "status": "PASS",
+    "detail": "exactly one effect; concurrent loser replayed"
+  },
+  {
+    "name": "effect_ledger_payload_conflict",
+    "status": "PASS",
+    "detail": "same key, different payload -> rejected"
+  },
+  {
+    "name": "t1_smoke_deepagents_langgraph",
+    "status": "PASS",
+    "detail": "real kill + restart + recovery"
+  },
+  {
+    "name": "t1_smoke_agno",
+    "status": "PASS",
+    "detail": "real kill + restart + recovery"
+  },
+  {
+    "name": "t2_window_deepagents_langgraph",
+    "status": "PASS",
+    "detail": "after_effect_commit window: recovery reused committed effect, no duplicate"
+  },
+  {
+    "name": "t2_window_agno",
+    "status": "PASS",
+    "detail": "after_effect_commit window: recovery reused committed effect, no duplicate"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "name": "langgraph_postgres_cross_process",
+  "status": "PASS",
+  "detail": "checkpoint written by one process, read by another",
+  "evidence": {
+    "put": {
+      "ok": true,
+      "thread_id": "preflight-lg-512315e3cf"
+    },
+    "get": {
+      "ok": true,
+      "marker": "lg-cross-a3c91d061d",
+      "cross_process": true
+    }
+  }
+}

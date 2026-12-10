@@ -1,0 +1,26 @@
+{
+  "name": "t1_smoke_deepagents_langgraph",
+  "status": "PASS",
+  "detail": "real kill + restart + recovery",
+  "evidence": {
+    "run_id": "m2-981ad4870b08",
+    "candidate": "deepagents_langgraph",
+    "crash_point": "after_step_checkpoint",
+    "marker_observed": {
+      "id": 23,
+      "run_id": "m2-981ad4870b08",
+      "worker_id": "m2-981ad4870b08-w0",
+      "attempt": 0,
+      "crash_point": "after_step_checkpoint",
+      "operation_id": "op-investigate-1",
+      "created_at": "2026-12-10 17:13:31.994818+08:00"
+    },
+    "kill": {
+      "pid": 22204,
+      "exit_code": 1,
+      "verified_exited": true
+    },
+    "recovery_exit_code": 0,
+    "effect_count": 1
+  }
+}

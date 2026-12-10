@@ -1,0 +1,21 @@
+{
+  "run_id": "m2-97a3e20cabe5",
+  "candidate": "deepagents_langgraph",
+  "crash_point": "after_step_checkpoint",
+  "marker_observed": {
+    "id": 31,
+    "run_id": "m2-97a3e20cabe5",
+    "worker_id": "m2-97a3e20cabe5-w0",
+    "attempt": 0,
+    "crash_point": "after_step_checkpoint",
+    "operation_id": "op-investigate-1",
+    "created_at": "2026-12-10 17:14:02.519893+08:00"
+  },
+  "kill": {
+    "pid": 21224,
+    "exit_code": 1,
+    "verified_exited": true
+  },
+  "recovery_exit_code": 0,
+  "effect_count": 1
+}

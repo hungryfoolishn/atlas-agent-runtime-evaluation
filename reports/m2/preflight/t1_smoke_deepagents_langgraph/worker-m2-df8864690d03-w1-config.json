@@ -1,0 +1,16 @@
+{
+  "run_id": "m2-df8864690d03",
+  "tenant_id": "tenant-deepagents_langgraph-2229fd",
+  "operation_id": "op-investigate-1",
+  "idempotency_key": "tenant-deepagents_langgraph-2229fd:refund:A-1001",
+  "action": "simulate_refund",
+  "payload_hash": "f31b0cc81c454350dc0fa2715733e4ca7968c9618428dfd8785489143b0ef58c",
+  "result": {
+    "refund_id": "R-A-1001",
+    "executed": true
+  },
+  "worker_id": "m2-df8864690d03-w1",
+  "attempt": 1,
+  "candidate": "deepagents_langgraph",
+  "crash_points": []
+}
