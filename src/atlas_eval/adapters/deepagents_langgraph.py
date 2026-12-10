@@ -18,9 +18,8 @@ def build_deepagents_graph(
     Authorization must still be enforced inside each tool/service.
     """
     try:
-        from deepagents import create_deep_agent
+        from deepagents import GeneralPurposeSubagentProfile, create_deep_agent
         from deepagents.middleware.filesystem import FilesystemMiddleware
-        from deepagents.middleware.subagents import GeneralPurposeSubagentProfile
     except ImportError as exc:
         raise RuntimeError(
             "Install the deepagents optional dependency group to use this adapter"
