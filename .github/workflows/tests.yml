@@ -20,3 +20,19 @@ jobs:
           python -m pip install -e ".[test]"
       - name: Run unit tests
         run: python -m pytest
+
+  framework-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install pinned framework candidates
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+          python -m pip install -r requirements-frameworks.txt
+      - name: Run unit and adapter construction tests
+        run: python -m pytest
