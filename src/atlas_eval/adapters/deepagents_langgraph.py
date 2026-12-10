@@ -3,6 +3,45 @@ from __future__ import annotations
 from typing import Any, Sequence
 
 
+def _disable_default_general_purpose_subagent(model: Any) -> None:
+    """Disable DeepAgents' auto-added general-purpose subagent (0.7.47).
+
+    In deepagents 0.7.47 the documented `general_purpose_subagent=` argument is
+    NOT part of the `create_deep_agent` signature; the supported mechanism is a
+    `HarnessProfile` registered for the model's provider. Registration is
+    additive (field-wise merge), so built-in provider profiles keep their other
+    settings. This is process-global per provider key: acceptable for the
+    evaluation harness, where every model is an explicit evaluation model.
+    """
+    try:
+        from deepagents import (
+            GeneralPurposeSubagentProfile,
+            HarnessProfile,
+            register_harness_profile,
+        )
+    except ImportError as exc:
+        raise RuntimeError(
+            "Install the deepagents optional dependency group to use this adapter"
+        ) from exc
+
+    if isinstance(model, str):
+        provider = model.split(":", 1)[0] or None
+    else:
+        from deepagents._models import get_model_provider
+
+        provider = get_model_provider(model)
+    if not provider:
+        # No resolvable provider: the default subagent stays enabled. Callers
+        # who care must pass an explicit model instance or `provider:model` spec.
+        return
+    register_harness_profile(
+        provider,
+        HarnessProfile(
+            general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)
+        ),
+    )
+
+
 def build_deepagents_graph(
     *,
     model: Any,
@@ -18,19 +57,20 @@ def build_deepagents_graph(
     Authorization must still be enforced inside each tool/service.
     """
     try:
-        from deepagents import GeneralPurposeSubagentProfile, create_deep_agent
+        from deepagents import create_deep_agent
         from deepagents.middleware.filesystem import FilesystemMiddleware
     except ImportError as exc:
         raise RuntimeError(
             "Install the deepagents optional dependency group to use this adapter"
         ) from exc
 
+    _disable_default_general_purpose_subagent(model)
+
     middleware = [FilesystemMiddleware(tools=["read_file"])]
     return create_deep_agent(
         model=model,
         tools=list(tools),
         middleware=middleware,
-        general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False),
         checkpointer=checkpointer,
         system_prompt=system_prompt or (
             "You are an order-exception investigation agent. "

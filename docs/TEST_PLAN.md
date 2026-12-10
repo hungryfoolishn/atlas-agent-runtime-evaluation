@@ -22,6 +22,16 @@ Before running failure scenarios, CI must install the pinned candidate dependenc
 - Both adapters construct without making model-provider network calls.
 - The smoke tests do not claim persistence, worker recovery, tenant isolation, or business safety.
 
+Local run (Python 3.11 venv):
+
+```bash
+python -m pip install -e ".[test,frameworks]"
+python -m pip check
+python -m pytest tests/test_safety_primitives.py -q
+python -m pytest tests/test_store_events.py -q
+python -m pytest tests/test_framework_adapter_smoke.py -q
+python -m pytest -q
+```
 A smoke-test failure blocks M2. A smoke-test pass only establishes construction and wiring.
 
 ## 3. Shared fixture

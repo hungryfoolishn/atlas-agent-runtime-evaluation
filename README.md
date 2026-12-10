@@ -48,11 +48,39 @@ The evaluation is evidence-driven. It must distinguish framework-native guarante
 - `tests/` — contract and scenario tests.
 - `reports/` — generated machine-readable and human-readable results.
 
+## Local development environment
+
+Validated on Python 3.11.9 (Windows x64). Keep the project isolated in its own `.venv`.
+
+Windows PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[test,frameworks]"
+python -m pip check
+python -m pytest -q
+```
+
+Linux / macOS:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[test,frameworks]"
+python -m pip check
+python -m pytest -q
+```
+
+The framework smoke tests use fake chat models only; they never call a model-provider API.
+
 ## Implementation status
 
-**M0 completed; M1 implementation is in CI validation.** The branch contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, and two framework adapter factories:
+**M0 completed; M1 adapter smoke validation passed locally (Python 3.11.9, Windows x64); GitHub Actions provides independent re-validation.** The branch contains the T1–T6 test contract, architecture boundary, SQLite event/effect/approval/budget primitives, shared adapter protocol, and two framework adapter factories:
 
-- DeepAgents + LangGraph: uses the public `create_deep_agent` API, replaces the default filesystem middleware with an empty tool set, disables the default general-purpose subagent, and accepts a LangGraph checkpointer.
+- DeepAgents + LangGraph: uses the public `create_deep_agent` API, restricts the filesystem middleware to a read_file-only allowlist, disables the default general-purpose subagent via a HarnessProfile (deepagents 0.7.47 mechanism), and accepts a LangGraph checkpointer.
 - Agno + AgentOS: builds an Agno Agent and AgentOS FastAPI app; durable queue setup is explicit and defaults to one attempt.
 
 Pinned versions and adapter construction smoke tests are included. GitHub Actions is currently validating the unit and framework-smoke jobs. No T1–T6 failure experiment has run yet. An M1 smoke-test pass will prove only imports, construction, and wiring—not crash durability, exactly-once effects, tenant isolation, or production readiness.

@@ -14,6 +14,8 @@ Version pins are an evaluation baseline, not a claim that these are universally 
 
 The framework packages are installed as separate optional groups so dependency conflicts or transitive changes remain visible.
 
+Local validation environment (2026-12-10): Python 3.11.9 on Windows x64, project venv, pip install -e ".[test,frameworks]", pip check clean, all 8 tests passing.
+
 ## Candidate A: DeepAgents + LangGraph
 
 The adapter calls the public `create_deep_agent` factory and supplies a LangGraph checkpointer. For the M1 construction smoke test, an in-memory saver is used only to prove the graph is wired and constructible.
