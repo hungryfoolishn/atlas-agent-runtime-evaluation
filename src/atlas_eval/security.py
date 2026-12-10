@@ -94,6 +94,7 @@ class ApprovalService:
             raise PermissionError("approval_expired")
 
         with self.store._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 """SELECT run_id, tenant_id, action, payload_hash, expires_at, consumed_at
                 FROM approvals WHERE approval_id=?""",
@@ -145,6 +146,7 @@ class BudgetGuard:
         if tool_calls < 0 or tokens < 0:
             raise ValueError("negative_budget_charge")
         with self.store._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT * FROM run_budgets WHERE run_id=? AND tenant_id=?",
                 (context.run_id, context.principal.tenant_id),
