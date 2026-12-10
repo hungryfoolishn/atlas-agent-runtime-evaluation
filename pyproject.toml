@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "atlas-agent-runtime-evaluation"
+version = "0.1.0"
+description = "Reproducible T1-T6 evaluation harness for Agent runtime foundations"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Atlas Evaluation Contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8.3,<9", "pytest-cov>=5,<7"]
+deepagents = ["deepagents"]
+agno = ["agno"]
+all = ["pytest>=8.3,<9", "pytest-cov>=5,<7", "deepagents", "agno"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atlas_eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
