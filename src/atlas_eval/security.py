@@ -12,8 +12,10 @@ from .store import EvaluationStore
 
 
 def canonical_payload_hash(payload: dict) -> str:
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    """DELEGATE: the frozen Effect Protocol V1 hash (atlas_eval.effects)."""
+    from .effects.canonical import canonical_payload_hash as _canonical_hash
+
+    return _canonical_hash(payload)
 
 
 def authorize_tool(principal: Principal, *, required_role: str, resource_tenant_id: str) -> None:

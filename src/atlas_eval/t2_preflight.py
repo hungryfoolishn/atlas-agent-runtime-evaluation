@@ -91,8 +91,8 @@ def check_ledger_schema(conn) -> dict:
         "unique_constraint": "effect_ledger_tenant_id_idempotency_key_key" in indexes,
         "indexes": indexes,
         "columns": columns,
-        "status_values_in_code": ["COMMITTED"],
-        "pending_or_unknown_states_implemented": False,
+        "status_values_in_code": ["PENDING", "COMMITTED", "UNKNOWN", "REJECTED"],
+        "pending_or_unknown_states_implemented": True,
     }
 
 
@@ -104,11 +104,13 @@ def check_protocol_semantics(conn) -> dict:
     key = f"{tenant}:refund:T2-1"
 
     def commit(payload_hash, result, op):
-        return ledger.commit(
+        outcome = ledger.commit(
             tenant_id=tenant, run_id=run_id, operation_id=op,
             idempotency_key=key, action="simulate_refund",
             payload_hash=payload_hash, result=result,
         )
+        conn.commit()  # storage layer no longer commits; caller owns txn
+        return outcome
 
     out = {}
     # 1: new key + new payload -> execute and record

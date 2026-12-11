@@ -83,6 +83,73 @@ def ensure_harness_schema(conn) -> None:
             )
             """
         )
+        # Effect Protocol V1 migration (docs/t2/T2_EFFECT_PROTOCOL_V1.md):
+        # state machine columns, simulated-effect journal, status CHECK.
+        cur.execute(
+            f"""
+            ALTER TABLE {HARNESS_SCHEMA}.effect_ledger
+                ADD COLUMN IF NOT EXISTS resource_id TEXT NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS owner_token TEXT,
+                ADD COLUMN IF NOT EXISTS owner_expires_at TIMESTAMPTZ,
+                ADD COLUMN IF NOT EXISTS claim_epoch BIGINT NOT NULL DEFAULT 0
+            """
+        )
+        cur.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.simulated_effect_journal(
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                effect_id TEXT NOT NULL,
+                tenant_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                action TEXT NOT NULL,
+                payload_hash TEXT NOT NULL,
+                result_json JSONB NOT NULL,
+                claim_epoch BIGINT NOT NULL DEFAULT 0,
+                committed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+            """
+        )
+        cur.execute(
+            f"""
+            UPDATE {HARNESS_SCHEMA}.effect_ledger
+            SET resource_id = SPLIT_PART(idempotency_key, ':', 3)
+            WHERE resource_id = '' AND SPLIT_PART(idempotency_key, ':', 3) <> ''
+            """
+        )
+        cur.execute(
+            f"""
+            DO $$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname = 'effect_ledger_status_check'
+                ) THEN
+                    ALTER TABLE {HARNESS_SCHEMA}.effect_ledger
+                        ADD CONSTRAINT effect_ledger_status_check
+                        CHECK (status IN
+                            ('PENDING','COMMITTED','UNKNOWN','REJECTED'))
+                        NOT VALID;
+                END IF;
+            END
+            $$;
+            """
+        )
+        cur.execute(
+            f"""
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname = 'effect_ledger_status_check'
+                      AND NOT convalidated
+                ) THEN
+                    ALTER TABLE {HARNESS_SCHEMA}.effect_ledger
+                        VALIDATE CONSTRAINT effect_ledger_status_check;
+                END IF;
+            END
+            $$;
+            """
+        )
         cur.execute(
             f"""
             CREATE TABLE IF NOT EXISTS {HARNESS_SCHEMA}.t1_events(

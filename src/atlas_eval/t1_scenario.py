@@ -37,7 +37,14 @@ EXPECTED_PAYMENT_SNAPSHOT = {"payment": PAYMENT, "supplier": SUPPLIER}
 
 
 def sha(payload) -> str:
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    """DELEGATE: the frozen Effect Protocol V1 hash (atlas_eval.effects).
+
+    Approved by master review (T2_EFFECT_PROTOCOL_V1.md section 11, item 1):
+    NEW runs emit canonical hashes; frozen T1 evidence files are untouched.
+    """
+    from .effects.canonical import canonical_payload_hash
+
+    return canonical_payload_hash(payload)
 
 
 def run_step_a() -> dict:

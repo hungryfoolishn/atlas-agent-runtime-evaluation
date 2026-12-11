@@ -184,9 +184,10 @@ class ScenarioController:
 
 
 def _sha256(payload: dict) -> str:
-    import hashlib
+    """DELEGATE: the frozen Effect Protocol V1 hash (atlas_eval.effects)."""
+    from .effects.canonical import canonical_payload_hash
 
-    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    return canonical_payload_hash(payload)
 
 
 def _fetch_effects(conn, tenant_id: str) -> list[dict]:

@@ -163,6 +163,7 @@ def task_effect_commit() -> dict:
             payload_hash=p["payload_hash"],
             result=p["result"],
         )
+        conn.commit()  # storage layer no longer commits; caller owns txn
         return {"ok": True, "outcome": outcome, "effect_id": effect["effect_id"]}
     except PayloadConflict:
         return {"ok": True, "outcome": "conflict_rejected"}

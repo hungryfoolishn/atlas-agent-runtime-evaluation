@@ -198,6 +198,7 @@ def main() -> int:
             payload_hash=payload_hash,
             result=result,
         )
+        conn.commit()  # storage layer no longer commits; caller owns txn
 
         if CrashPoint.AFTER_EFFECT_COMMIT.value in crash_points and attempt == 0:
             markers.write_marker(
