@@ -1,0 +1,22 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1b-07ea65a679-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:54:46.515680+08:00",
+    "completed_at": null,
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t1-t1b-07ea65a679-w1",
+    "status": "INTERRUPTED",
+    "started_at": "2026-12-11 09:54:46.523767+08:00",
+    "completed_at": "2026-12-11 09:54:46.524723+08:00",
+    "output_hash": null,
+    "checkpoint_ref": null
+  }
+]

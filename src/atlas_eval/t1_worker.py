@@ -90,7 +90,7 @@ def run_langgraph_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
         ctx.store.update({k: v for k, v in persisted.items() if k in ("A", "B", "C")})
         # If the previous attempt left step B INTERRUPTED, this recovery run
         # re-executes it: mark it as an observable runtime replay.
-        with conn.cursor() as cur:
+        with ctx.conn.cursor() as cur:
             cur.execute(
                 f"SELECT status FROM {HARNESS_SCHEMA}.t1_step_execution "
                 f"WHERE run_id=%s AND step_id='B' AND attempt=0",

@@ -1,0 +1,15 @@
+{
+  "run_id": "t1-t1b-3111450ee5",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t1b",
+  "tenant_id": "tenant-t1",
+  "crash_point": "during_step_b",
+  "parent_pid": 3096,
+  "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+  "source_git_dirty": false,
+  "dependency_lock_hash": "b8ade9f58f904644",
+  "database_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "runtime_entry": "build_deepagents_graph -> compiled DeepAgents graph invoke/invoke(None), steps executed as graph tools",
+  "experiment_started_at": "2026-12-11T01:54:25.770189+00:00",
+  "experiment_finished_at": "2026-12-11T01:54:29.524881+00:00"
+}

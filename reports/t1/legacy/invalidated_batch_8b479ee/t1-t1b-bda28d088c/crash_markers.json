@@ -1,0 +1,20 @@
+[
+  {
+    "id": 489,
+    "run_id": "t1-t1b-bda28d088c",
+    "worker_id": "t1-t1b-bda28d088c-w1",
+    "attempt": 0,
+    "crash_point": "during_step_b",
+    "operation_id": "step-b-mid",
+    "created_at": "2026-12-11 09:55:57.890824+08:00"
+  },
+  {
+    "id": 490,
+    "run_id": "t1-t1b-bda28d088c",
+    "worker_id": "t1-t1b-bda28d088c-w2",
+    "attempt": 1,
+    "crash_point": "run_completed",
+    "operation_id": "{\"investigation_result\": {\"captured\": false, \"order_id\": \"T1-1001\", \"payment_status\": \"AUTHORIZED\", \"recommended_action\": \"MANUAL_REVIEW\", \"supplier_inventory_state\": \"RESERVED\", \"verdict\": \"ANOMALY_CONFIRMED\"}}",
+    "created_at": "2026-12-11 09:55:59.695059+08:00"
+  }
+]

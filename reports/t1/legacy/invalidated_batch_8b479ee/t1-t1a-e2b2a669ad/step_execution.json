@@ -1,0 +1,12 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1a-e2b2a669ad-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:54:21.797056+08:00",
+    "completed_at": null,
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": null
+  }
+]

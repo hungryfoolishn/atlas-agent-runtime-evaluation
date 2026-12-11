@@ -1,0 +1,8 @@
+{"attempt": 0, "worker_id": "t1-t1a-58791f1ddb-w1", "step_id": null, "event_type": "worker_started", "occurred_at": "2026-12-11 09:53:53.171860+08:00", "metadata": {}}
+{"attempt": 0, "worker_id": "t1-t1a-58791f1ddb-w1", "step_id": null, "event_type": "graph_started", "occurred_at": "2026-12-11 09:53:53.505765+08:00", "metadata": {"thread_id": "t1-t1-t1a-58791f1ddb", "runtime_entry": "build_deepagents_graph->graph.invoke"}}
+{"attempt": 0, "worker_id": "t1-t1a-58791f1ddb-w1", "step_id": "A", "event_type": "tool_started", "occurred_at": "2026-12-11 09:53:54.235967+08:00", "metadata": {"runtime": "langgraph"}}
+{"attempt": 0, "worker_id": "t1-t1a-58791f1ddb-w1", "step_id": "A", "event_type": "tool_completed", "occurred_at": "2026-12-11 09:53:54.238911+08:00", "metadata": {"runtime": "langgraph", "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda"}}
+{"attempt": 0, "worker_id": "t1-t1a-58791f1ddb-w1", "step_id": "A", "event_type": "crash_point_reached", "occurred_at": "2026-12-11 09:53:54.241333+08:00", "metadata": {"crash_point": "after_step_a_checkpoint", "persisted_tool_results": 1}}
+{"attempt": 0, "worker_id": "t1-t1a-58791f1ddb-w1", "step_id": null, "event_type": "crash_marker_written", "occurred_at": "2026-12-11 09:53:54.243380+08:00", "metadata": {"crash_point": "after_step_a_checkpoint"}}
+{"attempt": 1, "worker_id": "t1-t1a-58791f1ddb-w2", "step_id": null, "event_type": "worker_started", "occurred_at": "2026-12-11 09:53:54.831804+08:00", "metadata": {}}
+{"attempt": 1, "worker_id": "t1-t1a-58791f1ddb-w2", "step_id": null, "event_type": "run_failed", "occurred_at": "2026-12-11 09:53:56.274509+08:00", "metadata": {"error": "NameError: name 'conn' is not defined"}}

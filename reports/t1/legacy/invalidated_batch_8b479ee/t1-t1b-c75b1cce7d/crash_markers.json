@@ -1,0 +1,20 @@
+[
+  {
+    "id": 463,
+    "run_id": "t1-t1b-c75b1cce7d",
+    "worker_id": "t1-t1b-c75b1cce7d-w1",
+    "attempt": 0,
+    "crash_point": "during_step_b",
+    "operation_id": "step-b-mid",
+    "created_at": "2026-12-11 09:54:58.393369+08:00"
+  },
+  {
+    "id": 464,
+    "run_id": "t1-t1b-c75b1cce7d",
+    "worker_id": "t1-t1b-c75b1cce7d-w2",
+    "attempt": 1,
+    "crash_point": "worker_error",
+    "operation_id": "NameError: name 'conn' is not defined",
+    "created_at": "2026-12-11 09:55:00.037411+08:00"
+  }
+]

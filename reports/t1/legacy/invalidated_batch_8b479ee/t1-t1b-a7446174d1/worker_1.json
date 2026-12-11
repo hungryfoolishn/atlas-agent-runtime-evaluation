@@ -1,0 +1,9 @@
+{
+  "worker_id": "t1-t1b-a7446174d1-w1",
+  "pid": 13536,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1796954178.4918463,
+  "marker_created_at": "2026-12-11 09:56:18.320298+08:00"
+}

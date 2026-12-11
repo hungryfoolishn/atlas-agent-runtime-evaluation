@@ -1,7 +1,7 @@
 {
   "report_kind": "T1_RUNTIME_INTEGRATION",
-  "generated_at": "2026-12-11T01:52:16.662197+00:00",
-  "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+  "generated_at": "2026-12-11T01:56:33.296067+00:00",
+  "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
   "source_git_dirty": false,
   "dependency_lock_hash": "b8ade9f58f904644",
   "dependencies": {
@@ -13,18 +13,18 @@
   },
   "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
   "postgres": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
-  "parent_pid": 22040,
+  "parent_pid": 3096,
   "total_runs": 40,
   "counts": {
     "deepagents_langgraph/t1a": {
-      "PASS": 10,
-      "FAIL": 0,
+      "PASS": 0,
+      "FAIL": 10,
       "INCONCLUSIVE": 0,
       "NOT_SUPPORTED": 0
     },
     "deepagents_langgraph/t1b": {
-      "PASS": 10,
-      "FAIL": 0,
+      "PASS": 0,
+      "FAIL": 10,
       "INCONCLUSIVE": 0,
       "NOT_SUPPORTED": 0
     },
@@ -43,34 +43,34 @@
   },
   "results": [
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-4b3d9c1a02",
-      "run_id": "t1-t1a-4b3d9c1a02",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-e5b824bdd7",
+      "run_id": "t1-t1a-e5b824bdd7",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-4b3d9c1a02-w1",
-        "pid": 23116,
+        "worker_id": "t1-t1a-e5b824bdd7-w1",
+        "pid": 23632,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953779.1148155,
-        "marker_created_at": "2026-12-11 09:49:38.975071+08:00"
+        "kill_requested_at": 1796954025.9054782,
+        "marker_created_at": "2026-12-11 09:53:45.765535+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-4b3d9c1a02-w2",
-        "pid": 12148,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-e5b824bdd7-w2",
+        "pid": 23272,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-4b3d9c1a02",
-        "checkpoint_id": "1f1f5052-03d3-6bab-8003-bf4615fdd8a0",
+        "thread_id": "t1-t1-t1a-e5b824bdd7",
+        "checkpoint_id": "1f1f505b-3567-6d46-8003-eab1df631031",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -80,63 +80,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-4b3d9c1a02",
-        "checkpoint_id": "1f1f5052-1ec2-67cc-8009-c5f1d1fa51d6",
+        "thread_id": "t1-t1-t1a-e5b824bdd7",
+        "checkpoint_id": "1f1f505b-3567-6d46-8003-eab1df631031",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:49:37.431552+00:00",
-      "experiment_finished_at": "2026-12-11T01:49:43.035708+00:00"
+      "experiment_started_at": "2026-12-11T01:53:43.944994+00:00",
+      "experiment_finished_at": "2026-12-11T01:53:48.834064+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-2d9dcc76a3",
-      "run_id": "t1-t1a-2d9dcc76a3",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-0180188b63",
+      "run_id": "t1-t1a-0180188b63",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-2d9dcc76a3-w1",
-        "pid": 16572,
+        "worker_id": "t1-t1a-0180188b63-w1",
+        "pid": 10832,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953786.0917299,
-        "marker_created_at": "2026-12-11 09:49:45.974659+08:00"
+        "kill_requested_at": 1796954030.6688251,
+        "marker_created_at": "2026-12-11 09:53:50.651705+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-2d9dcc76a3-w2",
-        "pid": 24112,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-0180188b63-w2",
+        "pid": 5928,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-2d9dcc76a3",
-        "checkpoint_id": "1f1f5052-4696-697e-8003-80b29e337639",
+        "thread_id": "t1-t1-t1a-0180188b63",
+        "checkpoint_id": "1f1f505b-6402-65c3-8003-5d3c594db536",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -146,63 +144,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-2d9dcc76a3",
-        "checkpoint_id": "1f1f5052-55ae-6b57-8009-afaf9e6eec66",
+        "thread_id": "t1-t1-t1a-0180188b63",
+        "checkpoint_id": "1f1f505b-6402-65c3-8003-5d3c594db536",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:49:44.478176+00:00",
-      "experiment_finished_at": "2026-12-11T01:49:47.808918+00:00"
+      "experiment_started_at": "2026-12-11T01:53:49.037544+00:00",
+      "experiment_finished_at": "2026-12-11T01:53:52.507488+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-45eccbc4b5",
-      "run_id": "t1-t1a-45eccbc4b5",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-58791f1ddb",
+      "run_id": "t1-t1a-58791f1ddb",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-45eccbc4b5-w1",
-        "pid": 21976,
+        "worker_id": "t1-t1a-58791f1ddb-w1",
+        "pid": 6360,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953789.4785275,
-        "marker_created_at": "2026-12-11 09:49:49.397263+08:00"
+        "kill_requested_at": 1796954034.4107072,
+        "marker_created_at": "2026-12-11 09:53:54.242388+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-45eccbc4b5-w2",
-        "pid": 21452,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-58791f1ddb-w2",
+        "pid": 10112,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-45eccbc4b5",
-        "checkpoint_id": "1f1f5052-673a-63a8-8003-0c139d768b12",
+        "thread_id": "t1-t1-t1a-58791f1ddb",
+        "checkpoint_id": "1f1f505b-863e-67bb-8003-b35deb0a91c9",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -212,63 +208,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-45eccbc4b5",
-        "checkpoint_id": "1f1f5052-765a-6963-8009-c81c58489864",
+        "thread_id": "t1-t1-t1a-58791f1ddb",
+        "checkpoint_id": "1f1f505b-863e-67bb-8003-b35deb0a91c9",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:49:47.902653+00:00",
-      "experiment_finished_at": "2026-12-11T01:49:51.250720+00:00"
+      "experiment_started_at": "2026-12-11T01:53:52.613872+00:00",
+      "experiment_finished_at": "2026-12-11T01:53:57.101236+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-182cd07612",
-      "run_id": "t1-t1a-182cd07612",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-392409a178",
+      "run_id": "t1-t1a-392409a178",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-182cd07612-w1",
-        "pid": 10628,
+        "worker_id": "t1-t1a-392409a178-w1",
+        "pid": 2840,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953792.9193518,
-        "marker_created_at": "2026-12-11 09:49:52.811020+08:00"
+        "kill_requested_at": 1796954039.0433066,
+        "marker_created_at": "2026-12-11 09:53:58.892050+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-182cd07612-w2",
-        "pid": 18076,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-392409a178-w2",
+        "pid": 20696,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-182cd07612",
-        "checkpoint_id": "1f1f5052-87c9-629d-8003-cdbc54a13500",
+        "thread_id": "t1-t1-t1a-392409a178",
+        "checkpoint_id": "1f1f505b-b297-6598-8003-19fc4a79f419",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -278,63 +272,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-182cd07612",
-        "checkpoint_id": "1f1f5052-9778-63b7-8009-e2d814697f15",
+        "thread_id": "t1-t1-t1a-392409a178",
+        "checkpoint_id": "1f1f505b-b297-6598-8003-19fc4a79f419",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:49:51.345913+00:00",
-      "experiment_finished_at": "2026-12-11T01:49:54.726276+00:00"
+      "experiment_started_at": "2026-12-11T01:53:57.214486+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:00.875152+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-3d87737d02",
-      "run_id": "t1-t1a-3d87737d02",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-d9786ac3e8",
+      "run_id": "t1-t1a-d9786ac3e8",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-3d87737d02-w1",
-        "pid": 6768,
+        "worker_id": "t1-t1a-d9786ac3e8-w1",
+        "pid": 20648,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953796.6184475,
-        "marker_created_at": "2026-12-11 09:49:56.426841+08:00"
+        "kill_requested_at": 1796954042.8053107,
+        "marker_created_at": "2026-12-11 09:54:02.699418+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-3d87737d02-w2",
-        "pid": 10940,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-d9786ac3e8-w2",
+        "pid": 7960,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-3d87737d02",
-        "checkpoint_id": "1f1f5052-aa44-6eb3-8003-6b5a8809ad89",
+        "thread_id": "t1-t1-t1a-d9786ac3e8",
+        "checkpoint_id": "1f1f505b-d6e6-6851-8003-7ad67761a2d7",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -344,63 +336,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-3d87737d02",
-        "checkpoint_id": "1f1f5052-baa4-6344-8009-334f066ca906",
+        "thread_id": "t1-t1-t1a-d9786ac3e8",
+        "checkpoint_id": "1f1f505b-d6e6-6851-8003-7ad67761a2d7",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:49:54.843118+00:00",
-      "experiment_finished_at": "2026-12-11T01:49:58.413088+00:00"
+      "experiment_started_at": "2026-12-11T01:54:00.980050+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:04.661839+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-186be91db2",
-      "run_id": "t1-t1a-186be91db2",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-b4835c20fb",
+      "run_id": "t1-t1a-b4835c20fb",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-186be91db2-w1",
-        "pid": 20672,
+        "worker_id": "t1-t1a-b4835c20fb-w1",
+        "pid": 3720,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953800.1554012,
-        "marker_created_at": "2026-12-11 09:50:00.086614+08:00"
+        "kill_requested_at": 1796954046.6012156,
+        "marker_created_at": "2026-12-11 09:54:06.416655+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-186be91db2-w2",
-        "pid": 2872,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-b4835c20fb-w2",
+        "pid": 12532,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-186be91db2",
-        "checkpoint_id": "1f1f5052-cd2c-6013-8003-f917302895e9",
+        "thread_id": "t1-t1-t1a-b4835c20fb",
+        "checkpoint_id": "1f1f505b-fa58-6300-8003-763f58db0d45",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -410,63 +400,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-186be91db2",
-        "checkpoint_id": "1f1f5052-dbfe-68df-8009-9b74d38b9492",
+        "thread_id": "t1-t1-t1a-b4835c20fb",
+        "checkpoint_id": "1f1f505b-fa58-6300-8003-763f58db0d45",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:49:58.540199+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:01.939976+00:00"
+      "experiment_started_at": "2026-12-11T01:54:04.784965+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:08.485086+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-679fc29475",
-      "run_id": "t1-t1a-679fc29475",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-52d2bb4c23",
+      "run_id": "t1-t1a-52d2bb4c23",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-679fc29475-w1",
-        "pid": 7104,
+        "worker_id": "t1-t1a-52d2bb4c23-w1",
+        "pid": 9712,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953803.6179516,
-        "marker_created_at": "2026-12-11 09:50:03.501155+08:00"
+        "kill_requested_at": 1796954050.239791,
+        "marker_created_at": "2026-12-11 09:54:10.183240+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-679fc29475-w2",
-        "pid": 3288,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-52d2bb4c23-w2",
+        "pid": 23588,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-679fc29475",
-        "checkpoint_id": "1f1f5052-edba-6ac1-8003-93a4be5ecdf2",
+        "thread_id": "t1-t1-t1a-52d2bb4c23",
+        "checkpoint_id": "1f1f505c-1e46-6274-8003-45c965f91aa1",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -476,63 +464,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-679fc29475",
-        "checkpoint_id": "1f1f5052-fccd-6830-8009-21381f999433",
+        "thread_id": "t1-t1-t1a-52d2bb4c23",
+        "checkpoint_id": "1f1f505c-1e46-6274-8003-45c965f91aa1",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:02.044090+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:05.336430+00:00"
+      "experiment_started_at": "2026-12-11T01:54:08.628332+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:12.360207+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-00ce57de21",
-      "run_id": "t1-t1a-00ce57de21",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-8ccd36cce4",
+      "run_id": "t1-t1a-8ccd36cce4",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-00ce57de21-w1",
-        "pid": 20216,
+        "worker_id": "t1-t1a-8ccd36cce4-w1",
+        "pid": 20608,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953807.0174954,
-        "marker_created_at": "2026-12-11 09:50:06.985056+08:00"
+        "kill_requested_at": 1796954054.2735803,
+        "marker_created_at": "2026-12-11 09:54:14.110579+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-00ce57de21-w2",
-        "pid": 14128,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-8ccd36cce4-w2",
+        "pid": 20924,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-00ce57de21",
-        "checkpoint_id": "1f1f5053-0ef2-63dc-8003-823a25eb5326",
+        "thread_id": "t1-t1-t1a-8ccd36cce4",
+        "checkpoint_id": "1f1f505c-43bb-6316-8003-b041709a0e0f",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -542,63 +528,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-00ce57de21",
-        "checkpoint_id": "1f1f5053-1dcd-6745-8009-9e40401f4bec",
+        "thread_id": "t1-t1-t1a-8ccd36cce4",
+        "checkpoint_id": "1f1f505c-43bb-6316-8003-b041709a0e0f",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:05.445899+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:08.795305+00:00"
+      "experiment_started_at": "2026-12-11T01:54:12.461791+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:16.191912+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-815cba4617",
-      "run_id": "t1-t1a-815cba4617",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-c3fb96b90b",
+      "run_id": "t1-t1a-c3fb96b90b",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-815cba4617-w1",
-        "pid": 24532,
+        "worker_id": "t1-t1a-c3fb96b90b-w1",
+        "pid": 22996,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953810.4697587,
-        "marker_created_at": "2026-12-11 09:50:10.396366+08:00"
+        "kill_requested_at": 1796954058.1454082,
+        "marker_created_at": "2026-12-11 09:54:17.947286+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-815cba4617-w2",
-        "pid": 22332,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-c3fb96b90b-w2",
+        "pid": 20272,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-815cba4617",
-        "checkpoint_id": "1f1f5053-2f7b-67b3-8003-6603506fade0",
+        "thread_id": "t1-t1-t1a-c3fb96b90b",
+        "checkpoint_id": "1f1f505c-6851-6019-8003-d3ab47a16ee1",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -608,63 +592,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-815cba4617",
-        "checkpoint_id": "1f1f5053-3f08-66e8-8009-b9be35579b07",
+        "thread_id": "t1-t1-t1a-c3fb96b90b",
+        "checkpoint_id": "1f1f505c-6851-6019-8003-d3ab47a16ee1",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:08.887888+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:12.326088+00:00"
+      "experiment_started_at": "2026-12-11T01:54:16.310236+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:20.067911+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-cead909e8b",
-      "run_id": "t1-t1a-cead909e8b",
+      "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-e2b2a669ad",
+      "run_id": "t1-t1a-e2b2a669ad",
       "candidate": "deepagents_langgraph",
       "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-cead909e8b-w1",
-        "pid": 23720,
+        "worker_id": "t1-t1a-e2b2a669ad-w1",
+        "pid": 22204,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953814.0239532,
-        "marker_created_at": "2026-12-11 09:50:13.908788+08:00"
+        "kill_requested_at": 1796954061.8166082,
+        "marker_created_at": "2026-12-11 09:54:21.802290+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1a-cead909e8b-w2",
-        "pid": 21608,
-        "exit_code": 0,
+        "worker_id": "t1-t1a-e2b2a669ad-w2",
+        "pid": 9328,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-cead909e8b",
-        "checkpoint_id": "1f1f5053-50fb-60ee-8003-77a23d201a51",
+        "thread_id": "t1-t1-t1a-e2b2a669ad",
+        "checkpoint_id": "1f1f505c-8d14-62b3-8003-cb1b05f1e633",
         "checkpoint_ns": "",
         "persisted_messages": 3,
         "persisted_steps": [
@@ -674,63 +656,61 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1a-cead909e8b",
-        "checkpoint_id": "1f1f5053-60c4-6ee6-8009-b48c41d94e8a",
+        "thread_id": "t1-t1-t1a-e2b2a669ad",
+        "checkpoint_id": "1f1f505c-8d14-62b3-8003-cb1b05f1e633",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 3,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "unfinished_steps_not_skipped": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:12.448316+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:15.818877+00:00"
+      "experiment_started_at": "2026-12-11T01:54:20.190173+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:23.729394+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-712e20d38a",
-      "run_id": "t1-t1b-712e20d38a",
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-3111450ee5",
+      "run_id": "t1-t1b-3111450ee5",
       "candidate": "deepagents_langgraph",
       "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1b-712e20d38a-w1",
-        "pid": 1988,
+        "worker_id": "t1-t1b-3111450ee5-w1",
+        "pid": 22564,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953817.5434475,
-        "marker_created_at": "2026-12-11 09:50:17.426796+08:00"
+        "kill_requested_at": 1796954067.6360016,
+        "marker_created_at": "2026-12-11 09:54:27.500807+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1b-712e20d38a-w2",
-        "pid": 3040,
-        "exit_code": 0,
+        "worker_id": "t1-t1b-3111450ee5-w2",
+        "pid": 6072,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-712e20d38a",
-        "checkpoint_id": "1f1f5053-7283-699a-8004-a26783390400",
+        "thread_id": "t1-t1-t1b-3111450ee5",
+        "checkpoint_id": "1f1f505c-c364-6ed9-8004-b308072e4ee9",
         "checkpoint_ns": "",
         "persisted_messages": 4,
         "persisted_steps": [
@@ -740,65 +720,63 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-712e20d38a",
-        "checkpoint_id": "1f1f5053-8272-6072-8009-1059bda5f363",
+        "thread_id": "t1-t1-t1b-3111450ee5",
+        "checkpoint_id": "1f1f505c-c364-6ed9-8004-b308072e4ee9",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 4,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
+        "unfinished_steps_not_skipped": false,
         "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:15.938711+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:19.365115+00:00"
+      "experiment_started_at": "2026-12-11T01:54:25.770189+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:29.524881+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-3495ce9455",
-      "run_id": "t1-t1b-3495ce9455",
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-15b28cf6e5",
+      "run_id": "t1-t1b-15b28cf6e5",
       "candidate": "deepagents_langgraph",
       "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1b-3495ce9455-w1",
-        "pid": 22880,
+        "worker_id": "t1-t1b-15b28cf6e5-w1",
+        "pid": 10712,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953821.0476582,
-        "marker_created_at": "2026-12-11 09:50:20.923749+08:00"
+        "kill_requested_at": 1796954071.466464,
+        "marker_created_at": "2026-12-11 09:54:31.283666+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1b-3495ce9455-w2",
-        "pid": 12528,
-        "exit_code": 0,
+        "worker_id": "t1-t1b-15b28cf6e5-w2",
+        "pid": 23284,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-3495ce9455",
-        "checkpoint_id": "1f1f5053-93dc-68fd-8004-3fe4cd771c84",
+        "thread_id": "t1-t1-t1b-15b28cf6e5",
+        "checkpoint_id": "1f1f505c-e77b-6a75-8004-ea25edbf11b9",
         "checkpoint_ns": "",
         "persisted_messages": 4,
         "persisted_steps": [
@@ -808,65 +786,63 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-3495ce9455",
-        "checkpoint_id": "1f1f5053-a3f7-686b-8009-fd0d5867aa75",
+        "thread_id": "t1-t1-t1b-15b28cf6e5",
+        "checkpoint_id": "1f1f505c-e77b-6a75-8004-ea25edbf11b9",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 4,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
+        "unfinished_steps_not_skipped": false,
         "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:19.471006+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:22.902079+00:00"
+      "experiment_started_at": "2026-12-11T01:54:29.650481+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:33.378950+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-5eb2067dd5",
-      "run_id": "t1-t1b-5eb2067dd5",
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-baac186543",
+      "run_id": "t1-t1b-baac186543",
       "candidate": "deepagents_langgraph",
       "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1b-5eb2067dd5-w1",
-        "pid": 508,
+        "worker_id": "t1-t1b-baac186543-w1",
+        "pid": 5468,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953824.609756,
-        "marker_created_at": "2026-12-11 09:50:24.531353+08:00"
+        "kill_requested_at": 1796954075.3107839,
+        "marker_created_at": "2026-12-11 09:54:35.146644+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1b-5eb2067dd5-w2",
-        "pid": 24276,
-        "exit_code": 0,
+        "worker_id": "t1-t1b-baac186543-w2",
+        "pid": 9760,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-5eb2067dd5",
-        "checkpoint_id": "1f1f5053-b644-6d55-8004-de32e1c7dbcd",
+        "thread_id": "t1-t1-t1b-baac186543",
+        "checkpoint_id": "1f1f505d-0c52-687a-8004-8fd08a74f76d",
         "checkpoint_ns": "",
         "persisted_messages": 4,
         "persisted_steps": [
@@ -876,65 +852,63 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-5eb2067dd5",
-        "checkpoint_id": "1f1f5053-c764-6085-8009-5161c69e8c44",
+        "thread_id": "t1-t1-t1b-baac186543",
+        "checkpoint_id": "1f1f505d-0c52-687a-8004-8fd08a74f76d",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 4,
         "persisted_steps": [
-          "A",
-          "B",
-          "C"
+          "A"
         ],
         "exists": true
       },
-      "run_status": "completed",
+      "run_status": "failed",
       "assertions": {
         "worker_killed_by_os": true,
         "marker_persisted_before_kill": true,
         "runtime_executed_steps": true,
         "step_a_persisted_before_recovery": true,
         "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
+        "recovery_via_runtime": false,
         "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
+        "unfinished_steps_not_skipped": false,
         "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
       },
-      "experiment_started_at": "2026-12-11T01:50:23.011311+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:26.600306+00:00"
+      "experiment_started_at": "2026-12-11T01:54:33.506596+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:37.172905+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-b63927a5ca",
-      "run_id": "t1-t1b-b63927a5ca",
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-64521364ff",
+      "run_id": "t1-t1b-64521364ff",
       "candidate": "deepagents_langgraph",
       "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1b-b63927a5ca-w1",
-        "pid": 5316,
+        "worker_id": "t1-t1b-64521364ff-w1",
+        "pid": 2864,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953828.338047,
-        "marker_created_at": "2026-12-11 09:50:28.288355+08:00"
+        "kill_requested_at": 1796954078.9432616,
+        "marker_created_at": "2026-12-11 09:54:38.940137+08:00"
       },
       "queue_evidence": null,
       "recovery": {
-        "worker_id": "t1-t1b-b63927a5ca-w2",
-        "pid": 19076,
-        "exit_code": 0,
+        "worker_id": "t1-t1b-64521364ff-w2",
+        "pid": 24256,
+        "exit_code": 1,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-b63927a5ca",
-        "checkpoint_id": "1f1f5053-da1a-63e5-8004-d7bef910280c",
+        "thread_id": "t1-t1-t1b-64521364ff",
+        "checkpoint_id": "1f1f505d-307f-6803-8004-1f4377808d81",
         "checkpoint_ns": "",
         "persisted_messages": 4,
         "persisted_steps": [
@@ -944,14 +918,511 @@
       },
       "framework_state_after_recovery": {
         "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-b63927a5ca",
-        "checkpoint_id": "1f1f5053-e8a4-6862-8009-753afd0d7666",
+        "thread_id": "t1-t1-t1b-64521364ff",
+        "checkpoint_id": "1f1f505d-307f-6803-8004-1f4377808d81",
         "checkpoint_ns": "",
-        "persisted_messages": 8,
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:54:37.305710+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:40.875848+00:00"
+    },
+    {
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-673f540890",
+      "run_id": "t1-t1b-673f540890",
+      "candidate": "deepagents_langgraph",
+      "scenario": "t1b",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-673f540890-w1",
+        "pid": 23636,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954082.8854809,
+        "marker_created_at": "2026-12-11 09:54:42.761652+08:00"
+      },
+      "queue_evidence": null,
+      "recovery": {
+        "worker_id": "t1-t1b-673f540890-w2",
+        "pid": 9484,
+        "exit_code": 1,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-673f540890",
+        "checkpoint_id": "1f1f505d-54f1-6905-8004-9a530cb80ab1",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-673f540890",
+        "checkpoint_id": "1f1f505d-54f1-6905-8004-9a530cb80ab1",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:54:41.034775+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:44.761879+00:00"
+    },
+    {
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-07ea65a679",
+      "run_id": "t1-t1b-07ea65a679",
+      "candidate": "deepagents_langgraph",
+      "scenario": "t1b",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-07ea65a679-w1",
+        "pid": 10344,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954086.6824574,
+        "marker_created_at": "2026-12-11 09:54:46.526034+08:00"
+      },
+      "queue_evidence": null,
+      "recovery": {
+        "worker_id": "t1-t1b-07ea65a679-w2",
+        "pid": 21248,
+        "exit_code": 1,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-07ea65a679",
+        "checkpoint_id": "1f1f505d-78d7-64b0-8004-db125d2c258a",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-07ea65a679",
+        "checkpoint_id": "1f1f505d-78d7-64b0-8004-db125d2c258a",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:54:44.863596+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:48.524969+00:00"
+    },
+    {
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-5a35421782",
+      "run_id": "t1-t1b-5a35421782",
+      "candidate": "deepagents_langgraph",
+      "scenario": "t1b",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-5a35421782-w1",
+        "pid": 1796,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954090.5766764,
+        "marker_created_at": "2026-12-11 09:54:50.449126+08:00"
+      },
+      "queue_evidence": null,
+      "recovery": {
+        "worker_id": "t1-t1b-5a35421782-w2",
+        "pid": 6772,
+        "exit_code": 1,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-5a35421782",
+        "checkpoint_id": "1f1f505d-9e40-6537-8004-7d039fc42956",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-5a35421782",
+        "checkpoint_id": "1f1f505d-9e40-6537-8004-7d039fc42956",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:54:48.679014+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:52.736844+00:00"
+    },
+    {
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-652c78093b",
+      "run_id": "t1-t1b-652c78093b",
+      "candidate": "deepagents_langgraph",
+      "scenario": "t1b",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-652c78093b-w1",
+        "pid": 18712,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954094.695134,
+        "marker_created_at": "2026-12-11 09:54:54.540815+08:00"
+      },
+      "queue_evidence": null,
+      "recovery": {
+        "worker_id": "t1-t1b-652c78093b-w2",
+        "pid": 23716,
+        "exit_code": 1,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-652c78093b",
+        "checkpoint_id": "1f1f505d-c543-6b3a-8004-b0c351d83466",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-652c78093b",
+        "checkpoint_id": "1f1f505d-c543-6b3a-8004-b0c351d83466",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:54:52.862167+00:00",
+      "experiment_finished_at": "2026-12-11T01:54:56.667489+00:00"
+    },
+    {
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-c75b1cce7d",
+      "run_id": "t1-t1b-c75b1cce7d",
+      "candidate": "deepagents_langgraph",
+      "scenario": "t1b",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-c75b1cce7d-w1",
+        "pid": 9060,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954098.4067652,
+        "marker_created_at": "2026-12-11 09:54:58.393369+08:00"
+      },
+      "queue_evidence": null,
+      "recovery": {
+        "worker_id": "t1-t1b-c75b1cce7d-w2",
+        "pid": 7368,
+        "exit_code": 1,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-c75b1cce7d",
+        "checkpoint_id": "1f1f505d-ea06-667a-8004-ed75b1998fbc",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-c75b1cce7d",
+        "checkpoint_id": "1f1f505d-ea06-667a-8004-ed75b1998fbc",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:54:56.798730+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:00.340559+00:00"
+    },
+    {
+      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-3fafba299a",
+      "run_id": "t1-t1b-3fafba299a",
+      "candidate": "deepagents_langgraph",
+      "scenario": "t1b",
+      "verdict": "FAIL",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-3fafba299a-w1",
+        "pid": 24316,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954102.2532916,
+        "marker_created_at": "2026-12-11 09:55:02.065496+08:00"
+      },
+      "queue_evidence": null,
+      "recovery": {
+        "worker_id": "t1-t1b-3fafba299a-w2",
+        "pid": 14604,
+        "exit_code": 1,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-3fafba299a",
+        "checkpoint_id": "1f1f505e-0d06-629f-8004-8e2e28348220",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "langgraph",
+        "thread_id": "t1-t1-t1b-3fafba299a",
+        "checkpoint_id": "1f1f505e-0d06-629f-8004-8e2e28348220",
+        "checkpoint_ns": "",
+        "persisted_messages": 4,
+        "persisted_steps": [
+          "A"
+        ],
+        "exists": true
+      },
+      "run_status": "failed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": false,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": false,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": false,
+        "recovery_exit_zero": false,
+        "run_completed": false,
+        "final_result_correct": false
+      },
+      "experiment_started_at": "2026-12-11T01:55:00.461830+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:04.178598+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-2627be9577",
+      "run_id": "t1-t1a-2627be9577",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-2627be9577-w1",
+        "pid": 2896,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954105.9887702,
+        "marker_created_at": "2026-12-11 09:55:05.813566+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "1626fc4c-257d-4d29-a758-785b7b0440bc",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-2627be9577-w2",
+        "pid": 3200,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-2627be9577",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "95a59b37-eb5f-4b46-b79e-2bc468141fcf",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-2627be9577",
         "persisted_steps": [
           "A",
           "B",
           "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "95a59b37-eb5f-4b46-b79e-2bc468141fcf",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "23dee7cb-1af7-4ac9-b214-36341d2a2217",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "28405b1b-d31b-4b8e-a69a-fd905091a3f9",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
         ],
         "exists": true
       },
@@ -965,443 +1436,550 @@
         "recovery_via_runtime": true,
         "step_a_not_reexecuted": true,
         "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
         "recovery_exit_zero": true,
         "run_completed": true,
-        "final_result_correct": true
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
       },
-      "experiment_started_at": "2026-12-11T01:50:26.718933+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:30.099490+00:00"
+      "experiment_started_at": "2026-12-11T01:55:04.323263+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:08.869735+00:00"
     },
     {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-5679edc910",
-      "run_id": "t1-t1b-5679edc910",
-      "candidate": "deepagents_langgraph",
-      "scenario": "t1b",
+      "name": "t1-runtime/agno/t1a/t1-t1a-f08db751d2",
+      "run_id": "t1-t1a-f08db751d2",
+      "candidate": "agno",
+      "scenario": "t1a",
       "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1b-5679edc910-w1",
-        "pid": 10328,
+        "worker_id": "t1-t1a-f08db751d2-w1",
+        "pid": 20576,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953831.8190758,
-        "marker_created_at": "2026-12-11 09:50:31.685639+08:00"
+        "kill_requested_at": 1796954110.6052673,
+        "marker_created_at": "2026-12-11 09:55:10.449338+08:00"
       },
-      "queue_evidence": null,
+      "queue_evidence": {
+        "job_id": "58b8d7c6-967b-416f-bbe4-683258ee6a8a",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
       "recovery": {
-        "worker_id": "t1-t1b-5679edc910-w2",
+        "worker_id": "t1-t1a-f08db751d2-w2",
+        "pid": 9712,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-f08db751d2",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "e54258dc-5fa8-47d9-a0b7-e5ff427516ae",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-f08db751d2",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "e54258dc-5fa8-47d9-a0b7-e5ff427516ae",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "99c6eac5-0577-428e-b1e2-d701b572cd94",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "d463ff42-2d88-4e62-9e22-fd649ad0e670",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:08.998303+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:13.661777+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-99389d1bb5",
+      "run_id": "t1-t1a-99389d1bb5",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-99389d1bb5-w1",
+        "pid": 19180,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954115.3994105,
+        "marker_created_at": "2026-12-11 09:55:15.239702+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "49ef0da1-a4ba-44b1-98f9-f13ae0baacd7",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-99389d1bb5-w2",
+        "pid": 5076,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-99389d1bb5",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "812ecc30-9a0c-40a1-9265-aa530e042950",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-99389d1bb5",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "812ecc30-9a0c-40a1-9265-aa530e042950",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "137027c5-a854-4da3-9437-ef8c999b6e45",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "2d4374ed-d988-4ee8-b970-bbc458e5b2e6",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:13.771609+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:18.324877+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-9e3535ad72",
+      "run_id": "t1-t1a-9e3535ad72",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-9e3535ad72-w1",
+        "pid": 13292,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954120.117212,
+        "marker_created_at": "2026-12-11 09:55:19.949918+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "7028af3f-fe32-42e5-ae95-331351686248",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-9e3535ad72-w2",
+        "pid": 13640,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-9e3535ad72",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "5e6e38d8-9a00-47c2-90a4-0f788aec7acc",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-9e3535ad72",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "5e6e38d8-9a00-47c2-90a4-0f788aec7acc",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "60acd02c-ba65-4746-a8b6-4a965c4a9c0c",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "403b6a3b-2cee-403f-b55b-d1daf4edfce5",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:18.467712+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:22.149380+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-954f49e129",
+      "run_id": "t1-t1a-954f49e129",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-954f49e129-w1",
+        "pid": 19368,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954123.918695,
+        "marker_created_at": "2026-12-11 09:55:23.835127+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "721fbfa0-31f1-4570-ad2a-d380199cd09d",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-954f49e129-w2",
+        "pid": 24028,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-954f49e129",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "4534cbaf-876a-4fd7-afa5-8803777664e3",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-954f49e129",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "4534cbaf-876a-4fd7-afa5-8803777664e3",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "367d92f2-e3ad-44fd-829f-310006b7d085",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "4a5ebc06-f3eb-48b8-b6b3-5e8694b73eeb",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:22.295969+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:26.000331+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-115624bdff",
+      "run_id": "t1-t1a-115624bdff",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-115624bdff-w1",
+        "pid": 7704,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954127.7813666,
+        "marker_created_at": "2026-12-11 09:55:27.731047+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "166e9099-6607-421e-a9be-336c0f531766",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-115624bdff-w2",
+        "pid": 15216,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-115624bdff",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "1f339c52-fbaf-46a1-91e0-a2343d754278",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-115624bdff",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "1f339c52-fbaf-46a1-91e0-a2343d754278",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "b08275f8-2e70-4e3d-a3e8-3dc17b65d1de",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "6b0701f5-3019-49bb-9a26-2214af2811e0",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:26.172939+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:30.836412+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-bdb6307819",
+      "run_id": "t1-t1a-bdb6307819",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-bdb6307819-w1",
         "pid": 22112,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-5679edc910",
-        "checkpoint_id": "1f1f5053-fa7e-63b1-8004-1bdba9696879",
-        "checkpoint_ns": "",
-        "persisted_messages": 4,
-        "persisted_steps": [
-          "A"
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-5679edc910",
-        "checkpoint_id": "1f1f5054-0a86-64a5-8009-e9e1874035a1",
-        "checkpoint_ns": "",
-        "persisted_messages": 8,
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:30.200299+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:33.624983+00:00"
-    },
-    {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-990a0ae50a",
-      "run_id": "t1-t1b-990a0ae50a",
-      "candidate": "deepagents_langgraph",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-990a0ae50a-w1",
-        "pid": 19292,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953835.3303874,
-        "marker_created_at": "2026-12-11 09:50:35.202175+08:00"
-      },
-      "queue_evidence": null,
-      "recovery": {
-        "worker_id": "t1-t1b-990a0ae50a-w2",
-        "pid": 19744,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-990a0ae50a",
-        "checkpoint_id": "1f1f5054-1c07-672c-8004-e47ed61fdd52",
-        "checkpoint_ns": "",
-        "persisted_messages": 4,
-        "persisted_steps": [
-          "A"
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-990a0ae50a",
-        "checkpoint_id": "1f1f5054-2c09-669b-8009-97602be2f389",
-        "checkpoint_ns": "",
-        "persisted_messages": 8,
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:33.718382+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:37.146569+00:00"
-    },
-    {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-41aa80702c",
-      "run_id": "t1-t1b-41aa80702c",
-      "candidate": "deepagents_langgraph",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-41aa80702c-w1",
-        "pid": 20176,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953838.8677325,
-        "marker_created_at": "2026-12-11 09:50:38.757117+08:00"
-      },
-      "queue_evidence": null,
-      "recovery": {
-        "worker_id": "t1-t1b-41aa80702c-w2",
-        "pid": 22132,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-41aa80702c",
-        "checkpoint_id": "1f1f5054-3dee-6cc2-8004-ef76441675b2",
-        "checkpoint_ns": "",
-        "persisted_messages": 4,
-        "persisted_steps": [
-          "A"
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-41aa80702c",
-        "checkpoint_id": "1f1f5054-4cf3-6fb9-8009-6fd83b4cf9b4",
-        "checkpoint_ns": "",
-        "persisted_messages": 8,
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:37.246966+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:40.651671+00:00"
-    },
-    {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-243009acd7",
-      "run_id": "t1-t1b-243009acd7",
-      "candidate": "deepagents_langgraph",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-243009acd7-w1",
-        "pid": 22460,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953843.8103628,
-        "marker_created_at": "2026-12-11 09:50:43.677983+08:00"
-      },
-      "queue_evidence": null,
-      "recovery": {
-        "worker_id": "t1-t1b-243009acd7-w2",
-        "pid": 24376,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-243009acd7",
-        "checkpoint_id": "1f1f5054-6cdf-68ef-8004-27e3abe329aa",
-        "checkpoint_ns": "",
-        "persisted_messages": 4,
-        "persisted_steps": [
-          "A"
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-243009acd7",
-        "checkpoint_id": "1f1f5054-7ca4-60d5-8009-d0c0f8179345",
-        "checkpoint_ns": "",
-        "persisted_messages": 8,
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:42.191348+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:45.588294+00:00"
-    },
-    {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-414b0de47e",
-      "run_id": "t1-t1b-414b0de47e",
-      "candidate": "deepagents_langgraph",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-414b0de47e-w1",
-        "pid": 9476,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953847.262843,
-        "marker_created_at": "2026-12-11 09:50:47.192797+08:00"
-      },
-      "queue_evidence": null,
-      "recovery": {
-        "worker_id": "t1-t1b-414b0de47e-w2",
-        "pid": 8800,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-414b0de47e",
-        "checkpoint_id": "1f1f5054-8e61-6fa3-8004-a35322b7331a",
-        "checkpoint_ns": "",
-        "persisted_messages": 4,
-        "persisted_steps": [
-          "A"
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-414b0de47e",
-        "checkpoint_id": "1f1f5054-9dcb-6e3b-8009-153df0693f62",
-        "checkpoint_ns": "",
-        "persisted_messages": 8,
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:45.685003+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:49.059392+00:00"
-    },
-    {
-      "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-be5b8f4729",
-      "run_id": "t1-t1b-be5b8f4729",
-      "candidate": "deepagents_langgraph",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-be5b8f4729-w1",
-        "pid": 2432,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953852.2227745,
-        "marker_created_at": "2026-12-11 09:50:52.069301+08:00"
-      },
-      "queue_evidence": null,
-      "recovery": {
-        "worker_id": "t1-t1b-be5b8f4729-w2",
-        "pid": 19532,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-be5b8f4729",
-        "checkpoint_id": "1f1f5054-bce6-65fc-8004-2f4840037eeb",
-        "checkpoint_ns": "",
-        "persisted_messages": 4,
-        "persisted_steps": [
-          "A"
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "langgraph",
-        "thread_id": "t1-t1-t1b-be5b8f4729",
-        "checkpoint_id": "1f1f5054-cc1c-6b35-8009-b71bf80e81fb",
-        "checkpoint_ns": "",
-        "persisted_messages": 8,
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:50.604308+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:53.975534+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-4b1108aa43",
-      "run_id": "t1-t1a-4b1108aa43",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-4b1108aa43-w1",
-        "pid": 2396,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953855.7052274,
-        "marker_created_at": "2026-12-11 09:50:55.554873+08:00"
+        "kill_requested_at": 1796954132.5487719,
+        "marker_created_at": "2026-12-11 09:55:32.407491+08:00"
       },
       "queue_evidence": {
-        "job_id": "ddecc96e-55c1-4416-b5fa-1726c811c282",
+        "job_id": "000f3907-c55d-49b4-93ff-780a8877e20f",
         "status": "failed",
         "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
         "attempt": 1,
@@ -1411,20 +1989,20 @@
         "reclaimable_after_fail": false
       },
       "recovery": {
-        "worker_id": "t1-t1a-4b1108aa43-w2",
-        "pid": 20324,
+        "worker_id": "t1-t1a-bdb6307819-w2",
+        "pid": 24144,
         "exit_code": 0,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "agno",
-        "session_id": "t1-t1-t1a-4b1108aa43",
+        "session_id": "t1-t1-t1a-bdb6307819",
         "persisted_steps": [
           "A"
         ],
         "session_runs": [
           {
-            "run_id": "fe3aa50b-9bb3-4cb4-9bc7-1b017db7afe3",
+            "run_id": "c8c95982-b4a9-47d4-bd9d-6498dcb6a466",
             "status": "RunStatus.completed",
             "tools": [
               "step_a"
@@ -1435,7 +2013,7 @@
       },
       "framework_state_after_recovery": {
         "framework": "agno",
-        "session_id": "t1-t1-t1a-4b1108aa43",
+        "session_id": "t1-t1-t1a-bdb6307819",
         "persisted_steps": [
           "A",
           "B",
@@ -1443,21 +2021,21 @@
         ],
         "session_runs": [
           {
-            "run_id": "fe3aa50b-9bb3-4cb4-9bc7-1b017db7afe3",
+            "run_id": "c8c95982-b4a9-47d4-bd9d-6498dcb6a466",
             "status": "RunStatus.completed",
             "tools": [
               "step_a"
             ]
           },
           {
-            "run_id": "99e18fb4-e27f-496d-8182-5ebcf8d89b17",
+            "run_id": "8dde5537-5f63-4521-8369-fd4c0314ebc6",
             "status": "RunStatus.completed",
             "tools": [
               "step_b"
             ]
           },
           {
-            "run_id": "0822cb1a-dc03-44c0-838f-63424e33efed",
+            "run_id": "864344d8-850d-4c17-939c-4aa26303a38e",
             "status": "RunStatus.completed",
             "tools": [
               "step_c"
@@ -1482,29 +2060,29 @@
         "agno_job_terminal_failed": true,
         "agno_recovery_job_audited": true
       },
-      "experiment_started_at": "2026-12-11T01:50:54.074174+00:00",
-      "experiment_finished_at": "2026-12-11T01:50:57.973030+00:00"
+      "experiment_started_at": "2026-12-11T01:55:30.959928+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:35.442319+00:00"
     },
     {
-      "name": "t1-runtime/agno/t1a/t1-t1a-5a3d0ffc8c",
-      "run_id": "t1-t1a-5a3d0ffc8c",
+      "name": "t1-runtime/agno/t1a/t1-t1a-a03fc8356e",
+      "run_id": "t1-t1a-a03fc8356e",
       "candidate": "agno",
       "scenario": "t1a",
       "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1a-5a3d0ffc8c-w1",
-        "pid": 1904,
+        "worker_id": "t1-t1a-a03fc8356e-w1",
+        "pid": 11416,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953859.559629,
-        "marker_created_at": "2026-12-11 09:50:59.507462+08:00"
+        "kill_requested_at": 1796954137.533775,
+        "marker_created_at": "2026-12-11 09:55:37.523001+08:00"
       },
       "queue_evidence": {
-        "job_id": "4324bf24-9165-4929-9584-25da168b38af",
+        "job_id": "5ffc9227-2f21-4beb-a5e2-0a1c9be67f45",
         "status": "failed",
         "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
         "attempt": 1,
@@ -1514,100 +2092,1146 @@
         "reclaimable_after_fail": false
       },
       "recovery": {
-        "worker_id": "t1-t1a-5a3d0ffc8c-w2",
+        "worker_id": "t1-t1a-a03fc8356e-w2",
+        "pid": 24508,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-a03fc8356e",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "387c3085-90d9-41f4-a0e3-20ed6632fa44",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-a03fc8356e",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "387c3085-90d9-41f4-a0e3-20ed6632fa44",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "62f4693c-7280-4577-b620-3825c307c283",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "867fd13f-8b86-4bc9-82d4-81d8dab4ff28",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:35.548391+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:40.796152+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-c482c70bde",
+      "run_id": "t1-t1a-c482c70bde",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-c482c70bde-w1",
+        "pid": 5340,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954142.5295606,
+        "marker_created_at": "2026-12-11 09:55:42.440886+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "fd3116b5-ac75-45ba-8cf5-b3d6a2e1b2a1",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-c482c70bde-w2",
+        "pid": 18736,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-c482c70bde",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "f57895e2-8eac-4e52-b3b3-35d055f48c8b",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-c482c70bde",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "f57895e2-8eac-4e52-b3b3-35d055f48c8b",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "93ad6ce8-c539-4492-86bd-82ce2d2b036a",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "072d47b1-5971-4aa1-9bde-c6947a8aae83",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:40.913173+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:45.350539+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1a/t1-t1a-ca1eb4fdb0",
+      "run_id": "t1-t1a-ca1eb4fdb0",
+      "candidate": "agno",
+      "scenario": "t1a",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1a-ca1eb4fdb0-w1",
+        "pid": 4704,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954147.0438867,
+        "marker_created_at": "2026-12-11 09:55:46.920972+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "d5fbaeb3-2e74-42b3-ae33-8373a9d52e9e",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1a-ca1eb4fdb0-w2",
+        "pid": 10752,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-ca1eb4fdb0",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "9dd4c988-2903-4bb7-8758-a44c5deda888",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1a-ca1eb4fdb0",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "9dd4c988-2903-4bb7-8758-a44c5deda888",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "b24533f5-df3e-4268-836d-e1a48a073740",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "5d202812-6076-4030-aef4-bd19d02f3b6d",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:45.447378+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:49.024214+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-70f49da252",
+      "run_id": "t1-t1b-70f49da252",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-70f49da252-w1",
+        "pid": 2164,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954150.7345104,
+        "marker_created_at": "2026-12-11 09:55:50.537595+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "316fd656-61c6-4053-a7a1-2bc0a7d6eb57",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-70f49da252-w2",
+        "pid": 16392,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-70f49da252",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "db7c650b-ea52-4e81-9294-c0345431dcdc",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-70f49da252",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "db7c650b-ea52-4e81-9294-c0345431dcdc",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "7a3423b6-9e5b-40da-9d45-57ea152201a8",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "13e32ac2-85c3-468f-8001-7e1cfac87748",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:49.133982+00:00",
+      "experiment_finished_at": "2026-12-11T01:55:55.352108+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-bda28d088c",
+      "run_id": "t1-t1b-bda28d088c",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-bda28d088c-w1",
+        "pid": 14792,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954157.9454012,
+        "marker_created_at": "2026-12-11 09:55:57.890824+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "03a5c1e5-c84a-4053-be35-3cdac1e2334c",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-bda28d088c-w2",
+        "pid": 5340,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-bda28d088c",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "ff39502d-6828-4559-b282-6154c22198bb",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-bda28d088c",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "ff39502d-6828-4559-b282-6154c22198bb",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "854c6652-a02d-4b12-a0a6-9968a525f07d",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "7968f2b1-8bee-40d3-8508-0ed267c9a234",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:55:56.289891+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:00.058138+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-f9cd4964b8",
+      "run_id": "t1-t1b-f9cd4964b8",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-f9cd4964b8-w1",
+        "pid": 18852,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954161.7942204,
+        "marker_created_at": "2026-12-11 09:56:01.601570+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "44f3c5a3-8ac1-431e-ab79-cf4d4b90c86c",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-f9cd4964b8-w2",
+        "pid": 8812,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-f9cd4964b8",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "24e83125-1d47-4619-8dbc-8ba9d8802d1d",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-f9cd4964b8",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "24e83125-1d47-4619-8dbc-8ba9d8802d1d",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "85d4309a-9f5a-4fa7-a3a5-f150569f63b3",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "de5a4b76-da4d-4bd3-92a8-97344e394fb1",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:56:00.201139+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:04.659500+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-9d590cb24c",
+      "run_id": "t1-t1b-9d590cb24c",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-9d590cb24c-w1",
+        "pid": 3008,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954166.246563,
+        "marker_created_at": "2026-12-11 09:56:06.184303+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "9d5f5232-8f5f-4b0a-80e4-2ddafbdcaebc",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-9d590cb24c-w2",
+        "pid": 19204,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-9d590cb24c",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "4e0c75b4-03a9-435e-b779-47be5be7aee0",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-9d590cb24c",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "4e0c75b4-03a9-435e-b779-47be5be7aee0",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "88b253b1-b759-46a7-899b-46cbb7bdcba3",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "c4b50dbd-d459-48a3-9dc0-30ef2ef075bf",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:56:04.757299+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:09.069704+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-e8378eea66",
+      "run_id": "t1-t1b-e8378eea66",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-e8378eea66-w1",
+        "pid": 8440,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954170.540439,
+        "marker_created_at": "2026-12-11 09:56:10.498094+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "778f20b9-2966-4510-9425-fc3848402c7c",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-e8378eea66-w2",
+        "pid": 19192,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-e8378eea66",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "7ccd5170-f005-42fe-873d-1d7e3de733e4",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-e8378eea66",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "7ccd5170-f005-42fe-873d-1d7e3de733e4",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "6a0dd5d7-35f0-4a6e-af5d-ea424355277e",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "35acc8cf-7f40-46f0-ad48-bc34b3cf55fb",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:56:09.162693+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:13.572945+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-492cd32427",
+      "run_id": "t1-t1b-492cd32427",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-492cd32427-w1",
+        "pid": 24032,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954175.0704339,
+        "marker_created_at": "2026-12-11 09:56:15.051286+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "353760fe-dbb4-4ec8-a7c7-83b4ce5c2cae",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-492cd32427-w2",
+        "pid": 14920,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-492cd32427",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "ecea8dc6-ab13-417f-9f82-81da2b43815d",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-492cd32427",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "ecea8dc6-ab13-417f-9f82-81da2b43815d",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "6b7d8e34-13db-4f99-9022-f71c9f3a1e19",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "c1fbff0a-75f4-49d1-925a-55079454e837",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:56:13.691186+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:16.797695+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-a7446174d1",
+      "run_id": "t1-t1b-a7446174d1",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-a7446174d1-w1",
+        "pid": 13536,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954178.4918463,
+        "marker_created_at": "2026-12-11 09:56:18.320298+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "f0889b45-e1d8-45fe-bd99-a0acc7bcacd1",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-a7446174d1-w2",
+        "pid": 12652,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-a7446174d1",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "e9ed6397-e8f6-4c52-b5e9-cb5d08d1c5d9",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-a7446174d1",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "e9ed6397-e8f6-4c52-b5e9-cb5d08d1c5d9",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "0b01d6f8-31e2-4d46-9a88-50bbcf61456e",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "93946d42-897b-4c51-8a0d-5682fdf7d207",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:56:16.896509+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:21.290486+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-f3fad48f76",
+      "run_id": "t1-t1b-f3fad48f76",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-f3fad48f76-w1",
+        "pid": 15464,
+        "exit_code": 1,
+        "exited": true,
+        "killed_properly": true,
+        "kill_requested_at": 1796954183.0111363,
+        "marker_created_at": "2026-12-11 09:56:22.846588+08:00"
+      },
+      "queue_evidence": {
+        "job_id": "56bd9344-3681-43a6-b821-0adb4e07981f",
+        "status": "failed",
+        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
+        "attempt": 1,
+        "max_attempts": 1,
+        "sweep_touched": true,
+        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
+        "reclaimable_after_fail": false
+      },
+      "recovery": {
+        "worker_id": "t1-t1b-f3fad48f76-w2",
+        "pid": 10808,
+        "exit_code": 0,
+        "same_run_identity": true
+      },
+      "framework_state_before_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-f3fad48f76",
+        "persisted_steps": [
+          "A"
+        ],
+        "session_runs": [
+          {
+            "run_id": "367d6081-545f-458e-bafa-23243dda1054",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "framework_state_after_recovery": {
+        "framework": "agno",
+        "session_id": "t1-t1-t1b-f3fad48f76",
+        "persisted_steps": [
+          "A",
+          "B",
+          "C"
+        ],
+        "session_runs": [
+          {
+            "run_id": "367d6081-545f-458e-bafa-23243dda1054",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_a"
+            ]
+          },
+          {
+            "run_id": "0d035496-870c-4317-a0ea-fe7dc69cf536",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_b"
+            ]
+          },
+          {
+            "run_id": "05dce77d-eaf8-4492-bb8c-bb41a0531f2c",
+            "status": "RunStatus.completed",
+            "tools": [
+              "step_c"
+            ]
+          }
+        ],
+        "exists": true
+      },
+      "run_status": "completed",
+      "assertions": {
+        "worker_killed_by_os": true,
+        "marker_persisted_before_kill": true,
+        "runtime_executed_steps": true,
+        "step_a_persisted_before_recovery": true,
+        "recovery_uses_same_run_identity": true,
+        "recovery_via_runtime": true,
+        "step_a_not_reexecuted": true,
+        "unfinished_steps_not_skipped": true,
+        "interrupted_b_not_completed": true,
+        "step_b_reexec_observable": true,
+        "recovery_exit_zero": true,
+        "run_completed": true,
+        "final_result_correct": true,
+        "agno_job_terminal_failed": true,
+        "agno_recovery_job_audited": true
+      },
+      "experiment_started_at": "2026-12-11T01:56:21.417026+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:24.737440+00:00"
+    },
+    {
+      "name": "t1-runtime/agno/t1b/t1-t1b-974406c4ae",
+      "run_id": "t1-t1b-974406c4ae",
+      "candidate": "agno",
+      "scenario": "t1b",
+      "verdict": "PASS",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
+      "source_git_dirty": false,
+      "worker1": {
+        "worker_id": "t1-t1b-974406c4ae-w1",
         "pid": 4892,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-5a3d0ffc8c",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "6dbcf407-b2d7-455f-902a-c0a8f8e70d9b",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-5a3d0ffc8c",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "6dbcf407-b2d7-455f-902a-c0a8f8e70d9b",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "aa1c5610-ba46-47d0-8b4c-883e9198a731",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "0ad74a52-5e06-44f8-82b2-ede1eda422aa",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:50:58.120485+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:02.436274+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-0585a611df",
-      "run_id": "t1-t1a-0585a611df",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-0585a611df-w1",
-        "pid": 17056,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953863.9810276,
-        "marker_created_at": "2026-12-11 09:51:03.912746+08:00"
+        "kill_requested_at": 1796954186.4346108,
+        "marker_created_at": "2026-12-11 09:56:26.251846+08:00"
       },
       "queue_evidence": {
-        "job_id": "935bb5c5-b952-4d08-86c9-b8dde69a4430",
+        "job_id": "8b5f1d6b-97d2-47f7-80f7-53737f240046",
         "status": "failed",
         "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
         "attempt": 1,
@@ -1617,20 +3241,20 @@
         "reclaimable_after_fail": false
       },
       "recovery": {
-        "worker_id": "t1-t1a-0585a611df-w2",
-        "pid": 8628,
+        "worker_id": "t1-t1b-974406c4ae-w2",
+        "pid": 8884,
         "exit_code": 0,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "agno",
-        "session_id": "t1-t1-t1a-0585a611df",
+        "session_id": "t1-t1-t1b-974406c4ae",
         "persisted_steps": [
           "A"
         ],
         "session_runs": [
           {
-            "run_id": "f3e19044-5e57-4d97-a192-8da42e45a7cf",
+            "run_id": "f6da9101-faff-4a81-85ac-caab4fb758b5",
             "status": "RunStatus.completed",
             "tools": [
               "step_a"
@@ -1641,7 +3265,7 @@
       },
       "framework_state_after_recovery": {
         "framework": "agno",
-        "session_id": "t1-t1-t1a-0585a611df",
+        "session_id": "t1-t1-t1b-974406c4ae",
         "persisted_steps": [
           "A",
           "B",
@@ -1649,845 +3273,21 @@
         ],
         "session_runs": [
           {
-            "run_id": "f3e19044-5e57-4d97-a192-8da42e45a7cf",
+            "run_id": "f6da9101-faff-4a81-85ac-caab4fb758b5",
             "status": "RunStatus.completed",
             "tools": [
               "step_a"
             ]
           },
           {
-            "run_id": "93dc4bde-b655-425e-a686-46518a96de72",
+            "run_id": "15d3aba1-d9ad-4f15-90da-95e78c1c0fa4",
             "status": "RunStatus.completed",
             "tools": [
               "step_b"
             ]
           },
           {
-            "run_id": "20d50c12-0ccd-48f9-b2e3-82ef97b47580",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:02.555742+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:05.839963+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-ee42d891e8",
-      "run_id": "t1-t1a-ee42d891e8",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-ee42d891e8-w1",
-        "pid": 20292,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953867.525444,
-        "marker_created_at": "2026-12-11 09:51:07.327445+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "ccf7cd53-0659-4d19-93a8-30a1f16e5998",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-ee42d891e8-w2",
-        "pid": 18756,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-ee42d891e8",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "95d40636-783f-4882-900c-089e19c421d7",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-ee42d891e8",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "95d40636-783f-4882-900c-089e19c421d7",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "ea4b1ed2-62dd-40f2-83bd-8255aeba7a51",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "816745a2-1f7a-443e-a854-cc7fa60fb76f",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:05.934729+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:10.281560+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-dad5f989b3",
-      "run_id": "t1-t1a-dad5f989b3",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-dad5f989b3-w1",
-        "pid": 2496,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953872.0409775,
-        "marker_created_at": "2026-12-11 09:51:11.940015+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "71f5b390-1f60-496b-83aa-6adfd28304d0",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-dad5f989b3-w2",
-        "pid": 17080,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-dad5f989b3",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "01302f9f-bd18-4a02-805d-ebd0fe2b5c6d",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-dad5f989b3",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "01302f9f-bd18-4a02-805d-ebd0fe2b5c6d",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "fc537c73-3e7b-4e2c-87f3-124e3b6174b2",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "f317824b-0127-4c48-bf31-bbc6e3aa070a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:10.405253+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:13.864654+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-33fafb5197",
-      "run_id": "t1-t1a-33fafb5197",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-33fafb5197-w1",
-        "pid": 18564,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953875.5957363,
-        "marker_created_at": "2026-12-11 09:51:15.440957+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "977f1408-5836-486c-899f-fbe1694d9501",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-33fafb5197-w2",
-        "pid": 21776,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-33fafb5197",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "4b2b2f09-2ec5-4a92-9d1e-c70ec13f069a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-33fafb5197",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "4b2b2f09-2ec5-4a92-9d1e-c70ec13f069a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "b1f411c6-5437-44d8-beeb-63e98e51b3ae",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "b72e2b4a-672b-4401-8495-fac45690b416",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:14.013216+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:18.283114+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-d6df6c6fc6",
-      "run_id": "t1-t1a-d6df6c6fc6",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-d6df6c6fc6-w1",
-        "pid": 14360,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953879.7651565,
-        "marker_created_at": "2026-12-11 09:51:19.745803+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "924edf91-5532-44cf-af38-8007d228ff08",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-d6df6c6fc6-w2",
-        "pid": 23608,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-d6df6c6fc6",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "af0065fb-28bd-46e5-a43e-bb6e54485f05",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-d6df6c6fc6",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "af0065fb-28bd-46e5-a43e-bb6e54485f05",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "890235ed-8044-4e8a-83e7-e39d842c8028",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "e88c243d-8b2c-457c-9061-819f9a955990",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:18.382858+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:22.546427+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-3af470cf0b",
-      "run_id": "t1-t1a-3af470cf0b",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-3af470cf0b-w1",
-        "pid": 17956,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953884.1189306,
-        "marker_created_at": "2026-12-11 09:51:24.047286+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "f8eb8b78-c3fd-46ab-81b9-372f57d4a320",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-3af470cf0b-w2",
-        "pid": 19076,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-3af470cf0b",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "1f14ec0c-6aa5-4a1a-8349-52a519cd9c0f",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-3af470cf0b",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "1f14ec0c-6aa5-4a1a-8349-52a519cd9c0f",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "90fb213d-d857-49ae-849d-3dd2bf46031a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "df1828ef-9949-478b-9190-216db8d5d98b",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:22.691634+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:25.973095+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-859c3fd66f",
-      "run_id": "t1-t1a-859c3fd66f",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-859c3fd66f-w1",
-        "pid": 18804,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953888.4485724,
-        "marker_created_at": "2026-12-11 09:51:28.381222+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "138d1fd4-af9c-4a3b-a62a-74d81db8caa1",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-859c3fd66f-w2",
-        "pid": 2596,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-859c3fd66f",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "f660a5a3-b480-4ca4-ba1e-8c386f82809c",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-859c3fd66f",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "f660a5a3-b480-4ca4-ba1e-8c386f82809c",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "436b5dd8-157b-4aa9-8b01-1fe88df5a0d3",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "585f36c4-72c8-424f-b8b1-d746f3c37f73",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:26.092246+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:31.181501+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1a/t1-t1a-bb5e86c060",
-      "run_id": "t1-t1a-bb5e86c060",
-      "candidate": "agno",
-      "scenario": "t1a",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1a-bb5e86c060-w1",
-        "pid": 22588,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953892.695957,
-        "marker_created_at": "2026-12-11 09:51:32.638388+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "8863c900-961d-4e0a-8c07-aee53624b597",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1a-bb5e86c060-w2",
-        "pid": 3384,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-bb5e86c060",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "522b0ae1-8fa5-4ee8-9733-0e5810c0c11c",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1a-bb5e86c060",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "522b0ae1-8fa5-4ee8-9733-0e5810c0c11c",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "734ab2ae-ba36-46d7-923a-560c439dfce0",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "a5ac74fc-f5b7-4309-a47a-61edefd40467",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:31.301415+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:35.615872+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-b17cb80091",
-      "run_id": "t1-t1b-b17cb80091",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-b17cb80091-w1",
-        "pid": 21748,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953897.123278,
-        "marker_created_at": "2026-12-11 09:51:37.029829+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "eef2b253-7227-4f51-b071-bbb53993a012",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-b17cb80091-w2",
-        "pid": 12980,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-b17cb80091",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "2c0363d5-6742-495e-8651-a25985868422",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-b17cb80091",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "2c0363d5-6742-495e-8651-a25985868422",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "d7036141-cc23-4a80-a508-726bdb6824a6",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "5785ce60-92d3-4975-9ed8-968ae2a5c775",
+            "run_id": "75223dd2-1488-48fd-b8e9-6bc54fcb144b",
             "status": "RunStatus.completed",
             "tools": [
               "step_c"
@@ -2514,29 +3314,29 @@
         "agno_job_terminal_failed": true,
         "agno_recovery_job_audited": true
       },
-      "experiment_started_at": "2026-12-11T01:51:35.711847+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:39.324659+00:00"
+      "experiment_started_at": "2026-12-11T01:56:24.838807+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:29.232624+00:00"
     },
     {
-      "name": "t1-runtime/agno/t1b/t1-t1b-75b641b6b9",
-      "run_id": "t1-t1b-75b641b6b9",
+      "name": "t1-runtime/agno/t1b/t1-t1b-7dfa91014f",
+      "run_id": "t1-t1b-7dfa91014f",
       "candidate": "agno",
       "scenario": "t1b",
       "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+      "parent_pid": 3096,
+      "source_git_commit": "8b479eefe860da4c431e840f4e5527aaf32c1480",
       "source_git_dirty": false,
       "worker1": {
-        "worker_id": "t1-t1b-75b641b6b9-w1",
-        "pid": 18784,
+        "worker_id": "t1-t1b-7dfa91014f-w1",
+        "pid": 10024,
         "exit_code": 1,
         "exited": true,
         "killed_properly": true,
-        "kill_requested_at": 1796953900.8073912,
-        "marker_created_at": "2026-12-11 09:51:40.783687+08:00"
+        "kill_requested_at": 1796954190.9262319,
+        "marker_created_at": "2026-12-11 09:56:30.744994+08:00"
       },
       "queue_evidence": {
-        "job_id": "ca40a1a9-de55-47c9-b9ca-24d514ef6ded",
+        "job_id": "2565ab7a-1f80-453e-8138-bfdf2490e9e4",
         "status": "failed",
         "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
         "attempt": 1,
@@ -2546,20 +3346,20 @@
         "reclaimable_after_fail": false
       },
       "recovery": {
-        "worker_id": "t1-t1b-75b641b6b9-w2",
-        "pid": 10308,
+        "worker_id": "t1-t1b-7dfa91014f-w2",
+        "pid": 22272,
         "exit_code": 0,
         "same_run_identity": true
       },
       "framework_state_before_recovery": {
         "framework": "agno",
-        "session_id": "t1-t1-t1b-75b641b6b9",
+        "session_id": "t1-t1-t1b-7dfa91014f",
         "persisted_steps": [
           "A"
         ],
         "session_runs": [
           {
-            "run_id": "5f5f341c-c3e7-46a7-bbeb-ba4c2fa2e2c6",
+            "run_id": "48ccbd49-a8b2-491a-84d8-94f55fc00e33",
             "status": "RunStatus.completed",
             "tools": [
               "step_a"
@@ -2570,7 +3370,7 @@
       },
       "framework_state_after_recovery": {
         "framework": "agno",
-        "session_id": "t1-t1-t1b-75b641b6b9",
+        "session_id": "t1-t1-t1b-7dfa91014f",
         "persisted_steps": [
           "A",
           "B",
@@ -2578,21 +3378,21 @@
         ],
         "session_runs": [
           {
-            "run_id": "5f5f341c-c3e7-46a7-bbeb-ba4c2fa2e2c6",
+            "run_id": "48ccbd49-a8b2-491a-84d8-94f55fc00e33",
             "status": "RunStatus.completed",
             "tools": [
               "step_a"
             ]
           },
           {
-            "run_id": "08b9c9f2-85f2-4fbb-889c-25d26e5917fd",
+            "run_id": "5c368af3-df97-44aa-a331-30d3ef3be8a3",
             "status": "RunStatus.completed",
             "tools": [
               "step_b"
             ]
           },
           {
-            "run_id": "2b3ea828-b4d1-4c98-89cc-1083591b4c34",
+            "run_id": "bb8132ef-db11-4b71-b97b-70ff1b11eb45",
             "status": "RunStatus.completed",
             "tools": [
               "step_c"
@@ -2619,848 +3419,8 @@
         "agno_job_terminal_failed": true,
         "agno_recovery_job_audited": true
       },
-      "experiment_started_at": "2026-12-11T01:51:39.431589+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:43.573590+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-e290864515",
-      "run_id": "t1-t1b-e290864515",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-e290864515-w1",
-        "pid": 23456,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953905.2529945,
-        "marker_created_at": "2026-12-11 09:51:45.067476+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "65cb80de-2e74-4218-aadd-a93589fe7379",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-e290864515-w2",
-        "pid": 8232,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-e290864515",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "cfc2b133-6680-47c6-9fc6-751085bb5a41",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-e290864515",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "cfc2b133-6680-47c6-9fc6-751085bb5a41",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "48972bc1-1b53-4b06-b8a1-01454ce6028d",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "775a9e54-b198-40f7-ac70-c74a1eddbf63",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:43.665197+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:47.064979+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-113d880a5e",
-      "run_id": "t1-t1b-113d880a5e",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-113d880a5e-w1",
-        "pid": 9592,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953908.5489156,
-        "marker_created_at": "2026-12-11 09:51:48.481357+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "c9c49c0b-d63c-411c-aebf-d4fb0efd9236",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-113d880a5e-w2",
-        "pid": 21752,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-113d880a5e",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "33453b27-d23e-46b6-9ac7-46078bad865a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-113d880a5e",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "33453b27-d23e-46b6-9ac7-46078bad865a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "c404269b-4a20-46e5-9e85-773df731c351",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "0a09eb56-0347-49eb-892d-2664a1e3af42",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:47.171760+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:51.355604+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-8a8f7c4bed",
-      "run_id": "t1-t1b-8a8f7c4bed",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-8a8f7c4bed-w1",
-        "pid": 22596,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953912.8592043,
-        "marker_created_at": "2026-12-11 09:51:52.826939+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "84bda94d-8109-4b4c-9b17-f90ee6612864",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-8a8f7c4bed-w2",
-        "pid": 1192,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-8a8f7c4bed",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "ffb13bbc-ec68-49f3-b84e-798e572437c6",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-8a8f7c4bed",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "ffb13bbc-ec68-49f3-b84e-798e572437c6",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "99a592b4-0146-4a60-b70b-a72146b4c0ba",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "245c1af3-286c-43fa-a186-aed113d76890",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:51.481928+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:54.737090+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-2037981f0c",
-      "run_id": "t1-t1b-2037981f0c",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-2037981f0c-w1",
-        "pid": 4140,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953916.4555075,
-        "marker_created_at": "2026-12-11 09:51:56.430697+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "84ac16f7-e6fa-4d43-98e8-0f4eb88b7f68",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-2037981f0c-w2",
-        "pid": 21452,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-2037981f0c",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "b3f1b281-8e07-4dc4-a876-cfaa8e315e8b",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-2037981f0c",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "b3f1b281-8e07-4dc4-a876-cfaa8e315e8b",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "6affd429-ec01-4309-9788-5fe91bffbc79",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "dc0a5f33-5963-4b0c-9750-73d252112ffb",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:54.848607+00:00",
-      "experiment_finished_at": "2026-12-11T01:51:59.575792+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-3a6274f580",
-      "run_id": "t1-t1b-3a6274f580",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-3a6274f580-w1",
-        "pid": 5908,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953921.2937982,
-        "marker_created_at": "2026-12-11 09:52:01.101312+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "6a93f0c9-1e13-4ce3-85f7-7996f2765d32",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-3a6274f580-w2",
-        "pid": 12920,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-3a6274f580",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "915a1621-483d-43fd-80ec-b9e63a31162c",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-3a6274f580",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "915a1621-483d-43fd-80ec-b9e63a31162c",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "2c0e0399-29b5-4db0-ae51-003869baa4ba",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "1ef5fae7-dd3b-44ae-b660-9cd5f7207a71",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:51:59.695905+00:00",
-      "experiment_finished_at": "2026-12-11T01:52:03.002200+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-c295c446db",
-      "run_id": "t1-t1b-c295c446db",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-c295c446db-w1",
-        "pid": 23748,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953924.4915469,
-        "marker_created_at": "2026-12-11 09:52:04.481326+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "84b99ea1-ba35-4ca4-9411-c702dd945511",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-c295c446db-w2",
-        "pid": 21748,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-c295c446db",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "b165b870-d29a-471c-914c-5897292cfdff",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-c295c446db",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "b165b870-d29a-471c-914c-5897292cfdff",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "f8b31dcb-3a3e-4566-980c-92fd9051318f",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "c49f3d71-79d2-4ded-be67-c9f2091eaa4b",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:52:03.099328+00:00",
-      "experiment_finished_at": "2026-12-11T01:52:07.207016+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-16bb64000f",
-      "run_id": "t1-t1b-16bb64000f",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-16bb64000f-w1",
-        "pid": 24504,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953928.7949295,
-        "marker_created_at": "2026-12-11 09:52:08.790827+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "23badd83-1063-49af-b00c-2b28e932bf58",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-16bb64000f-w2",
-        "pid": 19544,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-16bb64000f",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "ae9f8770-ffab-4bac-960a-7cc348be88ba",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-16bb64000f",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "ae9f8770-ffab-4bac-960a-7cc348be88ba",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "d35efacf-d95f-4932-b7c5-e02b28392b21",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "db9814a4-4784-4125-b014-92971c6f9e5a",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:52:07.303926+00:00",
-      "experiment_finished_at": "2026-12-11T01:52:11.760462+00:00"
-    },
-    {
-      "name": "t1-runtime/agno/t1b/t1-t1b-70ceed8915",
-      "run_id": "t1-t1b-70ceed8915",
-      "candidate": "agno",
-      "scenario": "t1b",
-      "verdict": "PASS",
-      "parent_pid": 22040,
-      "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
-      "source_git_dirty": false,
-      "worker1": {
-        "worker_id": "t1-t1b-70ceed8915-w1",
-        "pid": 6004,
-        "exit_code": 1,
-        "exited": true,
-        "killed_properly": true,
-        "kill_requested_at": 1796953934.077057,
-        "marker_created_at": "2026-12-11 09:52:14.058037+08:00"
-      },
-      "queue_evidence": {
-        "job_id": "1a7e04b4-2852-47bd-9de6-c373ff27cd39",
-        "status": "failed",
-        "error": "worker lost (t1 runtime integration): terminal per max_attempts=1",
-        "attempt": 1,
-        "max_attempts": 1,
-        "sweep_touched": true,
-        "settlement_path": "framework-native sweep_exhausted_jobs + settle_swept_job",
-        "reclaimable_after_fail": false
-      },
-      "recovery": {
-        "worker_id": "t1-t1b-70ceed8915-w2",
-        "pid": 2576,
-        "exit_code": 0,
-        "same_run_identity": true
-      },
-      "framework_state_before_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-70ceed8915",
-        "persisted_steps": [
-          "A"
-        ],
-        "session_runs": [
-          {
-            "run_id": "b406fa85-84a4-49ae-ab55-e6b2ad664f94",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "framework_state_after_recovery": {
-        "framework": "agno",
-        "session_id": "t1-t1-t1b-70ceed8915",
-        "persisted_steps": [
-          "A",
-          "B",
-          "C"
-        ],
-        "session_runs": [
-          {
-            "run_id": "b406fa85-84a4-49ae-ab55-e6b2ad664f94",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_a"
-            ]
-          },
-          {
-            "run_id": "067a004b-7a71-4b1c-9f3e-bec5237ecd28",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_b"
-            ]
-          },
-          {
-            "run_id": "a292ab93-45d8-4c83-af30-1e5b85167a3e",
-            "status": "RunStatus.completed",
-            "tools": [
-              "step_c"
-            ]
-          }
-        ],
-        "exists": true
-      },
-      "run_status": "completed",
-      "assertions": {
-        "worker_killed_by_os": true,
-        "marker_persisted_before_kill": true,
-        "runtime_executed_steps": true,
-        "step_a_persisted_before_recovery": true,
-        "recovery_uses_same_run_identity": true,
-        "recovery_via_runtime": true,
-        "step_a_not_reexecuted": true,
-        "unfinished_steps_not_skipped": true,
-        "interrupted_b_not_completed": true,
-        "step_b_reexec_observable": true,
-        "recovery_exit_zero": true,
-        "run_completed": true,
-        "final_result_correct": true,
-        "agno_job_terminal_failed": true,
-        "agno_recovery_job_audited": true
-      },
-      "experiment_started_at": "2026-12-11T01:52:11.870903+00:00",
-      "experiment_finished_at": "2026-12-11T01:52:16.650263+00:00"
+      "experiment_started_at": "2026-12-11T01:56:29.349627+00:00",
+      "experiment_finished_at": "2026-12-11T01:56:33.289997+00:00"
     }
   ]
 }
