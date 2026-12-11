@@ -1,6 +1,6 @@
 # T2 Effect Protocol V1 — Freeze Proposal (Window 1, Phase 0)
 
-Status: **PROPOSAL — awaiting master-control freeze review.**
+Status: **FROZEN — Effect Protocol V1** (master-control review passed 2026-12-11; implementation commit: this merge; review evidence: canonical vectors 7/7, rejection matrix 6/6, full suite 27/27, pip check clean)
 Baseline: `codex/t1-t6-evaluation-harness` @ `4ae0892`
 Branch: `codex/t2-window1-protocol`
 Scope: Effect Ledger core protocol ONLY. No DeepAgents/Agno wiring, no T2
@@ -379,7 +379,19 @@ insufficient evidence for concurrency/fencing items.
 
 ---
 
-## 11. Open items for master review
+## 11. Master review decisions (FROZEN 2026-12-11)
+
+1. `t1_scenario.sha` convergence: APPROVED. New T1/T2 runs emit hashes from
+   the canonical function; frozen evidence files are untouched and remain
+   valid (tests assert determinism, not literals).
+2. `store.py` retirement: APPROVED as documented in §9 — SQLite stays for
+   legacy safety-primitive tests only; its hash inputs must be canonical;
+   new effect paths must not use it.
+3. Claim TTL 60 s / lock_timeout 5 s: APPROVED as defaults (configurable).
+4. REJECTED persisted terminal state: APPROVED (same key+hash replays the
+   refusal record verbatim).
+
+## 12. Original open items for master review (archived)
 
 1. Confirm convergence of `t1_scenario.sha` (changes hash values in NEW
    T1 runs; frozen evidence untouched).
