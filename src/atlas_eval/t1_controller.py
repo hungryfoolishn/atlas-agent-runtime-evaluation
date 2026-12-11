@@ -34,7 +34,11 @@ def _git_state() -> dict:
     import subprocess as sp
 
     commit = sp.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    dirty = bool(sp.check_output(["git", "status", "--porcelain"], text=True).strip())
+    # Generated evidence (reports/) must not count as source dirty state.
+    dirty = bool(sp.check_output(
+        ["git", "status", "--porcelain", "--", ".", ":(exclude)reports"],
+        text=True,
+    ).strip())
     return {"source_git_commit": commit, "source_git_dirty": dirty}
 
 
