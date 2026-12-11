@@ -1,0 +1,19 @@
+WARNING Could not run function step_c(): 'orders'
+ERROR   'orders'
+Traceback (most recent call last):
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\.venv\Lib\site-packages\agno\tools\function.py", line 2782, in _execute
+    result = self.function.entrypoint(**entrypoint_args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\src\atlas_eval\t1_runtime.py", line 274, in step_c_tool
+    out = run_step_c(ctx.store["A"], ctx.store["B"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\all\pythoncode\atlas-agent-runtime-evaluation\src\atlas_eval\t1_scenario.py", line 63, in run_step_c
+    orders = step_a_output["order_snapshot"]["orders"]
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'orders'

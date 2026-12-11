@@ -1,0 +1,33 @@
+{
+  "framework": "agno",
+  "session_id": "t1-t1-t1b-ab92715b85",
+  "persisted_steps": [
+    "A",
+    "B",
+    "C"
+  ],
+  "session_runs": [
+    {
+      "run_id": "270b27f2-a11f-42b5-9809-d9a6ca6ebb18",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_a"
+      ]
+    },
+    {
+      "run_id": "285a9dba-85ef-4fe9-88d6-9c9e822508c1",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_b"
+      ]
+    },
+    {
+      "run_id": "7317c314-f5cd-46e4-b5d3-c184b0b01376",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_c"
+      ]
+    }
+  ],
+  "exists": true
+}

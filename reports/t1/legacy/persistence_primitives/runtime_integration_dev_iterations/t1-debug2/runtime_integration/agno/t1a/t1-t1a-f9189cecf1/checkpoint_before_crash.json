@@ -1,0 +1,17 @@
+{
+  "framework": "agno",
+  "session_id": "t1-t1-t1a-f9189cecf1",
+  "persisted_steps": [
+    "A"
+  ],
+  "session_runs": [
+    {
+      "run_id": "ce53a144-9389-4c21-9aa6-129c5edce0ee",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_a"
+      ]
+    }
+  ],
+  "exists": true
+}

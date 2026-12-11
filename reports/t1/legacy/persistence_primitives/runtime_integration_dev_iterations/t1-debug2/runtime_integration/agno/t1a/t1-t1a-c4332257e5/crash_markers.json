@@ -1,0 +1,20 @@
+[
+  {
+    "id": 281,
+    "run_id": "t1-t1a-c4332257e5",
+    "worker_id": "t1-t1a-c4332257e5-w1",
+    "attempt": 0,
+    "crash_point": "after_step_a_checkpoint",
+    "operation_id": "step-a",
+    "created_at": "2026-12-11 09:31:08.481364+08:00"
+  },
+  {
+    "id": 282,
+    "run_id": "t1-t1a-c4332257e5",
+    "worker_id": "t1-t1a-c4332257e5-w2",
+    "attempt": 1,
+    "crash_point": "worker_error",
+    "operation_id": "RuntimeError: recovery: step A not persisted in Agno session (completed=[])",
+    "created_at": "2026-12-11 09:31:11.941436+08:00"
+  }
+]

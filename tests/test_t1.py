@@ -73,7 +73,7 @@ def test_one_formal_t1a_run_passes_with_evidence(tmp_path):
         parent_pid=os.getpid(),
     )
     assert r.verdict == "PASS", r.data["assertions"]
-    run_dir = tmp_path / "agno" / "t1a" / r.data["run_id"]
+    run_dir = tmp_path / "runtime_integration" / "agno" / "t1a" / r.data["run_id"]
     for fname in (
         "manifest.json", "worker_1.json", "worker_2.json", "worker_1.log",
         "worker_2.log", "events.jsonl", "crash_markers.json",
@@ -106,7 +106,7 @@ def test_one_formal_t1b_run_interrupted_step_b_is_observable(tmp_path):
     )
     assert r.verdict == "PASS", r.data["assertions"]
     step_exec = json.loads(
-        (tmp_path / "deepagents_langgraph" / "t1b" / r.data["run_id"] / "step_execution.json")
+        (tmp_path / "runtime_integration" / "deepagents_langgraph" / "t1b" / r.data["run_id"] / "step_execution.json")
         .read_text(encoding="utf-8")
     )
     # attempt 0 step B must be INTERRUPTED, never COMPLETED

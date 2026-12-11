@@ -1,0 +1,15 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1b-4d2c84c527-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:43:46.092102+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1b-4d2c84c527"
+    }
+  }
+]

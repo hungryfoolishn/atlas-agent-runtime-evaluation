@@ -14,3 +14,4 @@ build/
 artifacts/
 reports/runs/
 *.sqlite3
+.idea/

@@ -1,0 +1,15 @@
+{
+  "run_id": "t1-t1a-f9189cecf1",
+  "candidate": "agno",
+  "scenario": "t1a",
+  "tenant_id": "tenant-t1",
+  "crash_point": "after_step_a_checkpoint",
+  "parent_pid": 24008,
+  "source_git_commit": "279dd9d9623363ec960319aa30b04028d73ebe9f",
+  "source_git_dirty": true,
+  "dependency_lock_hash": "b8ade9f58f904644",
+  "database_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "runtime_entry": "agno.agent.Agent.run per step with PostgresDb session store; durable queue job lifecycle",
+  "experiment_started_at": "2026-12-11T01:41:30.564948+00:00",
+  "experiment_finished_at": "2026-12-11T01:41:34.488402+00:00"
+}

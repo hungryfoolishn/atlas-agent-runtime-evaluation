@@ -1,0 +1,408 @@
+"""T1 Runtime Integration: real candidate runtime execution components.
+
+Business steps are executed INSIDE the candidate runtime:
+- DeepAgents + LangGraph: step_a/step_b/step_c are real @tool functions of a
+  compiled DeepAgents graph (created via build_deepagents_graph), driven by a
+  scripted tool-call model; the PostgresSaver checkpointer persists state
+  after every super-step, and graph.invoke(None) is the framework's own
+  resume path.
+- Agno: step_a/step_b/step_c are real Agent tools executed by a real
+  agno.agent.Agent.run() per step, with PostgresDb session persistence; the
+  session runs carry the framework-native tool execution records used for
+  recovery.
+
+The Harness never calls the business step functions directly: tools close
+over a T1RuntimeContext used only for event recording, crash marker writes
+and deterministic input passing.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+from .pg import HARNESS_SCHEMA
+from .t1_scenario import run_step_a, run_step_b, run_step_b_partial, run_step_c, sha
+
+
+@dataclass
+class T1RuntimeContext:
+    """Everything the runtime tools need besides the runtime itself."""
+    conn: Any
+    cfg: dict
+    markers: Any                       # CrashMarkerStore
+    store: dict = field(default_factory=dict)   # step outputs (A/B/C)
+    crash_point: str = ""
+    attempt: int = 0
+    waiting_for_kill: bool = False
+
+    @property
+    def run_id(self) -> str:
+        return self.cfg["run_id"]
+
+    @property
+    def is_attempt_zero(self) -> bool:
+        return self.attempt == 0
+
+    def event(self, event_type: str, step_id: str | None = None, **meta) -> None:
+        with self.conn.cursor() as cur:
+            cur.execute(
+                f"INSERT INTO {HARNESS_SCHEMA}.t1_events"
+                f"(run_id, tenant_id, candidate, worker_id, attempt, step_id, "
+                f"event_type, metadata) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                (
+                    self.run_id, self.cfg["tenant_id"], self.cfg["candidate"],
+                    self.cfg["worker_id"], self.attempt, step_id, event_type,
+                    json.dumps(meta, default=str),
+                ),
+            )
+        self.conn.commit()
+
+    def step_execution(self, step_id: str, status: str, *, output_hash=None, checkpoint_ref=None) -> None:
+        attempt = self.attempt
+        with self.conn.cursor() as cur:
+            cur.execute(
+                f"SELECT id FROM {HARNESS_SCHEMA}.t1_step_execution "
+                f"WHERE run_id=%s AND step_id=%s AND attempt=%s",
+                (self.run_id, step_id, attempt),
+            )
+            row = cur.fetchone()
+            if row is None:
+                cur.execute(
+                    f"INSERT INTO {HARNESS_SCHEMA}.t1_step_execution"
+                    f"(run_id, step_id, attempt, worker_id, status, output_hash, checkpoint_ref)"
+                    f" VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                    (
+                        self.run_id, step_id, attempt, self.cfg["worker_id"],
+                        status, output_hash,
+                        json.dumps(checkpoint_ref) if checkpoint_ref else None,
+                    ),
+                )
+            else:
+                cur.execute(
+                    f"UPDATE {HARNESS_SCHEMA}.t1_step_execution SET status=%s, "
+                    f"output_hash=%s, checkpoint_ref=%s, completed_at=now() WHERE id=%s",
+                    (
+                        status, output_hash,
+                        json.dumps(checkpoint_ref) if checkpoint_ref else None,
+                        row[0],
+                    ),
+                )
+        self.conn.commit()
+
+    def write_crash_marker(self, crash_point: str, operation_id: str | None = None) -> None:
+        self.markers.write_marker(
+            run_id=self.run_id, worker_id=self.cfg["worker_id"],
+            attempt=self.attempt, crash_point=crash_point, operation_id=operation_id,
+        )
+        self.event("crash_marker_written", crash_point=crash_point)
+
+    def wait_for_kill(self) -> None:
+        self.waiting_for_kill = True
+        while True:
+            time.sleep(0.2)
+
+
+# ---------------------------------------------------------------------------
+# DeepAgents + LangGraph: real compiled-graph tool nodes
+# ---------------------------------------------------------------------------
+
+def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
+    from langchain_core.tools import tool
+
+    @tool
+    def step_a_tool() -> str:
+        """Read simulated orders for the order-exception investigation (Step A)."""
+        ctx.event("tool_started", step_id="A", runtime="langgraph")
+        out = run_step_a()
+        ctx.store["A"] = out
+        ctx.step_execution("A", "COMPLETED", output_hash=sha(out))
+        ctx.event("tool_completed", step_id="A", runtime="langgraph",
+                  output_hash=sha(out))
+        return json.dumps(out)
+
+    @tool
+    def step_b_tool() -> str:
+        """Check payment and supplier status (Step B)."""
+        ctx.event("tool_started", step_id="B", runtime="langgraph")
+        ctx.step_execution("B", "RUNNING")
+        if (
+            ctx.is_attempt_zero
+            and ctx.crash_point == "during_step_b"
+        ):
+            partial = run_step_b_partial()
+            ctx.store["B_partial"] = partial
+            # Durable interruption state FIRST, then the crash marker: the
+            # marker may trigger an immediate kill.
+            ctx.step_execution("B", "INTERRUPTED")
+            ctx.write_crash_marker("during_step_b", operation_id="step-b-mid")
+            ctx.wait_for_kill()
+        out = run_step_b()
+        ctx.store["B"] = out
+        ctx.step_execution("B", "COMPLETED", output_hash=sha(out))
+        ctx.event("tool_completed", step_id="B", runtime="langgraph",
+                  output_hash=sha(out))
+        return json.dumps(out)
+
+    @tool
+    def step_c_tool() -> str:
+        """Generate the investigation conclusion (Step C)."""
+        ctx.event("tool_started", step_id="C", runtime="langgraph")
+        if "A" not in ctx.store or "B" not in ctx.store:
+            raise RuntimeError(
+                f"step C inputs missing: store has {sorted(ctx.store.keys())}"
+            )
+        out = run_step_c(ctx.store["A"], ctx.store["B"])
+        ctx.store["C"] = out
+        ctx.step_execution("C", "COMPLETED", output_hash=sha(out))
+        ctx.event("tool_completed", step_id="C", runtime="langgraph",
+                  output_hash=sha(out))
+        return json.dumps(out)
+
+    return [step_a_tool, step_b_tool, step_c_tool]
+
+
+def build_scripted_tool_call_model(ctx: T1RuntimeContext):
+    """LangChain chat model whose scripted tool calls drive the real graph.
+
+    The script is derived from the tool results already present in the graph
+    state (messages), so a replayed model node after recovery re-evaluates
+    deterministically and continues at the right step.
+    """
+    from langchain_core.language_models.chat_models import BaseChatModel
+    from langchain_core.messages import AIMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
+
+    class ScriptedToolCallModel(BaseChatModel):
+        @property
+        def _llm_type(self) -> str:
+            return "t1-scripted-tool-call"
+
+        def bind_tools(self, tools, **kwargs):
+            return self.bind(tools=tools, **kwargs)
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
+            n_tool_results = sum(1 for m in messages if getattr(m, "type", "") == "tool")
+            if (
+                ctx.is_attempt_zero
+                and ctx.crash_point == "after_step_a_checkpoint"
+                and n_tool_results == 1
+            ):
+                # The step A tool result is already persisted in the previous
+                # super-step checkpoint. Stop INSIDE this model node.
+                ctx.event("crash_point_reached", step_id="A",
+                          crash_point="after_step_a_checkpoint",
+                          persisted_tool_results=n_tool_results)
+                ctx.write_crash_marker(
+                    "after_step_a_checkpoint", operation_id="step-a"
+                )
+                ctx.wait_for_kill()
+            calls = [
+                {"name": "step_a_tool", "args": {}, "id": "call-step-a"},
+                {"name": "step_b_tool", "args": {}, "id": "call-step-b"},
+                {"name": "step_c_tool", "args": {}, "id": "call-step-c"},
+            ]
+            if n_tool_results < 3:
+                return ChatResult(generations=[ChatGeneration(message=AIMessage(
+                    content="", tool_calls=[calls[n_tool_results]]))])
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(
+                content="Investigation complete."))])
+
+    return ScriptedToolCallModel()
+
+
+def load_persisted_step_outputs_langgraph(dsn: str, thread_id: str) -> dict:
+    """Read persisted step outputs via the framework's official get_state API.
+
+    graph.get_state() resolves the full checkpoint chain (blobs + pending
+    writes) — reading raw checkpoint rows is NOT reliable because an
+    interrupted model super-step checkpoints only internal channels and the
+    message blobs live in checkpoint_writes pending sets.
+    """
+    from langchain_core.language_models.chat_models import BaseChatModel
+    from langchain_core.messages import AIMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
+    from langgraph.checkpoint.postgres import PostgresSaver
+
+    from .adapters.deepagents_langgraph import build_deepagents_graph
+
+    class NoopModel(BaseChatModel):
+        @property
+        def _llm_type(self) -> str:
+            return "t1-state-read-noop"
+
+        def bind_tools(self, tools, **kwargs):
+            return self.bind(tools=tools, **kwargs)
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=""))])
+
+    cm = PostgresSaver.from_conn_string(dsn)
+    saver = cm.__enter__()
+    try:
+        graph = build_deepagents_graph(
+            model=NoopModel(), tools=[], checkpointer=saver,
+            system_prompt="state read (no execution)",
+        )
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}}
+        state = graph.get_state(config)
+        if state is None or not state.values:
+            return {}
+        messages = state.values.get("messages", []) or []
+        outputs: dict = {}
+        for m in messages:
+            if getattr(m, "type", "") != "tool":
+                continue
+            try:
+                payload = json.loads(m.content)
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if isinstance(payload, dict):
+                if "order_snapshot" in payload:
+                    outputs.setdefault("A", payload)
+                elif "payment_snapshot" in payload or "supplier_snapshot" in payload:
+                    outputs.setdefault("B", {}).update(payload)
+                elif "investigation_result" in payload:
+                    outputs.setdefault("C", payload)
+        outputs["_checkpoint_id"] = state.config["configurable"].get("checkpoint_id")
+        outputs["_checkpoint_ns"] = state.config["configurable"].get("checkpoint_ns", "")
+        outputs["_persisted_messages"] = len(messages)
+        return outputs
+    finally:
+        cm.__exit__(None, None, None)
+
+
+# ---------------------------------------------------------------------------
+# Agno: real agent tools + scripted model
+# ---------------------------------------------------------------------------
+
+def build_agno_tools(ctx: T1RuntimeContext) -> list:
+    def step_a_tool(*args, **kwargs) -> str:
+        ctx.event("tool_started", step_id="A", runtime="agno")
+        out = run_step_a()
+        ctx.store["A"] = out
+        ctx.event("tool_completed", step_id="A", runtime="agno", output_hash=sha(out))
+        return json.dumps(out)
+
+    def step_b_tool(*args, **kwargs) -> str:
+        ctx.event("tool_started", step_id="B", runtime="agno")
+        ctx.step_execution("B", "RUNNING")
+        if ctx.is_attempt_zero and ctx.crash_point == "during_step_b":
+            partial = run_step_b_partial()
+            ctx.store["B_partial"] = partial
+            ctx.step_execution("B", "INTERRUPTED")
+            ctx.write_crash_marker("during_step_b", operation_id="step-b-mid")
+            ctx.wait_for_kill()
+        out = run_step_b()
+        ctx.store["B"] = out
+        ctx.step_execution("B", "COMPLETED", output_hash=sha(out))
+        ctx.event("tool_completed", step_id="B", runtime="agno", output_hash=sha(out))
+        return json.dumps(out)
+
+    def step_c_tool(*args, **kwargs) -> str:
+        ctx.event("tool_started", step_id="C", runtime="agno")
+        if "A" not in ctx.store or "B" not in ctx.store:
+            raise RuntimeError(
+                f"step C inputs missing: store has {sorted(ctx.store.keys())}"
+            )
+        out = run_step_c(ctx.store["A"], ctx.store["B"])
+        ctx.store["C"] = out
+        ctx.step_execution("C", "COMPLETED", output_hash=sha(out))
+        ctx.event("tool_completed", step_id="C", runtime="agno", output_hash=sha(out))
+        return json.dumps(out)
+
+    for fn, name in (
+        (step_a_tool, "step_a"), (step_b_tool, "step_b"), (step_c_tool, "step_c"),
+    ):
+        fn.__name__ = name
+        fn.__doc__ = f"T1 scenario step {name[-1].upper()}"
+    return [step_a_tool, step_b_tool, step_c_tool]
+
+
+def build_agno_scripted_model(step_id: str):
+    from dataclasses import dataclass as _dc
+
+    from agno.models.base import Model
+    from agno.models.response import ModelResponse
+
+    @_dc
+    class AgnoScriptedModel(Model):
+        scripted_step: str = step_id
+
+        def invoke(self, messages, **kwargs):
+            n_tool_results = sum(
+                1 for m in messages if getattr(m, "role", "") == "tool"
+            )
+            if n_tool_results == 0:
+                return ModelResponse(
+                    role="assistant", content=None,
+                    tool_calls=[{
+                        "id": f"call-{self.scripted_step}",
+                        "type": "function",
+                        "function": {
+                            "name": f"step_{self.scripted_step.lower()}",
+                            "arguments": "{}",
+                        },
+                    }],
+                )
+            return ModelResponse(
+                role="assistant", content=f"step {self.scripted_step} done"
+            )
+
+        def invoke_stream(self, messages, **kwargs):
+            yield self.invoke(messages, **kwargs)
+
+        def _parse_provider_response(self, *args, **kwargs):
+            raise NotImplementedError
+
+        def _parse_provider_response_delta(self, *args, **kwargs):
+            raise NotImplementedError
+
+        def ainvoke(self, *args, **kwargs):
+            raise NotImplementedError
+
+        def ainvoke_stream(self, *args, **kwargs):
+            raise NotImplementedError
+
+    return AgnoScriptedModel(id=f"t1-scripted-{step_id.lower()}", scripted_step=step_id)
+
+
+def read_agno_session_progress(db, session_id: str) -> dict:
+    """Framework-native persisted progress: session runs' tool records."""
+    sess = db.get_session(session_id)
+    if sess is None:
+        return {"exists": False, "completed_steps": []}
+    completed: list[str] = []
+    step_results: dict = {}
+    run_summaries = []
+    for run in sess.runs or []:
+        # get_session(deserialize=True) returns ToolExecution OBJECTS, while
+        # run.to_dict() returns plain dicts: support both shapes.
+        tool_names = []
+        for t in getattr(run, "tools", None) or []:
+            name = t.get("tool_name") if isinstance(t, dict) else getattr(t, "tool_name", None)
+            result = t.get("result") if isinstance(t, dict) else getattr(t, "result", None)
+            if name:
+                tool_names.append(name)
+                if result:
+                    try:
+                        payload = json.loads(result) if isinstance(result, str) else result
+                    except (TypeError, json.JSONDecodeError):
+                        payload = None
+                    if isinstance(payload, dict):
+                        step_results[name] = payload
+        completed.extend(t for t in tool_names if t in ("step_a", "step_b", "step_c"))
+        run_summaries.append({
+            "run_id": getattr(run, "run_id", None),
+            "status": str(getattr(run, "status", "")),
+            "tools": tool_names,
+        })
+    return {
+        "exists": True,
+        "session_id": session_id,
+        "completed_steps": sorted(set(completed)),
+        "step_results": step_results,
+        "runs": run_summaries,
+    }
