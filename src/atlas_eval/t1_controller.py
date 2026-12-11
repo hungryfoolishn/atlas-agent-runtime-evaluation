@@ -62,8 +62,15 @@ def _require_clean_tree() -> dict:
     return state
 
 
-def read_framework_state(candidate: str, run_id: str) -> dict:
-    """Parent-side cross-process read of the candidate's framework state."""
+def read_framework_state(
+    candidate: str, run_id: str, *, session_id: str | None = None
+) -> dict:
+    """Parent-side cross-process read of the candidate's framework state.
+
+    ``session_id`` overrides the derived Agno session id: T2 runs use the
+    independent ``t2-`` namespace (see t1_runtime.agno_session_id); the
+    default keeps the frozen T1 derivation.
+    """
     if candidate == "deepagents_langgraph":
         persisted = load_persisted_step_outputs_langgraph(
             os.environ["ATLAS_EVAL_PG_DSN"], f"t1-{run_id}"
@@ -87,10 +94,11 @@ def read_framework_state(candidate: str, run_id: str) -> dict:
             ),
             db_schema="agno_eval",
         )
-        progress = read_agno_session_progress(db, f"t1-{run_id}")
+        sid = session_id or f"t1-{run_id}"
+        progress = read_agno_session_progress(db, sid)
         return {
             "framework": "agno",
-            "session_id": progress.get("session_id", f"t1-{run_id}"),
+            "session_id": progress.get("session_id", sid),
             "persisted_steps": [
                 s.replace("step_", "").upper()
                 for s in progress.get("completed_steps", [])
