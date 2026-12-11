@@ -29,3 +29,7 @@
 ## Window成立性说明
 
 三条件独立验证（非仅 marker）：1) marker 行已提交；2) OS kill 且 exit!=0；3) kill 后、Worker 2 前 graph.get_state 证明 checkpoint 无 effect 结果（framework_state_before_crash.json）。恢复后结果出现且效果数仍为 1。
+
+## 注：simulated_effects=0
+
+模拟效果日志表 simulated_effect_journal 的行由 EffectService 写入（协议 §2.2）。stub 经旧 EffectLedger 直写 ledger 行以验证 controller 证据链，故 journal 计数为 0。simulated_effects==1 的正式断言在 Window 1 服务实现 + pg 迁移落地后、由真实 t1_worker 运行时生效。
