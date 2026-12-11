@@ -16,6 +16,11 @@ from unittest.mock import patch
 
 import pytest
 
+pytest.importorskip(
+    "langchain_core",
+    reason="langchain_core not installed (unit CI job has no framework deps)",
+)
+
 
 # ---------------------------------------------------------------------------
 # Lightweight mock that satisfies the frozen EffectService interface

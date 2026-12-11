@@ -15,6 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 
+pytest.importorskip("agno", reason="agno not installed (unit CI job has no framework deps)")
+
 from atlas_eval.effects import (
     CRASH_HOOK_ENV,
     EffectConflictError,
