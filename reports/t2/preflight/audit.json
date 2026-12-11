@@ -1,0 +1,85 @@
+{
+  "report_kind": "T2_PREFLIGHT_AUDIT",
+  "generated_at": "2026-12-11T02:20:45.926849+00:00",
+  "source_git_commit": "0bb23aedaf19aa2ea2db23ccbf13dfe17e705564",
+  "source_git_dirty": true,
+  "postgres_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "code_assets": {
+    "deepagents_langgraph": {
+      "runtime_entry": "build_deepagents_graph -> compiled graph invoke/invoke(None)",
+      "tools_register_effect_ledger": false,
+      "has_after_effect_commit_injection": false,
+      "idempotency_key_passed_to_tools": false
+    },
+    "agno": {
+      "runtime_entry": "agno.agent.Agent.run per step + PostgresDb session + durable queue",
+      "tools_register_effect_ledger": false,
+      "has_after_effect_commit_injection": false,
+      "idempotency_key_passed_to_tools": false
+    },
+    "legacy_persistence_primitives": {
+      "file": "src/atlas_eval/worker_proc.py",
+      "has_after_effect_commit_injection": true
+    }
+  },
+  "ledger_schema": {
+    "unique_constraint": true,
+    "indexes": {
+      "effect_ledger_pkey": "CREATE UNIQUE INDEX effect_ledger_pkey ON atlas_eval.effect_ledger USING btree (effect_id)",
+      "effect_ledger_tenant_id_idempotency_key_key": "CREATE UNIQUE INDEX effect_ledger_tenant_id_idempotency_key_key ON atlas_eval.effect_ledger USING btree (tenant_id, idempotency_key)"
+    },
+    "columns": {
+      "effect_id": "text",
+      "tenant_id": "text",
+      "run_id": "text",
+      "operation_id": "text",
+      "idempotency_key": "text",
+      "action": "text",
+      "payload_hash": "text",
+      "status": "text",
+      "result_json": "jsonb",
+      "provider_reference": "text",
+      "created_at": "timestamp with time zone",
+      "updated_at": "timestamp with time zone"
+    },
+    "status_values_in_code": [
+      "COMMITTED"
+    ],
+    "pending_or_unknown_states_implemented": false
+  },
+  "protocol_semantics": {
+    "new_key_new_payload": {
+      "expected": "created",
+      "actual": "created",
+      "pass": true
+    },
+    "same_key_same_payload": {
+      "expected": "replayed with original result",
+      "actual": "replayed",
+      "result_reused": true,
+      "pass": true
+    },
+    "same_key_diff_payload": {
+      "expected": "rejected (PayloadConflict), no second effect",
+      "actual": "rejected",
+      "pass": true
+    },
+    "unknown_outcome_safety": {
+      "expected": "no blind retry; reconciliation required",
+      "actual": "refused with reconciliation message",
+      "pass": true
+    },
+    "different_key_same_payload": {
+      "expected": "separate effect (new business operation)",
+      "actual": "created",
+      "pass": true
+    }
+  },
+  "payload_hash": {
+    "algorithm": "sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False))",
+    "key_order_stable": true,
+    "int_float_distinct": true,
+    "risk": "callers must normalize numeric types before hashing (120 vs 120.0)"
+  },
+  "verdict": "T2_PREFLIGHT_PASSED_WITH_LIMITATIONS"
+}
