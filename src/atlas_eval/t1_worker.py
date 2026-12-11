@@ -27,6 +27,7 @@ from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
 from .adapters.deepagents_langgraph import build_deepagents_graph
 from .t1_runtime import (
     T1RuntimeContext,
+    agno_session_id,
     build_agno_scripted_model,
     build_agno_tools,
     build_langgraph_tools,
@@ -119,25 +120,44 @@ def run_langgraph_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
 
 
 def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
+    from types import SimpleNamespace
     from uuid import uuid4
 
     from agno.agent import Agent
     from agno.db.postgres import PostgresDb
 
+    from .effects import EffectService
+
     dsn = os.environ["ATLAS_EVAL_PG_DSN"].replace(
         "postgresql://", "postgresql+psycopg://"
     )
     db = PostgresDb(db_url=dsn, db_schema="agno_eval")
-    session_id = f"t1-{cfg['run_id']}"
+    # T2 runs use the independent t2- session namespace; T1 keeps its
+    # frozen t1- namespace (see t1_runtime.agno_session_id).
+    session_id = agno_session_id(cfg)
     tools = build_agno_tools(ctx)
     attempt = ctx.attempt
+    effect_cfg = dict(cfg.get("effect") or {})
+    if effect_cfg:
+        ctx.effect_config = effect_cfg
+        ctx.principal = SimpleNamespace(tenant_id=cfg["tenant_id"])
+        # Frozen contract: EffectService owns an EXCLUSIVE connection; the
+        # harness event connection (ctx.conn) never carries service work.
+        ctx.effect_service = EffectService(connect())
 
     def run_step(step_id: str) -> None:
         """REAL Agno runtime execution: Agent.run() executes the step tool."""
+        if step_id == "EFFECT":
+            model = build_agno_scripted_model("effect", {
+                "idempotency_key": effect_cfg["idempotency_key"],
+                "payload": effect_cfg["payload"],
+            })
+        else:
+            model = build_agno_scripted_model(step_id)
         agent = Agent(
             name="atlas-t1-order-exception",
             session_id=session_id,
-            model=build_agno_scripted_model(step_id),
+            model=model,
             tools=tools,
             db=db,
             markdown=False,
@@ -195,20 +215,26 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
                       session_persisted=True)
             ctx.write_crash_marker("after_step_a_checkpoint", operation_id="step-a")
             ctx.wait_for_kill()
-        elif ctx.crash_point == "during_step_b":
-            # Continue to run step B: the step_b tool itself reaches the
-            # during_step_b crash point mid-execution and blocks for the kill.
-            run_step("B")
-            if "B" in ctx.store:
-                ctx.step_execution("B", "COMPLETED",
-                                   checkpoint_ref={"framework": "agno",
-                                                   "session_id": session_id})
-            else:
-                return  # tool never returned: worker was killed mid-run
-            run_step("C")
-            ctx.step_execution("C", "COMPLETED",
+        # during_step_b: the step_b tool itself reaches the crash point
+        # mid-execution and blocks for the kill, so run_step("B") never
+        # returns on a configured T1b attempt 0.
+        run_step("B")
+        if "B" not in ctx.store:
+            return  # tool never returned: worker was killed mid-run
+        ctx.step_execution("B", "COMPLETED",
+                           checkpoint_ref={"framework": "agno",
+                                           "session_id": session_id})
+        if effect_cfg:
+            run_step("EFFECT")
+            if "EFFECT" not in ctx.store:
+                return  # killed inside the effect tool (after_effect_commit)
+            ctx.step_execution("EFFECT", "COMPLETED",
                                checkpoint_ref={"framework": "agno",
                                                "session_id": session_id})
+        run_step("C")
+        ctx.step_execution("C", "COMPLETED",
+                           checkpoint_ref={"framework": "agno",
+                                           "session_id": session_id})
     else:
         # Verify the ORIGINAL job is terminally failed (framework semantics).
         original = db.get_job(cfg["initial_job_id"])
@@ -243,6 +269,11 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
         ctx.store["A"] = a_result
         if "payment_snapshot" in results.get("step_b", {}):
             ctx.store["B"] = results["step_b"]
+        # Persisted effect tool record: unwrap the inner business result so
+        # step C sees the same shape the tool put in store on a live run.
+        eff_record = results.get("execute_refund")
+        if isinstance(eff_record, dict) and "result" in eff_record:
+            ctx.store["EFFECT"] = eff_record["result"]
         ctx.step_execution("A", "RECOVERED_NO_REEXEC",
                            checkpoint_ref={"framework": "agno",
                                            "session_id": session_id})
@@ -276,7 +307,14 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
                   job_id=recovery_job["id"],
                   references=recovery_job["payload"]["references"])
 
-        remaining = [s for s in ("B", "C") if s not in progress["completed_steps"]]
+        # completed_steps holds TOOL names; map steps to their tools so a
+        # persisted step is genuinely skipped (progress-based, not positional).
+        tool_for_step = {
+            "B": "step_b", "EFFECT": "execute_refund", "C": "step_c",
+        }
+        candidate_steps = ("B", "EFFECT", "C") if effect_cfg else ("B", "C")
+        remaining = [s for s in candidate_steps
+                     if tool_for_step[s] not in progress["completed_steps"]]
         for step_id in remaining:
             if step_id == "B":
                 ctx.event("step_replayed", step_id="B",

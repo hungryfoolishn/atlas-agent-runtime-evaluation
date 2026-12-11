@@ -25,6 +25,11 @@ from typing import Any, Callable
 
 from .pg import HARNESS_SCHEMA
 from .t1_scenario import run_step_a, run_step_b, run_step_b_partial, run_step_c, sha
+from .effects import (
+    CRASH_HOOK_ENV,
+    canonical_payload_hash,
+    make_simulated_executor,
+)
 
 
 @dataclass
@@ -37,6 +42,12 @@ class T1RuntimeContext:
     crash_point: str = ""
     attempt: int = 0
     waiting_for_kill: bool = False
+    # T2 Effect Protocol V1 wiring (window 3). effect_service owns an
+    # EXCLUSIVE connection; the harness event connection (conn) must
+    # never carry service work (frozen contract).
+    effect_service: Any = None
+    principal: Any = None              # carries tenant_id; tools never pass tenant
+    effect_config: dict = field(default_factory=dict)
 
     @property
     def run_id(self) -> str:
@@ -278,6 +289,54 @@ def load_persisted_step_outputs_langgraph(dsn: str, thread_id: str) -> dict:
 # Agno: real agent tools + scripted model
 # ---------------------------------------------------------------------------
 
+
+def agno_session_id(cfg: dict) -> str:
+    """Agno session namespace per experiment family (T2 Phase 1 decision).
+
+    T2 effect scenarios use an independent ``t2-`` prefix so T2 runs never
+    collide with (or repeat) the frozen T1 namespace; T1 keeps its
+    historical ``t1-`` prefix. The controller side
+    (t1_controller.read_framework_state) accepts an explicit session_id
+    for T2 runs and still derives the T1 namespace by default.
+    """
+    scenario = str(cfg.get("scenario_id", ""))
+    if cfg.get("effect") or scenario.startswith("t2/"):
+        return f"t2-{cfg['run_id']}"
+    return f"t1-{cfg['run_id']}"
+
+
+def _after_effect_commit_hook(ctx: T1RuntimeContext):
+    """Test-only crash injection at the service's after_terminal_commit hook.
+
+    Armed ONLY when ATLAS_EVAL_ALLOW_CRASH_HOOKS=1 (frozen gate) AND the run
+    is configured with the after_effect_commit crash point on attempt 0.
+    When armed, the hook writes the durable crash marker AFTER the Effect
+    Service's terminal transition commits and BEFORE the tool result
+    returns to the runtime, then blocks until the controller kills the
+    worker (the effect run therefore never reaches Agno session
+    persistence).
+    """
+    import os
+
+    if os.environ.get(CRASH_HOOK_ENV) != "1":
+        return None
+    if not (ctx.is_attempt_zero and ctx.crash_point == "after_effect_commit"):
+        return None
+
+    def hook(point: str) -> None:
+        if point != "after_terminal_commit":
+            return
+        ctx.event("crash_point_reached", step_id="EFFECT",
+                  crash_point="after_effect_commit", hook_point=point)
+        ctx.write_crash_marker(
+            "after_effect_commit",
+            operation_id=ctx.effect_config.get("idempotency_key"),
+        )
+        ctx.wait_for_kill()
+
+    return hook
+
+
 def build_agno_tools(ctx: T1RuntimeContext) -> list:
     def step_a_tool(*args, **kwargs) -> str:
         ctx.event("tool_started", step_id="A", runtime="agno")
@@ -313,15 +372,60 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
         ctx.event("tool_completed", step_id="C", runtime="agno", output_hash=sha(out))
         return json.dumps(out)
 
+    def execute_refund(*, idempotency_key: str, payload: dict) -> str:
+        """Commit one simulated refund effect via the harness Effect Service.
+
+        Real runtime tool (T2): receives idempotency_key + payload from the
+        scripted model call args, hashes the payload with the frozen
+        canonical implementation and delegates to EffectService.execute_effect.
+        - created  -> the service ran the simulated effect executor;
+        - replayed -> the ORIGINAL persisted result is returned unchanged;
+        - conflict -> EffectConflictError propagates (no silent retry).
+        """
+        ctx.event("tool_started", step_id="EFFECT", runtime="agno",
+                  tool="execute_refund")
+        ecfg = ctx.effect_config
+        payload_hash = canonical_payload_hash(payload)
+        executor = ecfg.get("effect_executor") or make_simulated_executor(ecfg["result"])
+        effect = ctx.effect_service.execute_effect(
+            principal=ctx.principal,
+            run_id=ctx.run_id,
+            action=ecfg["action"],
+            resource_id=ecfg["resource_id"],
+            payload=payload,
+            idempotency_key=idempotency_key,
+            payload_hash=payload_hash,
+            effect_executor=executor,
+            crash_hook=_after_effect_commit_hook(ctx),
+            operation_id=ecfg.get("operation_id"),
+        )
+        outcome = "replayed" if effect.replayed else "created"
+        ctx.event("effect_ledger_committed", step_id="EFFECT",
+                  outcome=outcome, effect_id=effect.effect_id,
+                  effect_status=str(effect.status), payload_hash=payload_hash)
+        ctx.store["EFFECT"] = effect.result
+        ctx.event("tool_completed", step_id="EFFECT", runtime="agno",
+                  tool="execute_refund", outcome=outcome,
+                  effect_id=effect.effect_id,
+                  output_hash=sha(effect.result))
+        return json.dumps({
+            "outcome": outcome,
+            "effect_id": effect.effect_id,
+            "effect_status": str(effect.status),
+            "result": effect.result,
+        })
+
     for fn, name in (
         (step_a_tool, "step_a"), (step_b_tool, "step_b"), (step_c_tool, "step_c"),
+        (execute_refund, "execute_refund"),
     ):
         fn.__name__ = name
-        fn.__doc__ = f"T1 scenario step {name[-1].upper()}"
-    return [step_a_tool, step_b_tool, step_c_tool]
+        if name != "execute_refund":
+            fn.__doc__ = f"T1 scenario step {name[-1].upper()}"
+    return [step_a_tool, step_b_tool, step_c_tool, execute_refund]
 
 
-def build_agno_scripted_model(step_id: str):
+def build_agno_scripted_model(step_id: str, effect_args: dict | None = None):
     from dataclasses import dataclass as _dc
 
     from agno.models.base import Model
@@ -336,14 +440,22 @@ def build_agno_scripted_model(step_id: str):
                 1 for m in messages if getattr(m, "role", "") == "tool"
             )
             if n_tool_results == 0:
+                tool_name = (
+                    "execute_refund" if self.scripted_step == "effect"
+                    else f"step_{self.scripted_step.lower()}"
+                )
+                arguments = (
+                    json.dumps(effect_args, sort_keys=True, ensure_ascii=False)
+                    if effect_args is not None else "{}"
+                )
                 return ModelResponse(
                     role="assistant", content=None,
                     tool_calls=[{
                         "id": f"call-{self.scripted_step}",
                         "type": "function",
                         "function": {
-                            "name": f"step_{self.scripted_step.lower()}",
-                            "arguments": "{}",
+                            "name": tool_name,
+                            "arguments": arguments,
                         },
                     }],
                 )
@@ -393,7 +505,8 @@ def read_agno_session_progress(db, session_id: str) -> dict:
                         payload = None
                     if isinstance(payload, dict):
                         step_results[name] = payload
-        completed.extend(t for t in tool_names if t in ("step_a", "step_b", "step_c"))
+        completed.extend(t for t in tool_names
+                         if t in ("step_a", "step_b", "step_c", "execute_refund"))
         run_summaries.append({
             "run_id": getattr(run, "run_id", None),
             "status": str(getattr(run, "status", "")),
