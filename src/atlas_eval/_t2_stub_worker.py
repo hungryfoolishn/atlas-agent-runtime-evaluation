@@ -58,12 +58,19 @@ def _scripted_model(ctx: T1RuntimeContext, tool_names: list[str]):
             n_tool = sum(1 for m in messages if getattr(m, "type", "") == "tool")
             if n_tool < len(tool_names):
                 name = tool_names[n_tool]
+                # LangChain-native tool_call dicts (same convention as
+                # t1_runtime.ScriptedToolCallModel); stable ids for replay
+                # correlation.
+                call_ids = {
+                    "step_a_tool": "call-step-a",
+                    "step_b_tool": "call-step-b",
+                    "execute_refund": "call-execute-refund",
+                }
                 return ChatResult(generations=[ChatGeneration(message=AIMessage(
                     content="",
                     tool_calls=[{
-                        "id": f"call-{name}",
-                        "type": "function",
-                        "function": {"name": name, "arguments": "{}"},
+                        "name": name, "args": {},
+                        "id": call_ids.get(name, f"call-{name}"),
                     }],
                 ))])
             return ChatResult(generations=[ChatGeneration(message=AIMessage(
