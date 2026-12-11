@@ -209,6 +209,16 @@ def test_concurrent_same_key_single_effect():
         run_id="t2w4-concurrent", action="refund", payload_hash="h1",
         result={"refund_id": "R-C1"},
     )
+    # Idempotent cleanup: earlier runs of this test leave durable rows behind.
+    conn = connect()
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM atlas_eval.effect_ledger WHERE tenant_id=%s", (tenant,))
+        cur.execute(
+            "DELETE FROM atlas_eval.audit_events WHERE payload_json->>'tenant_id'=%s",
+            (tenant,),
+        )
+    conn.commit()
+    conn.close()
 
     def commit_via(conn, outcomes):
         try:
