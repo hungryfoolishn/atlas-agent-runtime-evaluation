@@ -1,0 +1,24 @@
+{
+  "exists": true,
+  "tool_payloads": [
+    {
+      "order_snapshot": {
+        "orders": []
+      }
+    },
+    {
+      "payment_snapshot": {
+        "payment": {}
+      },
+      "supplier_snapshot": {
+        "supplier": {}
+      }
+    }
+  ],
+  "tool_message_count": 2,
+  "effect_result": null,
+  "read_keys_present": [
+    "order_snapshot",
+    "payment_snapshot"
+  ]
+}

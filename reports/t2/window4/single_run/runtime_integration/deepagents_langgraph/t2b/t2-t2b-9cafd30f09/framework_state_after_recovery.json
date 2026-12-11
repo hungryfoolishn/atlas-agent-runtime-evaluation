@@ -1,0 +1,31 @@
+{
+  "exists": true,
+  "tool_payloads": [
+    {
+      "order_snapshot": {
+        "orders": []
+      }
+    },
+    {
+      "payment_snapshot": {
+        "payment": {}
+      },
+      "supplier_snapshot": {
+        "supplier": {}
+      }
+    },
+    {
+      "refund_id": "R-t2-t2b-9cafd30f09",
+      "executed": true
+    }
+  ],
+  "tool_message_count": 3,
+  "effect_result": {
+    "refund_id": "R-t2-t2b-9cafd30f09",
+    "executed": true
+  },
+  "read_keys_present": [
+    "order_snapshot",
+    "payment_snapshot"
+  ]
+}

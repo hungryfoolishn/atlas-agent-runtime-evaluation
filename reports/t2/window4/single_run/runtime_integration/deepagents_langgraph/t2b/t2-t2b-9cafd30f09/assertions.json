@@ -1,0 +1,15 @@
+{
+  "marker_observed": true,
+  "kill_verified": true,
+  "effect_result_absent_before_recovery": true,
+  "window_holds": true,
+  "effect_count_is_one": true,
+  "effect_status_committed": true,
+  "effect_marker_operation_bound": true,
+  "tool_calls_total_is_two": true,
+  "tool_args_consistent": true,
+  "step_contract": true,
+  "result_reused_after_recovery": true,
+  "effect_result_present_after_recovery": true,
+  "run_completed": true
+}
