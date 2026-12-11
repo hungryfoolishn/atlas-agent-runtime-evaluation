@@ -1,0 +1,16 @@
+{
+  "run_id": "m2-1278a02b42ab",
+  "tenant_id": "tenant-agno-14945b",
+  "operation_id": "op-mutate-1",
+  "idempotency_key": "tenant-agno-14945b:refund:B-2002",
+  "action": "simulate_refund",
+  "payload_hash": "d5ae11436ffd249f2a84aa0cd5037969465c1ac4e3f7fcf061aad8059a2cda67",
+  "result": {
+    "refund_id": "R-B-2002",
+    "executed": true
+  },
+  "worker_id": "m2-1278a02b42ab-w1",
+  "attempt": 1,
+  "candidate": "agno",
+  "crash_points": []
+}

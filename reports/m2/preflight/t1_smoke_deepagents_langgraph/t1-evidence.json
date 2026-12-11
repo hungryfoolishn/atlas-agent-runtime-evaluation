@@ -1,18 +1,18 @@
 {
-  "run_id": "m2-9bd850ad1a4f",
+  "run_id": "m2-bdae38ac4e3c",
   "candidate": "deepagents_langgraph",
   "crash_point": "after_step_checkpoint",
   "marker_observed": {
-    "id": 709,
-    "run_id": "m2-9bd850ad1a4f",
-    "worker_id": "m2-9bd850ad1a4f-w0",
+    "id": 805,
+    "run_id": "m2-bdae38ac4e3c",
+    "worker_id": "m2-bdae38ac4e3c-w0",
     "attempt": 0,
     "crash_point": "after_step_checkpoint",
     "operation_id": "op-investigate-1",
-    "created_at": "2026-12-11 11:41:57.142418+08:00"
+    "created_at": "2026-12-11 12:04:55.255684+08:00"
   },
   "kill": {
-    "pid": 23160,
+    "pid": 7556,
     "exit_code": 1,
     "verified_exited": true
   },

@@ -46,8 +46,25 @@ class T1RuntimeContext:
     # EXCLUSIVE connection; the harness event connection (conn) must
     # never carry service work (frozen contract).
     effect_service: Any = None
-    principal: Any = None              # carries tenant_id; tools never pass tenant
+    principal: Any = None              # explicit override (tests); carries tenant_id
     effect_config: dict = field(default_factory=dict)
+
+    @property
+    def effective_principal(self):
+        """Frozen contract: tenant comes from the principal, never from args.
+
+        Tools and the Effect Service MUST use this accessor: it returns an
+        explicit override when set (tests/fakes) and otherwise derives the
+        trusted principal from the server-issued run config.
+        """
+        if self.principal is not None:
+            return self.principal
+        from .models import Principal
+
+        return Principal(
+            principal_id=self.cfg.get("worker_id", "unknown"),
+            tenant_id=self.cfg.get("tenant_id", "unknown"),
+        )
 
     @property
     def run_id(self) -> str:
@@ -115,14 +132,6 @@ class T1RuntimeContext:
         while True:
             time.sleep(0.2)
 
-    @property
-    def principal(self):
-        """Trusted principal derived from the run config (server-issued)."""
-        from .models import Principal
-        return Principal(
-            principal_id=self.cfg.get("worker_id", "unknown"),
-            tenant_id=self.cfg.get("tenant_id", "unknown"),
-        )
 
 
 # ---------------------------------------------------------------------------
@@ -209,7 +218,7 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
 
         service = EffectService(ctx.conn)
         result = service.execute_effect(
-            principal=ctx.principal,
+            principal=ctx.effective_principal,
             run_id=ctx.run_id,
             action="execute_refund",
             resource_id=booking_id,
@@ -494,7 +503,7 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
         payload_hash = canonical_payload_hash(payload)
         executor = ecfg.get("effect_executor") or make_simulated_executor(ecfg["result"])
         effect = ctx.effect_service.execute_effect(
-            principal=ctx.principal,
+            principal=ctx.effective_principal,
             run_id=ctx.run_id,
             action=ecfg["action"],
             resource_id=ecfg["resource_id"],

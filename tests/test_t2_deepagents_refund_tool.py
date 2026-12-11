@@ -380,5 +380,7 @@ def _fake_tool_msg():
 class TestPrincipal:
     def test_principal_carries_tenant(self):
         ctx = _make_ctx()
-        assert ctx.principal.tenant_id == TENANT
-        assert ctx.principal.principal_id == "w1"
+        # Unified interface: principal is derived from the run config via
+        # effective_principal (explicit override still wins when set).
+        assert ctx.effective_principal.tenant_id == TENANT
+        assert ctx.effective_principal.principal_id == "w1"
