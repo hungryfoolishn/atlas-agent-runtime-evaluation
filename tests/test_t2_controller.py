@@ -225,6 +225,8 @@ def test_concurrent_same_key_single_effect():
             outcome, _ = EffectLedger(conn).commit(
                 tenant_id=tenant, operation_id="op-c", idempotency_key=key, **base
             )
+            # Storage layer never commits (protocol §7.1): caller commits.
+            conn.commit()
             outcomes.append(outcome)
         finally:
             conn.close()
