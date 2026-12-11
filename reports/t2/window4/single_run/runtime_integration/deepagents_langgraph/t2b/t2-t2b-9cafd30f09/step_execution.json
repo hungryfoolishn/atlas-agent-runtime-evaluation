@@ -1,0 +1,42 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t2-t2b-9cafd30f09-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 11:45:56.439105+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t2-t2b-9cafd30f09-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 11:45:56.445923+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "E",
+    "attempt": 0,
+    "worker_id": "t2-t2b-9cafd30f09-w1",
+    "status": "RUNNING",
+    "started_at": "2026-12-11 11:45:56.453193+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "E",
+    "attempt": 1,
+    "worker_id": "t2-t2b-9cafd30f09-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 11:45:58.928897+08:00",
+    "completed_at": "2026-12-11 11:45:58.933859+08:00",
+    "output_hash": "0761bf034e252a67a46597fe3eae9bcb4fce56051bcbfb133d7827a78eec4bc7",
+    "checkpoint_ref": null
+  }
+]

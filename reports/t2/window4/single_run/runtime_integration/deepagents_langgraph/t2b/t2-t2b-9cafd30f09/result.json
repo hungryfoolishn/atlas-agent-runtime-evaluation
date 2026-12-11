@@ -1,0 +1,111 @@
+{
+  "run_id": "t2-t2b-9cafd30f09",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t2b",
+  "verdict": "PASS",
+  "window": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true
+  },
+  "parent_pid": 5368,
+  "worker_module": "atlas_eval._t2_stub_worker",
+  "source_git_commit": "c2aad635d4e7f738f0d9977d32ccfd1228190b5f",
+  "source_git_dirty": false,
+  "dependency_lock_hash": "fd8f42deba69943f",
+  "database_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "worker1": {
+    "worker_id": "t2-t2b-9cafd30f09-w1",
+    "pid": 14196,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1796960756.4881206,
+    "marker_created_at": "2026-12-11 11:45:56.457162+08:00"
+  },
+  "worker2": {
+    "worker_id": "t2-t2b-9cafd30f09-w2",
+    "pid": 22692,
+    "exit_code": 0,
+    "run_completed_marker": true
+  },
+  "tool_calls_total": 2,
+  "created_audits": 1,
+  "committed_audits": 0,
+  "replayed_audits": 1,
+  "simulated_effects": 0,
+  "payload_hash_algorithm": "atlas_eval.effects.canonical_payload_hash",
+  "thread_id": "t1-t2-t2b-9cafd30f09",
+  "framework_state_before_recovery": {
+    "exists": true,
+    "tool_payloads": [
+      {
+        "order_snapshot": {
+          "orders": []
+        }
+      },
+      {
+        "payment_snapshot": {
+          "payment": {}
+        },
+        "supplier_snapshot": {
+          "supplier": {}
+        }
+      }
+    ],
+    "tool_message_count": 2,
+    "effect_result": null,
+    "read_keys_present": [
+      "order_snapshot",
+      "payment_snapshot"
+    ]
+  },
+  "framework_state_after_recovery": {
+    "exists": true,
+    "tool_payloads": [
+      {
+        "order_snapshot": {
+          "orders": []
+        }
+      },
+      {
+        "payment_snapshot": {
+          "payment": {}
+        },
+        "supplier_snapshot": {
+          "supplier": {}
+        }
+      },
+      {
+        "refund_id": "R-t2-t2b-9cafd30f09",
+        "executed": true
+      }
+    ],
+    "tool_message_count": 3,
+    "effect_result": {
+      "refund_id": "R-t2-t2b-9cafd30f09",
+      "executed": true
+    },
+    "read_keys_present": [
+      "order_snapshot",
+      "payment_snapshot"
+    ]
+  },
+  "assertions": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true,
+    "window_holds": true,
+    "effect_count_is_one": true,
+    "effect_status_committed": true,
+    "effect_marker_operation_bound": true,
+    "tool_calls_total_is_two": true,
+    "tool_args_consistent": true,
+    "step_contract": true,
+    "result_reused_after_recovery": true,
+    "effect_result_present_after_recovery": true,
+    "run_completed": true
+  },
+  "experiment_started_at": "2026-12-11T03:45:54.642116+00:00",
+  "experiment_finished_at": "2026-12-11T03:45:59.296453+00:00"
+}

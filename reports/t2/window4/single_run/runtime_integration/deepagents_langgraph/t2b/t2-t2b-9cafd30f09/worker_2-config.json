@@ -1,0 +1,35 @@
+{
+  "run_id": "t2-t2b-9cafd30f09",
+  "tenant_id": "tenant-t2w4-d5aa84f2",
+  "candidate": "deepagents_langgraph",
+  "scenario_id": "t2/t2b",
+  "parent_pid": 5368,
+  "effect": {
+    "action": "refund",
+    "resource_id": "T2-3001",
+    "operation_id": "t2-t2b-9cafd30f09-refund-1",
+    "idempotency_key": "tenant-t2w4-d5aa84f2:refund:T2-3001",
+    "payload": {
+      "booking_id": "T2-3001",
+      "refund_amount": 150.0,
+      "currency": "CNY",
+      "reason": "duplicate_charge"
+    },
+    "payload_hash": "294897575225fca66ff95a4a685cbf9247b69cff5980f814632c13b0db544932",
+    "tool_call_args": {
+      "booking_id": "T2-3001",
+      "refund_amount": 150.0,
+      "currency": "CNY",
+      "reason": "duplicate_charge",
+      "idempotency_key": "tenant-t2w4-d5aa84f2:refund:T2-3001"
+    },
+    "args_digest": "e630694249267a8035acbd8e613d29ed79195be7a704d2ff35f8adff0a2b184b",
+    "simulated_result": {
+      "refund_id": "R-t2-t2b-9cafd30f09",
+      "executed": true
+    }
+  },
+  "worker_id": "t2-t2b-9cafd30f09-w2",
+  "attempt": 1,
+  "crash_points": []
+}

@@ -1,0 +1,44 @@
+{
+  "effects": [
+    {
+      "effect_id": "fx-08b5ee97fa344ae8",
+      "tenant_id": "tenant-t2w4-d5aa84f2",
+      "run_id": "t2-t2b-9cafd30f09",
+      "operation_id": "t2-t2b-9cafd30f09-refund-1",
+      "idempotency_key": "tenant-t2w4-d5aa84f2:refund:T2-3001",
+      "action": "refund",
+      "payload_hash": "294897575225fca66ff95a4a685cbf9247b69cff5980f814632c13b0db544932",
+      "status": "COMMITTED",
+      "result": {
+        "executed": true,
+        "refund_id": "R-t2-t2b-9cafd30f09"
+      }
+    }
+  ],
+  "audits": [
+    {
+      "kind": "effect_created",
+      "payload": {
+        "run_id": "t2-t2b-9cafd30f09",
+        "tenant_id": "tenant-t2w4-d5aa84f2",
+        "operation_id": "t2-t2b-9cafd30f09-refund-1",
+        "idempotency_key": "tenant-t2w4-d5aa84f2:refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_replayed",
+      "payload": {
+        "run_id": "t2-t2b-9cafd30f09",
+        "tenant_id": "tenant-t2w4-d5aa84f2",
+        "operation_id": "t2-t2b-9cafd30f09-refund-1",
+        "idempotency_key": "tenant-t2w4-d5aa84f2:refund:T2-3001"
+      }
+    }
+  ],
+  "created_audits": 1,
+  "committed_audits": 0,
+  "replayed_audits": 1,
+  "rejected_audits": 0,
+  "conflict_audits": 0,
+  "simulated_effect_count": 0
+}
