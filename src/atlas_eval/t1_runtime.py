@@ -104,6 +104,15 @@ class T1RuntimeContext:
         while True:
             time.sleep(0.2)
 
+    @property
+    def principal(self):
+        """Trusted principal derived from the run config (server-issued)."""
+        from .models import Principal
+        return Principal(
+            principal_id=self.cfg.get("worker_id", "unknown"),
+            tenant_id=self.cfg.get("tenant_id", "unknown"),
+        )
+
 
 # ---------------------------------------------------------------------------
 # DeepAgents + LangGraph: real compiled-graph tool nodes
@@ -111,6 +120,8 @@ class T1RuntimeContext:
 
 def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     from langchain_core.tools import tool
+
+    from .effects import EffectService
 
     @tool
     def step_a_tool() -> str:
@@ -147,6 +158,85 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         return json.dumps(out)
 
     @tool
+    def execute_refund_tool(
+        tenant_id: str,
+        booking_id: str,
+        refund_amount: float,
+        currency: str,
+        reason: str,
+        idempotency_key: str,
+    ) -> str:
+        """Execute a simulated refund through the Effect Service (idempotent).
+
+        The idempotency_key is Harness-issued and stable across worker
+        restarts. The tool never generates keys or touches ledger tables
+        directly; all side-effect protocol is delegated to EffectService.
+        """
+        import os as _os
+
+        from .effects import EffectService, canonical_payload_hash
+
+        ctx.event("tool_started", step_id="REFUND", runtime="langgraph")
+        ctx.step_execution("REFUND", "RUNNING")
+
+        payload = {
+            "tenant_id": tenant_id,
+            "booking_id": booking_id,
+            "refund_amount": refund_amount,
+            "currency": currency,
+            "reason": reason,
+        }
+        payload_hash = canonical_payload_hash(payload)
+
+        def _executor(exec_payload: dict, exec_ctx) -> dict:
+            return {
+                "refund_id": f"R-{exec_payload['booking_id']}",
+                "executed": True,
+                "amount": exec_payload["refund_amount"],
+                "currency": exec_payload["currency"],
+            }
+
+        service = EffectService(ctx.conn)
+        result = service.execute_effect(
+            principal=ctx.principal,
+            run_id=ctx.run_id,
+            action="execute_refund",
+            resource_id=booking_id,
+            payload=payload,
+            idempotency_key=idempotency_key,
+            payload_hash=payload_hash,
+            effect_executor=_executor,
+        )
+
+        if result.replayed:
+            ctx.event(
+                "existing_effect_reused", step_id="REFUND",
+                effect_id=result.effect_id, effect_status=result.status,
+            )
+
+        # Crash injection: the effect is COMMITTED in the ledger, the tool
+        # result has NOT been returned to the graph. Gated for test only.
+        if (
+            ctx.is_attempt_zero
+            and ctx.crash_point == "after_effect_commit"
+            and _os.environ.get("ATLAS_EVAL_ALLOW_CRASH_HOOKS") == "1"
+        ):
+            ctx.step_execution("REFUND", "INTERRUPTED")
+            ctx.write_crash_marker(
+                "after_effect_commit", operation_id=idempotency_key
+            )
+            ctx.wait_for_kill()
+
+        ctx.store["REFUND"] = result.result
+        ctx.step_execution("REFUND", "COMPLETED", output_hash=payload_hash)
+        ctx.event(
+            "tool_completed", step_id="REFUND", runtime="langgraph",
+            effect_id=result.effect_id, replayed=result.replayed,
+            output_hash=payload_hash,
+        )
+        return json.dumps(result.result or {})
+
+    @tool
     def step_c_tool() -> str:
         """Generate the investigation conclusion (Step C)."""
         ctx.event("tool_started", step_id="C", runtime="langgraph")
@@ -155,13 +245,15 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                 f"step C inputs missing: store has {sorted(ctx.store.keys())}"
             )
         out = run_step_c(ctx.store["A"], ctx.store["B"])
+        if "REFUND" in ctx.store:
+            out["refund_result"] = ctx.store["REFUND"]
         ctx.store["C"] = out
         ctx.step_execution("C", "COMPLETED", output_hash=sha(out))
         ctx.event("tool_completed", step_id="C", runtime="langgraph",
                   output_hash=sha(out))
         return json.dumps(out)
 
-    return [step_a_tool, step_b_tool, step_c_tool]
+    return [step_a_tool, step_b_tool, execute_refund_tool, step_c_tool]
 
 
 def build_scripted_tool_call_model(ctx: T1RuntimeContext):
@@ -202,9 +294,23 @@ def build_scripted_tool_call_model(ctx: T1RuntimeContext):
             calls = [
                 {"name": "step_a_tool", "args": {}, "id": "call-step-a"},
                 {"name": "step_b_tool", "args": {}, "id": "call-step-b"},
-                {"name": "step_c_tool", "args": {}, "id": "call-step-c"},
             ]
-            if n_tool_results < 3:
+            if ctx.cfg.get("effect_booking_id"):
+                calls.append({
+                    "name": "execute_refund_tool",
+                    "args": {
+                        "tenant_id": ctx.cfg["tenant_id"],
+                        "booking_id": ctx.cfg["effect_booking_id"],
+                        "refund_amount": ctx.cfg["effect_refund_amount"],
+                        "currency": ctx.cfg["effect_currency"],
+                        "reason": ctx.cfg["effect_reason"],
+                        "idempotency_key": ctx.cfg["idempotency_key"],
+                    },
+                    "id": "call-execute-refund",
+                })
+            calls.append({"name": "step_c_tool", "args": {}, "id": "call-step-c"})
+            n_calls = len(calls)
+            if n_tool_results < n_calls:
                 return ChatResult(generations=[ChatGeneration(message=AIMessage(
                     content="", tool_calls=[calls[n_tool_results]]))])
             return ChatResult(generations=[ChatGeneration(message=AIMessage(
