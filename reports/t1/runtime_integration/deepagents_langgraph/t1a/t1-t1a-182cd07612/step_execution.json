@@ -1,0 +1,42 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1a-182cd07612-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:49:52.806190+08:00",
+    "completed_at": null,
+    "output_hash": "617fb098ded336005c69b92b6d85ffb1b64b6afa3445371d4f7ac74dbcca4fda",
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "A",
+    "attempt": 1,
+    "worker_id": "t1-t1a-182cd07612-w2",
+    "status": "RECOVERED_NO_REEXEC",
+    "started_at": "2026-12-11 09:49:54.409932+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "B",
+    "attempt": 1,
+    "worker_id": "t1-t1a-182cd07612-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:49:54.441161+08:00",
+    "completed_at": "2026-12-11 09:49:54.442004+08:00",
+    "output_hash": "9ab0d91049921a62be7c681fca9df5dd8f13e1f583bbb0a3cf0aefa5e6baf286",
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "C",
+    "attempt": 1,
+    "worker_id": "t1-t1a-182cd07612-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:49:54.449339+08:00",
+    "completed_at": null,
+    "output_hash": "c82660e34e6f24fddfbb76c02ab470ff886970220bed3040646af36ece9218e9",
+    "checkpoint_ref": null
+  }
+]

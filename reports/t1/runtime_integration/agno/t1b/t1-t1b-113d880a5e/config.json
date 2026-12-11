@@ -1,0 +1,12 @@
+{
+  "run_id": "t1-t1b-113d880a5e",
+  "tenant_id": "tenant-t1",
+  "candidate": "agno",
+  "scenario_id": "t1/t1b",
+  "worker_id": "t1-t1b-113d880a5e-w1",
+  "attempt": 0,
+  "crash_points": [
+    "during_step_b"
+  ],
+  "initial_job_id": "c9c49c0b-d63c-411c-aebf-d4fb0efd9236"
+}

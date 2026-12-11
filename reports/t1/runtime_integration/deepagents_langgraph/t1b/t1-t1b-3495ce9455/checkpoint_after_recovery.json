@@ -1,0 +1,13 @@
+{
+  "framework": "langgraph",
+  "thread_id": "t1-t1-t1b-3495ce9455",
+  "checkpoint_id": "1f1f5053-a3f7-686b-8009-fd0d5867aa75",
+  "checkpoint_ns": "",
+  "persisted_messages": 8,
+  "persisted_steps": [
+    "A",
+    "B",
+    "C"
+  ],
+  "exists": true
+}

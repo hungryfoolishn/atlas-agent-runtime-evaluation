@@ -88,6 +88,18 @@ def run_langgraph_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
                 f"recovery: step A not persisted in checkpoint (have {persisted_steps})"
             )
         ctx.store.update({k: v for k, v in persisted.items() if k in ("A", "B", "C")})
+        # If the previous attempt left step B INTERRUPTED, this recovery run
+        # re-executes it: mark it as an observable runtime replay.
+        with conn.cursor() as cur:
+            cur.execute(
+                f"SELECT status FROM {HARNESS_SCHEMA}.t1_step_execution "
+                f"WHERE run_id=%s AND step_id='B' AND attempt=0",
+                (cfg["run_id"],),
+            )
+            row = cur.fetchone()
+        if row and row[0] == "INTERRUPTED":
+            ctx.event("step_replayed", step_id="B",
+                      note="interrupted step B re-executed by the runtime (attempt-level)")
         ctx.event("graph_recovered", thread_id=thread_id,
                   runtime_entry="build_deepagents_graph->graph.invoke(None)",
                   checkpoint_id=persisted.get("_checkpoint_id"),

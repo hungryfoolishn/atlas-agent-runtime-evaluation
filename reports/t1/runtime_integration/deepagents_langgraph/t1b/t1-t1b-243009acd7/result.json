@@ -1,0 +1,68 @@
+{
+  "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-243009acd7",
+  "run_id": "t1-t1b-243009acd7",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t1b",
+  "verdict": "PASS",
+  "parent_pid": 22040,
+  "source_git_commit": "18acfe99ee267c2bc963b5fece18393f327cccb6",
+  "source_git_dirty": false,
+  "worker1": {
+    "worker_id": "t1-t1b-243009acd7-w1",
+    "pid": 22460,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1796953843.8103628,
+    "marker_created_at": "2026-12-11 09:50:43.677983+08:00"
+  },
+  "queue_evidence": null,
+  "recovery": {
+    "worker_id": "t1-t1b-243009acd7-w2",
+    "pid": 24376,
+    "exit_code": 0,
+    "same_run_identity": true
+  },
+  "framework_state_before_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-243009acd7",
+    "checkpoint_id": "1f1f5054-6cdf-68ef-8004-27e3abe329aa",
+    "checkpoint_ns": "",
+    "persisted_messages": 4,
+    "persisted_steps": [
+      "A"
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-243009acd7",
+    "checkpoint_id": "1f1f5054-7ca4-60d5-8009-d0c0f8179345",
+    "checkpoint_ns": "",
+    "persisted_messages": 8,
+    "persisted_steps": [
+      "A",
+      "B",
+      "C"
+    ],
+    "exists": true
+  },
+  "run_status": "completed",
+  "assertions": {
+    "worker_killed_by_os": true,
+    "marker_persisted_before_kill": true,
+    "runtime_executed_steps": true,
+    "step_a_persisted_before_recovery": true,
+    "recovery_uses_same_run_identity": true,
+    "recovery_via_runtime": true,
+    "step_a_not_reexecuted": true,
+    "unfinished_steps_not_skipped": true,
+    "interrupted_b_not_completed": true,
+    "step_b_reexec_observable": true,
+    "recovery_exit_zero": true,
+    "run_completed": true,
+    "final_result_correct": true
+  },
+  "experiment_started_at": "2026-12-11T01:50:42.191348+00:00",
+  "experiment_finished_at": "2026-12-11T01:50:45.588294+00:00"
+}

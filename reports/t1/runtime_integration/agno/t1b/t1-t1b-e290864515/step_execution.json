@@ -1,0 +1,64 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t1-t1b-e290864515-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:51:45.059771+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1b-e290864515"
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t1-t1b-e290864515-w1",
+    "status": "INTERRUPTED",
+    "started_at": "2026-12-11 09:51:45.065736+08:00",
+    "completed_at": "2026-12-11 09:51:45.066445+08:00",
+    "output_hash": null,
+    "checkpoint_ref": null
+  },
+  {
+    "step_id": "A",
+    "attempt": 1,
+    "worker_id": "t1-t1b-e290864515-w2",
+    "status": "RECOVERED_NO_REEXEC",
+    "started_at": "2026-12-11 09:51:46.668330+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1b-e290864515"
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 1,
+    "worker_id": "t1-t1b-e290864515-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:51:46.756960+08:00",
+    "completed_at": "2026-12-11 09:51:46.774763+08:00",
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1b-e290864515"
+    }
+  },
+  {
+    "step_id": "C",
+    "attempt": 1,
+    "worker_id": "t1-t1b-e290864515-w2",
+    "status": "COMPLETED",
+    "started_at": "2026-12-11 09:51:46.780961+08:00",
+    "completed_at": "2026-12-11 09:51:46.791384+08:00",
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t1-t1-t1b-e290864515"
+    }
+  }
+]
