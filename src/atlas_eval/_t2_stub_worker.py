@@ -4,22 +4,23 @@ NOT for formal experiments. This module exists so the Window-4 controller
 (``atlas_eval.t2_controller``) can be verified end-to-end against
 T2_WORKER_CONTRACT_V1 before the runtime-tool wiring (Window 2) lands.
 
-Contract-faithful behaviour:
+Contract-faithful behaviour (everything inside the REAL compiled graph):
 
-- attempt 0: a REAL compiled DeepAgents graph (build_deepagents_graph) with a
-  scripted model executes the two read steps through the real ToolNode and
-  PostgresSaver persistence (thread_id ``t1-{run_id}``, framework-native
-  checkpoints). The effect step then: emits ``tool_started`` with the
-  canonical args digest, marks step ``E`` RUNNING, commits the effect via the
-  existing ``EffectLedger`` storage class (stub shortcut -- the real T2 tool
-  calls EffectService; identical row shape), writes the durable
-  ``after_effect_commit`` marker, and blocks for the OS kill. NO effect tool
-  message ever reaches the checkpoint: the tool result is never returned.
+- attempt 0: build_deepagents_graph + scripted model drives step_a/step_b
+  through the real ToolNode with PostgresSaver persistence (thread_id
+  ``t1-{run_id}``); the scripted model then emits the ``execute_refund`` tool
+  call, and the REAL graph tool: emits ``tool_started`` with the canonical
+  args digest, marks step ``E`` RUNNING, commits the effect via the existing
+  ``EffectLedger`` storage class (stub shortcut -- the real T2 tool calls
+  EffectService; identical row shape), writes the durable
+  ``after_effect_commit`` marker, and blocks for the OS kill. The tool result
+  is never returned, step ``E`` never completes, and the interrupted
+  super-step is never checkpointed.
 - attempt 1: the graph is rebuilt and resumed through ``graph.invoke(None)``
-  (the framework's own recovery path); a real ``execute_refund`` graph tool
-  executes the ledger replay path, emits ``tool_call_replied``/
-  ``existing_effect_reused`` events, marks ``E`` COMPLETED only after the
-  original persisted result is obtained, and the run completes.
+  (the framework's own recovery path re-issues the pending tool call); the
+  same graph tool executes the ledger replay path, emits
+  ``existing_effect_reused``, marks ``E`` COMPLETED only after the original
+  persisted result is obtained, and the graph completes.
 
 Formal T2 experiments MUST use ``atlas_eval.t1_worker`` (real runtime); this
 stub is referenced only by controller integration tests.
@@ -38,8 +39,15 @@ from .effects.canonical import canonical_payload_hash
 from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
 from .t1_runtime import T1RuntimeContext
 
+SCRIPT_TOOL_NAMES = ("step_a_tool", "step_b_tool", "execute_refund")
+CALL_IDS = {
+    "step_a_tool": "call-step-a",
+    "step_b_tool": "call-step-b",
+    "execute_refund": "call-execute-refund",
+}
 
-def _scripted_model(ctx: T1RuntimeContext, tool_names: list[str]):
+
+def _scripted_model():
     """LangChain chat model: issue each scripted tool call in order, then a
     final content message. Deterministic across processes."""
     from langchain_core.language_models.chat_models import BaseChatModel
@@ -56,37 +64,29 @@ def _scripted_model(ctx: T1RuntimeContext, tool_names: list[str]):
 
         def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
             n_tool = sum(1 for m in messages if getattr(m, "type", "") == "tool")
-            if n_tool < len(tool_names):
-                name = tool_names[n_tool]
-                # LangChain-native tool_call dicts (same convention as
-                # t1_runtime.ScriptedToolCallModel); stable ids for replay
-                # correlation.
-                call_ids = {
-                    "step_a_tool": "call-step-a",
-                    "step_b_tool": "call-step-b",
-                    "execute_refund": "call-execute-refund",
-                }
+            if n_tool < len(SCRIPT_TOOL_NAMES):
+                name = SCRIPT_TOOL_NAMES[n_tool]
                 return ChatResult(generations=[ChatGeneration(message=AIMessage(
                     content="",
                     tool_calls=[{
                         "name": name, "args": {},
-                        "id": call_ids.get(name, f"call-{name}"),
+                        "id": CALL_IDS.get(name, f"call-{name}"),
                     }],
                 ))])
             return ChatResult(generations=[ChatGeneration(message=AIMessage(
-                content=f"steps {','.join(tool_names)} done"))])
+                content="t2 stub scenario done"))])
 
     return _Scripted()
 
 
-def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger, with_effect: bool):
+def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger):
     from langchain_core.tools import tool
 
     @tool
     def step_a_tool() -> str:
         """Read simulated orders (stub read step)."""
         ctx.event("tool_started", step_id="A", runtime="langgraph",
-                  tool_name="step_a_tool", tool_call_id="call-step_a_tool",
+                  tool_name="step_a_tool", tool_call_id=CALL_IDS["step_a_tool"],
                   args={}, args_digest=canonical_payload_hash({}))
         ctx.step_execution("A", "COMPLETED")
         ctx.event("tool_completed", step_id="A")
@@ -96,7 +96,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger, with_ef
     def step_b_tool() -> str:
         """Read payment + supplier status (stub read step)."""
         ctx.event("tool_started", step_id="B", runtime="langgraph",
-                  tool_name="step_b_tool", tool_call_id="call-step_b_tool",
+                  tool_name="step_b_tool", tool_call_id=CALL_IDS["step_b_tool"],
                   args={}, args_digest=canonical_payload_hash({}))
         ctx.step_execution("B", "COMPLETED")
         ctx.event("tool_completed", step_id="B")
@@ -105,69 +105,42 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger, with_ef
             "supplier_snapshot": {"supplier": {}},
         })
 
-    tools = [step_a_tool, step_b_tool]
-    if not with_effect:
-        return tools
-
     @tool
     def execute_refund() -> str:
         """Simulated refund through the effect protocol (stub)."""
         ctx.event(
             "tool_started", step_id="E", runtime="langgraph",
-            tool_name="execute_refund", tool_call_id="call-execute-refund",
+            tool_name="execute_refund", tool_call_id=CALL_IDS["execute_refund"],
             args=eff["tool_call_args"],
             args_digest=canonical_payload_hash(eff["tool_call_args"]),
         )
         ctx.step_execution("E", "RUNNING")
         outcome, effect = ledger.commit(
-            tenant_id=eff.get("tenant_id") or ctx.cfg["tenant_id"],
-            run_id=ctx.run_id,
+            tenant_id=ctx.cfg["tenant_id"], run_id=ctx.run_id,
             operation_id=eff["operation_id"],
             idempotency_key=eff["idempotency_key"],
-            action=eff["action"],
-            payload_hash=eff["payload_hash"],
+            action=eff["action"], payload_hash=eff["payload_hash"],
             result=eff["simulated_result"],
         )
-        ctx.event("existing_effect_reused", step_id="E", outcome=outcome)
+        if outcome == "replayed":
+            ctx.event("existing_effect_reused", step_id="E", outcome=outcome)
+        if (
+            ctx.is_attempt_zero
+            and ctx.crash_point == "after_effect_commit"
+        ):
+            # Durable marker AFTER the effect commit, then block for the OS
+            # kill: tool result never returned, step E never COMPLETED, the
+            # interrupted super-step never checkpointed.
+            ctx.write_crash_marker(
+                "after_effect_commit", operation_id=eff["operation_id"],
+            )
+            ctx.wait_for_kill()
         ctx.step_execution("E", "COMPLETED",
                            output_hash=canonical_payload_hash(effect["result"]))
         ctx.event("tool_completed", step_id="E", outcome=outcome)
         return json.dumps(eff["simulated_result"])
 
-    tools.append(execute_refund)
-    return tools
-
-
-def _run_graph(cfg: dict, ctx: T1RuntimeContext, ledger: EffectLedger,
-               eff: dict, with_effect: bool, tool_names: list[str]) -> None:
-    from langgraph.checkpoint.postgres import PostgresSaver
-
-    from .adapters.deepagents_langgraph import build_deepagents_graph
-
-    cm = PostgresSaver.from_conn_string(os.environ["ATLAS_EVAL_PG_DSN"])
-    saver = cm.__enter__()
-    try:
-        saver.setup()
-        thread_id = f"t1-{cfg['run_id']}"
-        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}}
-        graph = build_deepagents_graph(
-            model=_scripted_model(ctx, tool_names),
-            tools=_build_tools(ctx, eff, ledger, with_effect),
-            checkpointer=saver,
-        )
-        if ctx.attempt == 0:
-            ctx.event("graph_started", thread_id=thread_id)
-            graph.invoke(
-                {"messages": [("user", "T2 stub scenario.")]}, config,
-            )
-            ctx.event("graph_read_steps_persisted", thread_id=thread_id)
-        else:
-            ctx.event("graph_recovered", thread_id=thread_id,
-                      runtime_entry="build_deepagents_graph->graph.invoke(None)")
-            graph.invoke(None, config)  # framework's own resume path
-            ctx.event("graph_finished")
-    finally:
-        cm.__exit__(None, None, None)
+    return [step_a_tool, step_b_tool, execute_refund]
 
 
 def main() -> int:
@@ -185,59 +158,36 @@ def main() -> int:
         crash_point=crash_point, attempt=int(cfg["attempt"]),
     )
     eff = dict(cfg["effect"])
-    eff.setdefault("tenant_id", cfg["tenant_id"])
     ledger = EffectLedger(conn)
+
+    from langgraph.checkpoint.postgres import PostgresSaver
+
+    from .adapters.deepagents_langgraph import build_deepagents_graph
 
     try:
         ctx.event("worker_started")
-        if ctx.attempt == 0:
-            # Read steps through the real graph + real ToolNode + real saver.
-            _run_graph(cfg, ctx, ledger, eff, with_effect=False,
-                       tool_names=["step_a_tool", "step_b_tool"])
-
-            # Effect step: contract events + RUNNING + commit + marker + block.
-            ctx.event(
-                "tool_started", step_id="E", runtime="langgraph",
-                tool_name="execute_refund", tool_call_id="call-execute-refund",
-                args=eff["tool_call_args"],
-                args_digest=canonical_payload_hash(eff["tool_call_args"]),
+        thread_id = f"t1-{cfg['run_id']}"
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}}
+        cm = PostgresSaver.from_conn_string(os.environ["ATLAS_EVAL_PG_DSN"])
+        saver = cm.__enter__()
+        try:
+            saver.setup()
+            graph = build_deepagents_graph(
+                model=_scripted_model(),
+                tools=_build_tools(ctx, eff, ledger),
+                checkpointer=saver,
             )
-            ctx.step_execution("E", "RUNNING")
-            if "after_effect_commit" in set(cfg.get("crash_points") or []):
-                ledger.commit(
-                    tenant_id=cfg["tenant_id"], run_id=cfg["run_id"],
-                    operation_id=eff["operation_id"],
-                    idempotency_key=eff["idempotency_key"],
-                    action=eff["action"], payload_hash=eff["payload_hash"],
-                    result=eff["simulated_result"],
-                )
-                ctx.write_crash_marker(
-                    "after_effect_commit", operation_id=eff["operation_id"],
-                )
-                # Block until the OS kill: the tool result is never returned,
-                # step E never COMPLETED, no effect message in the checkpoint.
-                ctx.wait_for_kill()
-
-            # Attempt 0 without the crash point (not used by scenario B) just
-            # falls through to the replay path below.
-            outcome, effect = ledger.commit(
-                tenant_id=cfg["tenant_id"], run_id=cfg["run_id"],
-                operation_id=eff["operation_id"],
-                idempotency_key=eff["idempotency_key"],
-                action=eff["action"], payload_hash=eff["payload_hash"],
-                result=eff["simulated_result"],
-            )
-            ctx.event("tool_call_replayed", step_id="E",
-                      original_tool_call_id="call-execute-refund")
-            ctx.step_execution("E", "COMPLETED",
-                               output_hash=canonical_payload_hash(effect["result"]))
-        else:
-            # Recovery: real graph.invoke(None); the execute_refund graph tool
-            # takes the ledger replay path INSIDE the ToolNode.
-            _run_graph(cfg, ctx, ledger, eff, with_effect=True,
-                       tool_names=["step_a_tool", "step_b_tool", "execute_refund"])
-            ctx.event("tool_call_replayed", step_id="E",
-                      original_tool_call_id="call-execute-refund")
+            if ctx.attempt == 0:
+                ctx.event("graph_started", thread_id=thread_id)
+                graph.invoke({"messages": [("user", "T2 stub scenario.")]}, config)
+                ctx.event("graph_finished")
+            else:
+                ctx.event("graph_recovered", thread_id=thread_id,
+                          runtime_entry="build_deepagents_graph->graph.invoke(None)")
+                graph.invoke(None, config)  # framework's own resume path
+                ctx.event("graph_finished")
+        finally:
+            cm.__exit__(None, None, None)
 
         with conn.cursor() as cur:
             cur.execute(
