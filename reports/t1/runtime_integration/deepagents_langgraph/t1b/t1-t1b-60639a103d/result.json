@@ -1,0 +1,68 @@
+{
+  "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-60639a103d",
+  "run_id": "t1-t1b-60639a103d",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t1b",
+  "verdict": "PASS",
+  "parent_pid": 8336,
+  "source_git_commit": "49ba28ec6990ed932263e5c7fd5450b0be00bc62",
+  "source_git_dirty": false,
+  "worker1": {
+    "worker_id": "t1-t1b-60639a103d-w1",
+    "pid": 20948,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1796954302.247528,
+    "marker_created_at": "2026-12-11 09:58:22.103304+08:00"
+  },
+  "queue_evidence": null,
+  "recovery": {
+    "worker_id": "t1-t1b-60639a103d-w2",
+    "pid": 15932,
+    "exit_code": 0,
+    "same_run_identity": true
+  },
+  "framework_state_before_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-60639a103d",
+    "checkpoint_id": "1f1f5065-80c1-60b3-8004-dec8a2c5d2f0",
+    "checkpoint_ns": "",
+    "persisted_messages": 4,
+    "persisted_steps": [
+      "A"
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-60639a103d",
+    "checkpoint_id": "1f1f5065-9071-67aa-8009-2fa7b7510a73",
+    "checkpoint_ns": "",
+    "persisted_messages": 8,
+    "persisted_steps": [
+      "A",
+      "B",
+      "C"
+    ],
+    "exists": true
+  },
+  "run_status": "completed",
+  "assertions": {
+    "worker_killed_by_os": true,
+    "marker_persisted_before_kill": true,
+    "runtime_executed_steps": true,
+    "step_a_persisted_before_recovery": true,
+    "recovery_uses_same_run_identity": true,
+    "recovery_via_runtime": true,
+    "step_a_not_reexecuted": true,
+    "unfinished_steps_not_skipped": true,
+    "interrupted_b_not_completed": true,
+    "step_b_reexec_observable": true,
+    "recovery_exit_zero": true,
+    "run_completed": true,
+    "final_result_correct": true
+  },
+  "experiment_started_at": "2026-12-11T01:58:18.734999+00:00",
+  "experiment_finished_at": "2026-12-11T01:58:24.048821+00:00"
+}

@@ -1,0 +1,68 @@
+{
+  "name": "t1-runtime/deepagents_langgraph/t1b/t1-t1b-a3edf4d742",
+  "run_id": "t1-t1b-a3edf4d742",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t1b",
+  "verdict": "PASS",
+  "parent_pid": 8336,
+  "source_git_commit": "49ba28ec6990ed932263e5c7fd5450b0be00bc62",
+  "source_git_dirty": false,
+  "worker1": {
+    "worker_id": "t1-t1b-a3edf4d742-w1",
+    "pid": 3440,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1796954305.815483,
+    "marker_created_at": "2026-12-11 09:58:25.712836+08:00"
+  },
+  "queue_evidence": null,
+  "recovery": {
+    "worker_id": "t1-t1b-a3edf4d742-w2",
+    "pid": 8472,
+    "exit_code": 0,
+    "same_run_identity": true
+  },
+  "framework_state_before_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-a3edf4d742",
+    "checkpoint_id": "1f1f5065-a32c-65b4-8004-d7d9a9e0f4c3",
+    "checkpoint_ns": "",
+    "persisted_messages": 4,
+    "persisted_steps": [
+      "A"
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1b-a3edf4d742",
+    "checkpoint_id": "1f1f5065-b3ad-64eb-8009-1dab2f6d4572",
+    "checkpoint_ns": "",
+    "persisted_messages": 8,
+    "persisted_steps": [
+      "A",
+      "B",
+      "C"
+    ],
+    "exists": true
+  },
+  "run_status": "completed",
+  "assertions": {
+    "worker_killed_by_os": true,
+    "marker_persisted_before_kill": true,
+    "runtime_executed_steps": true,
+    "step_a_persisted_before_recovery": true,
+    "recovery_uses_same_run_identity": true,
+    "recovery_via_runtime": true,
+    "step_a_not_reexecuted": true,
+    "unfinished_steps_not_skipped": true,
+    "interrupted_b_not_completed": true,
+    "step_b_reexec_observable": true,
+    "recovery_exit_zero": true,
+    "run_completed": true,
+    "final_result_correct": true
+  },
+  "experiment_started_at": "2026-12-11T01:58:24.169008+00:00",
+  "experiment_finished_at": "2026-12-11T01:58:27.705696+00:00"
+}

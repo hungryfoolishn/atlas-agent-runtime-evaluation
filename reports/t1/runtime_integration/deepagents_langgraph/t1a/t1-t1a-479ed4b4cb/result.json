@@ -1,0 +1,66 @@
+{
+  "name": "t1-runtime/deepagents_langgraph/t1a/t1-t1a-479ed4b4cb",
+  "run_id": "t1-t1a-479ed4b4cb",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t1a",
+  "verdict": "PASS",
+  "parent_pid": 8336,
+  "source_git_commit": "49ba28ec6990ed932263e5c7fd5450b0be00bc62",
+  "source_git_dirty": false,
+  "worker1": {
+    "worker_id": "t1-t1a-479ed4b4cb-w1",
+    "pid": 6748,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1796954258.961514,
+    "marker_created_at": "2026-12-11 09:57:38.843478+08:00"
+  },
+  "queue_evidence": null,
+  "recovery": {
+    "worker_id": "t1-t1a-479ed4b4cb-w2",
+    "pid": 11356,
+    "exit_code": 0,
+    "same_run_identity": true
+  },
+  "framework_state_before_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1a-479ed4b4cb",
+    "checkpoint_id": "1f1f5063-e437-6865-8003-85e65c0e47ae",
+    "checkpoint_ns": "",
+    "persisted_messages": 3,
+    "persisted_steps": [
+      "A"
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "langgraph",
+    "thread_id": "t1-t1-t1a-479ed4b4cb",
+    "checkpoint_id": "1f1f5063-fd6a-6465-8009-a271a3da1012",
+    "checkpoint_ns": "",
+    "persisted_messages": 8,
+    "persisted_steps": [
+      "A",
+      "B",
+      "C"
+    ],
+    "exists": true
+  },
+  "run_status": "completed",
+  "assertions": {
+    "worker_killed_by_os": true,
+    "marker_persisted_before_kill": true,
+    "runtime_executed_steps": true,
+    "step_a_persisted_before_recovery": true,
+    "recovery_uses_same_run_identity": true,
+    "recovery_via_runtime": true,
+    "step_a_not_reexecuted": true,
+    "unfinished_steps_not_skipped": true,
+    "recovery_exit_zero": true,
+    "run_completed": true,
+    "final_result_correct": true
+  },
+  "experiment_started_at": "2026-12-11T01:57:37.250740+00:00",
+  "experiment_finished_at": "2026-12-11T01:57:41.869361+00:00"
+}
