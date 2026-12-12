@@ -418,7 +418,11 @@ def test_crash_hook_fires_after_terminal_commit_and_persists_marker(monkeypatch)
     assert len(ctx.markers.written) == 1
     marker = ctx.markers.written[0]
     assert marker["crash_point"] == "after_effect_commit"
-    assert marker["operation_id"] == EFFECT_CFG["idempotency_key"]
+    # Contract: the hook marker binds to the service-derived operation_id
+    # (run:action:resource), never the idempotency key itself.
+    assert marker["operation_id"] == (
+        f"{ctx.run_id}:execute_refund:{EFFECT_CFG['booking_id']}"
+    )
     assert ctx.wait_calls == 1
     reached = events_of(ctx, "crash_point_reached")
     assert reached and reached[0]["step_id"] == "E"
