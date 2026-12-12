@@ -108,24 +108,34 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
     @tool
     def execute_refund() -> str:
         """Simulated refund through the Effect Service (contract §2/§3/§5)."""
-        ctx.event(
-            "tool_started", step_id="E", runtime="langgraph",
-            tool_name="execute_refund", tool_call_id=CALL_IDS["execute_refund"],
-            args=eff["tool_call_args"],
-            args_digest=canonical_payload_hash(eff["tool_call_args"]),
-        )
-        ctx.step_execution("E", "RUNNING")
-
-        # Contract §2.3: payload includes tenant_id from the PRINCIPAL.
-        payload = {
-            "tenant_id": ctx.effective_principal.tenant_id,
+        # Contract §2: the tool-call args are the frozen business keys; the
+        # stub computes the args_digest itself (§2.4 -- no controller
+        # delegation for hashing).
+        tool_call_args = {
             "booking_id": eff["booking_id"],
             "refund_amount": eff["refund_amount"],
             "currency": eff["currency"],
             "reason": eff["reason"],
             "idempotency_key": eff["idempotency_key"],
         }
+        ctx.event(
+            "tool_started", step_id="E", runtime="langgraph",
+            tool_name="execute_refund", tool_call_id=CALL_IDS["execute_refund"],
+            args=tool_call_args,
+            args_digest=canonical_payload_hash(tool_call_args),
+        )
+        ctx.step_execution("E", "RUNNING")
+
+        # Contract §2.3: payload includes tenant_id from the PRINCIPAL.
+        payload = {
+            "tenant_id": ctx.effective_principal.tenant_id,
+            **tool_call_args,
+        }
         payload_hash = canonical_payload_hash(payload)
+        simulated_result = {
+            "refund_id": f"R-{eff['booking_id']}", "executed": True,
+            "amount": eff["refund_amount"], "currency": eff["currency"],
+        }
 
         def crash_hook(point: str) -> None:
             if (

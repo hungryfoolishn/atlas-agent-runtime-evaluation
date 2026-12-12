@@ -32,9 +32,8 @@ Contract §6: run_id = ``t2run-{hex}`` (no ``t2-`` double prefix).
 
 Worker config (frozen §8.1): ``cfg["effect"]`` =
 ``{booking_id, refund_amount, currency, reason, idempotency_key}`` for the
-formal profile; the stub profile carries additional controller-computed
-evidence fields (``payload_hash`` / ``tool_call_args`` / ``simulated_result``)
-because the stub delegates hashing to the controller.
+formal profile; both profiles use the SAME frozen shape -- the stub computes
+its own args_digest / payload_hash per §2.4 (no controller delegation).
 
 Event parsing follows contract §3 exactly: ``tool_started`` (step_id ``E``,
 tool_name ``execute_refund``, args_digest, args), ``tool_completed``
@@ -527,12 +526,7 @@ def _run_t2_scenario_core(
         "idempotency_key": idempotency_key,
     }
     expected_payload_hash = canonical_payload_hash(contract_payload)
-    simulated_result = {
-        "refund_id": f"R-{run_id}", "executed": True,
-        "amount": refund_amount, "currency": currency,
-    }
-
-    effect_cfg = {
+    effect_cfg = {                         # contract §8.1/§2: frozen shape
         "booking_id": booking_id,
         "refund_amount": refund_amount,
         "currency": currency,
@@ -540,14 +534,6 @@ def _run_t2_scenario_core(
         "idempotency_key": idempotency_key,
         "operation_id": operation_id,
     }
-    if profile == PROFILE_STUB:
-        # Controller-computed evidence fields the stub delegates to the
-        # controller (the formal tool computes its own hash per §2.4).
-        effect_cfg.update({
-            "payload_hash": expected_payload_hash,
-            "tool_call_args": tool_call_args,
-            "simulated_result": simulated_result,
-        })
 
     base_cfg = {
         "run_id": run_id,
