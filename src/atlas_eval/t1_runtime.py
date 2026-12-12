@@ -193,7 +193,8 @@ def _authorize_effect_tool(
         from .pg import connect
 
         registry = RunRegistry(connect())
-    if booking_id != str((ctx.effect_config or {}).get("booking_id", "")):
+    effect_cfg = ctx.effect_config or (ctx.cfg.get("effect") or {})
+    if booking_id != str(effect_cfg.get("booking_id", "")):
         registry.append_audit_event(
             tenant_id=security.tenant_id,
             run_id=ctx.run_id,

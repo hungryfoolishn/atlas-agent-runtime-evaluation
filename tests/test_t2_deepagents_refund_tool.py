@@ -48,6 +48,29 @@ class MockEffectResult:
         self.reconciled = reconciled
 
 
+class MockRunRegistry:
+    """In-memory allow-path registry satisfying the frozen authorization
+    interface for unit tests (T3 Phase 1 adaptation, addendum V1.2-F).
+
+    Real L1-L6 refusal semantics are covered by tests/test_t3_security.py
+    (NT-12, real RunRegistry) and tests/test_t3_runtime_isolation.py
+    (tool bypass suite, real registry + real runtime)."""
+
+    def __init__(self, conn=None):
+        self.conn = conn
+        self.audits = []
+
+    def append_audit_event(self, **kw):
+        self.audits.append(kw)
+
+    def authorize_tool(self, security, **kw):
+        from atlas_eval.run_registry import AuthorizationDecision
+
+        return AuthorizationDecision(
+            allowed=True, layer="L4", reason=None,
+        )
+
+
 class MockEffectService:
     """In-memory mock satisfying EffectService.execute_effect() contract."""
 
@@ -159,6 +182,10 @@ def _make_ctx(**overrides):
                crash_point=overrides.get("crash_point", ""),
                attempt=overrides.get("attempt", 0))
     ctx.crash_log = []
+    # T3 Phase 1 adaptation (addendum V1.2-F): the tool path now runs frozen
+    # L1-L6 authorization; unit tests inject the allow-path mock registry so
+    # the frozen T2 contract assertions stay DB-free.
+    ctx.run_registry = MockRunRegistry()
     return ctx
 
 

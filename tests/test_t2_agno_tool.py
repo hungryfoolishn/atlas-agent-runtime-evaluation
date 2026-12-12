@@ -82,13 +82,28 @@ class _FakeCursor:
         pass
 
 
+class _FakeInfo:
+    """Enough psycopg surface for pg.set_tenant_context (T3 Phase 1 RLS
+    adaptation, addendum V1.2-F): the tool path now installs the tenant
+    context on its connections; the double reports an idle transaction."""
+
+    transaction_status = 0
+
+
 class FakeConn:
     """Harness event connection double: every write is swallowed."""
 
     def __init__(self):
         self.commits = 0
+        self.info = _FakeInfo()
 
     def cursor(self):
+        return _FakeCursor()
+
+    def execute(self, *args, **kwargs):
+        return _FakeCursor()
+
+    def transaction(self):
         return _FakeCursor()
 
     def commit(self):
