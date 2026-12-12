@@ -308,7 +308,9 @@ def audit_checklist(run_id: str, *, evidence_dir: Path | None = None, conn=None)
                 (run_id, CrashPoint.AFTER_EFFECT_COMMIT.value),
             )
             kill_markers = cur.fetchall()
-            add("os_kill_marker_present", len(kill_markers) == 1, len(kill_markers))
+            kill_marker_ok = len(kill_markers) == 1
+            kill_detail = {"marker_count": len(kill_markers)}
+            os_kill_ok = kill_marker_ok
 
             cur.execute(
                 f"SELECT created_at FROM {HARNESS_SCHEMA}.crash_markers "
@@ -326,23 +328,21 @@ def audit_checklist(run_id: str, *, evidence_dir: Path | None = None, conn=None)
                     {"kill": len(kill_markers), "run_completed": len(done_markers)})
 
             # OS-level kill exit code from the controller result.json when
-            # the evidence dir is provided (DB cannot prove exit codes).
-            kill_exit_ok = None
+            # the evidence dir is provided (the DB cannot prove exit codes);
+            # without it the durable marker alone is the kill evidence.
             if evidence_dir is not None:
                 result_path = Path(evidence_dir) / "result.json"
                 if result_path.is_file():
                     result = json.loads(result_path.read_text(encoding="utf-8"))
                     w1 = result.get("worker1") or {}
-                    kill_exit_ok = (
+                    exit_ok = (
                         w1.get("killed_properly") is True
                         and w1.get("exit_code") not in (None, 0)
                     )
-                    add("worker1_exit_code_nonzero", kill_exit_ok,
-                        {"exit_code": w1.get("exit_code"),
-                         "killed_properly": w1.get("killed_properly")})
-            if kill_exit_ok is None:
-                add("worker1_exit_code_nonzero", bool(kill_markers),
-                    "evidence_dir not provided: durable marker used as kill evidence")
+                    kill_detail["exit_code"] = w1.get("exit_code")
+                    kill_detail["killed_properly"] = w1.get("killed_properly")
+                    os_kill_ok = kill_marker_ok and exit_ok
+            add("os_kill_evidence", os_kill_ok, kill_detail)
 
             cur.execute(
                 f"SELECT DISTINCT attempt, metadata->>'args_digest' FROM "
@@ -366,9 +366,9 @@ def audit_checklist(run_id: str, *, evidence_dir: Path | None = None, conn=None)
             )
             n, action, status = cur.fetchone()
             add("ledger_row_unique", n == 1, n)
-            add("ledger_action_execute_refund", n == 1 and action == "execute_refund",
-                action)
-            add("ledger_status_committed", n == 1 and status == "COMMITTED", status)
+            add("ledger_row_action_and_status",
+                n == 1 and action == "execute_refund" and status == "COMMITTED",
+                {"action": action, "status": status})
 
             cur.execute(
                 f"SELECT payload_json->>'payload_hash' FROM "
