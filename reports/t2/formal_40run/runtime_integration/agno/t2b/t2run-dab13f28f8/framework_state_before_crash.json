@@ -1,0 +1,25 @@
+{
+  "framework": "agno",
+  "session_id": "t2-t2run-dab13f28f8",
+  "persisted_steps": [
+    "A",
+    "B"
+  ],
+  "session_runs": [
+    {
+      "run_id": "85d3fb1e-2449-4df7-8ad1-c51e14e8cf31",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_a"
+      ]
+    },
+    {
+      "run_id": "8614d328-c0c7-4fef-9dc4-ead5735c1564",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_b"
+      ]
+    }
+  ],
+  "exists": true
+}

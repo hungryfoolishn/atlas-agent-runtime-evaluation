@@ -1,0 +1,69 @@
+{
+  "effects": [
+    {
+      "effect_id": "fx-8a6ee515bab04f9a",
+      "tenant_id": "tenant-agno-85bb454602",
+      "run_id": "t2run-3aac0c0a19",
+      "operation_id": "t2run-3aac0c0a19:execute_refund:T2-3001",
+      "idempotency_key": "tenant-agno-85bb454602:execute_refund:T2-3001",
+      "action": "execute_refund",
+      "payload_hash": "0ea1f23ab3744f951830b2a0c2f2ec53d74f27dc9d14f14b488fd78a70095cad",
+      "status": "COMMITTED",
+      "result": {
+        "amount": 150.0,
+        "currency": "CNY",
+        "executed": true,
+        "refund_id": "R-T2-3001"
+      }
+    }
+  ],
+  "audits": [
+    {
+      "kind": "effect_created",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-3aac0c0a19",
+        "effect_id": "fx-8a6ee515bab04f9a",
+        "tenant_id": "tenant-agno-85bb454602",
+        "claim_epoch": 1,
+        "owner_token": "bb0268e9766b4c768cea11b7aaa02fab",
+        "resource_id": "T2-3001",
+        "payload_hash": "0ea1f23ab3744f951830b2a0c2f2ec53d74f27dc9d14f14b488fd78a70095cad",
+        "idempotency_key": "tenant-agno-85bb454602:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_committed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-3aac0c0a19",
+        "effect_id": "fx-8a6ee515bab04f9a",
+        "tenant_id": "tenant-agno-85bb454602",
+        "to_status": "COMMITTED",
+        "claim_epoch": 1,
+        "from_status": "PENDING",
+        "resource_id": "T2-3001",
+        "payload_hash": "0ea1f23ab3744f951830b2a0c2f2ec53d74f27dc9d14f14b488fd78a70095cad",
+        "idempotency_key": "tenant-agno-85bb454602:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_replayed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-3aac0c0a19",
+        "effect_id": "fx-8a6ee515bab04f9a",
+        "tenant_id": "tenant-agno-85bb454602",
+        "resource_id": "T2-3001",
+        "payload_hash": "0ea1f23ab3744f951830b2a0c2f2ec53d74f27dc9d14f14b488fd78a70095cad",
+        "idempotency_key": "tenant-agno-85bb454602:execute_refund:T2-3001"
+      }
+    }
+  ],
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 1,
+  "rejected_audits": 0,
+  "conflict_audits": 0,
+  "simulated_effect_count": 1
+}

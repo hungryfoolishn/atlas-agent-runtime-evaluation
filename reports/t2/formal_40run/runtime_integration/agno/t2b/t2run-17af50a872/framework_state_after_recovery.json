@@ -1,0 +1,41 @@
+{
+  "framework": "agno",
+  "session_id": "t2-t2run-17af50a872",
+  "persisted_steps": [
+    "E",
+    "A",
+    "B",
+    "C"
+  ],
+  "session_runs": [
+    {
+      "run_id": "ed7f8414-7458-4ce2-92d8-086d88e70602",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_a"
+      ]
+    },
+    {
+      "run_id": "b2df6222-6632-4885-b726-eb68c974cc3b",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_b"
+      ]
+    },
+    {
+      "run_id": "5905117a-cb5d-4db7-90cf-e9119a9b7959",
+      "status": "RunStatus.completed",
+      "tools": [
+        "execute_refund"
+      ]
+    },
+    {
+      "run_id": "91de60c1-e29f-408c-949a-64a9f93aaa9d",
+      "status": "RunStatus.completed",
+      "tools": [
+        "step_c"
+      ]
+    }
+  ],
+  "exists": true
+}

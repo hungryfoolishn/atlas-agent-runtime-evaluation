@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-ccba10aa54-w1",
+  "pid": 17008,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797068397.5797763,
+  "marker_created_at": "2026-12-12 09:39:57.667258+00:00"
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "id": 102,
+    "run_id": "t2run-c61ec8bf0f",
+    "worker_id": "t2run-c61ec8bf0f-w1",
+    "attempt": 0,
+    "crash_point": "after_effect_commit",
+    "operation_id": "t2run-c61ec8bf0f:execute_refund:T2-3001",
+    "created_at": "2026-12-12 09:39:50.261247+00:00"
+  },
+  {
+    "id": 106,
+    "run_id": "t2run-c61ec8bf0f",
+    "worker_id": "t2run-c61ec8bf0f-w2",
+    "attempt": 1,
+    "crash_point": "run_completed",
+    "operation_id": "{\"investigation_result\": {\"captured\": false, \"order_id\": \"T1-1001\", \"payment_status\": \"AUTHORIZED\", \"recommended_action\": \"MANUAL_REVIEW\", \"supplier_inventory_state\": \"RESERVED\", \"verdict\": \"ANOMALY_CONFIRMED\"}}",
+    "created_at": "2026-12-12 09:39:54.710827+00:00"
+  }
+]

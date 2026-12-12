@@ -1,0 +1,141 @@
+{
+  "run_id": "t2run-7a785498e2",
+  "candidate": "agno",
+  "scenario": "t2b",
+  "profile": "formal",
+  "worker_contract": "T2_RUNTIME_CONTRACT_V1",
+  "worker_module": "atlas_eval.t1_worker",
+  "verdict": "PASS",
+  "window": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true
+  },
+  "parent_pid": 18132,
+  "source_git_commit": "2e6460f633e628e12dd1ced911c6fe5705618ec9",
+  "source_git_dirty": false,
+  "dependency_lock_hash": "b8ade9f58f904644",
+  "database_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "worker1": {
+    "worker_id": "t2run-7a785498e2-w1",
+    "pid": 20324,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1797068405.5817106,
+    "marker_created_at": "2026-12-12 09:40:05.675343+00:00"
+  },
+  "worker2": {
+    "worker_id": "t2run-7a785498e2-w2",
+    "pid": 26316,
+    "exit_code": 0,
+    "run_completed_marker": true
+  },
+  "tool_calls_total": 2,
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 1,
+  "simulated_effects": 1,
+  "kill_count": 1,
+  "recovery_count": 1,
+  "payload_hash_algorithm": "atlas_eval.effects.canonical_payload_hash",
+  "expected_args_digest": "7f6f31b1ea8d73271732c63a34e951fd7d1ad262122f2018db11d17d3f063755",
+  "expected_payload_hash": "54651d1151357e8ae354468c185758225647f5274b48c546a370f252b7a22947",
+  "thread_id": "t1-t2run-7a785498e2",
+  "agno_session_id": "t2-t2run-7a785498e2",
+  "framework_state_before_recovery": {
+    "framework": "agno",
+    "session_id": "t2-t2run-7a785498e2",
+    "persisted_steps": [
+      "A",
+      "B"
+    ],
+    "session_runs": [
+      {
+        "run_id": "ee91f829-0bc1-45c7-b7ea-b62f544fcd3e",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_a"
+        ]
+      },
+      {
+        "run_id": "4dd4ff3d-f76c-4ca1-aa7c-99a791944678",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_b"
+        ]
+      }
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "agno",
+    "session_id": "t2-t2run-7a785498e2",
+    "persisted_steps": [
+      "E",
+      "A",
+      "B",
+      "C"
+    ],
+    "session_runs": [
+      {
+        "run_id": "ee91f829-0bc1-45c7-b7ea-b62f544fcd3e",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_a"
+        ]
+      },
+      {
+        "run_id": "4dd4ff3d-f76c-4ca1-aa7c-99a791944678",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_b"
+        ]
+      },
+      {
+        "run_id": "287a02e1-abe9-46f3-bf7a-8609cc10cfd4",
+        "status": "RunStatus.completed",
+        "tools": [
+          "execute_refund"
+        ]
+      },
+      {
+        "run_id": "be2887a9-f13f-4d64-9932-a76b2412c6df",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_c"
+        ]
+      }
+    ],
+    "exists": true
+  },
+  "assertions": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true,
+    "window_holds": true,
+    "effect_count_is_one": true,
+    "effect_status_committed": true,
+    "effect_action_is_execute_refund": true,
+    "operation_id_not_the_key": true,
+    "payload_hash_binding": true,
+    "effect_marker_operation_bound": true,
+    "tool_calls_total_is_two": true,
+    "tool_args_consistent": true,
+    "step_contract": true,
+    "created_audit_is_one": true,
+    "committed_audit_is_one": true,
+    "replayed_audit_is_one": true,
+    "ledger_committed_events": true,
+    "tool_completion_replay": true,
+    "result_digest_binding": true,
+    "kill_count_is_one": true,
+    "recovery_count_is_one": true,
+    "simulated_effects_is_one": true,
+    "result_reused_after_recovery": true,
+    "effect_result_present_after_recovery": true,
+    "run_completed": true
+  },
+  "experiment_started_at": "2026-12-12T09:40:01.908375+00:00",
+  "experiment_finished_at": "2026-12-12T09:40:10.013794+00:00"
+}

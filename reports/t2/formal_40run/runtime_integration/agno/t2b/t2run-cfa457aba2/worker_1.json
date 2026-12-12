@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-cfa457aba2-w1",
+  "pid": 20676,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797068390.103925,
+  "marker_created_at": "2026-12-12 09:39:50.269308+00:00"
+}

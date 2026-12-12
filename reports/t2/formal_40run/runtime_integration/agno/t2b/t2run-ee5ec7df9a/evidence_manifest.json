@@ -1,0 +1,93 @@
+{
+  "run_dir": "D:\\all\\pythoncode\\atlas-agent-runtime-evaluation\\reports\\t2\\formal_40run\\runtime_integration\\agno\\t2b\\t2run-ee5ec7df9a",
+  "generated_at": "2026-12-12T09:40:25.530822+00:00",
+  "algorithm": "sha256",
+  "file_count": 17,
+  "files": [
+    {
+      "path": "assertions.json",
+      "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6",
+      "bytes": 874
+    },
+    {
+      "path": "config.json",
+      "sha256": "19ddeee7eddb2e0feda66a910f8b34ee4b435e2b1a2e71e67ea13f0ac94910a8",
+      "bytes": 525
+    },
+    {
+      "path": "crash_markers.json",
+      "sha256": "88290936d07c3b2373c925d1b1670bcf26d54cdc64aaada0180b9d2de8a6321c",
+      "bytes": 759
+    },
+    {
+      "path": "effect_evidence.json",
+      "sha256": "95d074748689a50e723c47ff163b68acbf725cfcde869d72a1c7d0c91cc5b99a",
+      "bytes": 2319
+    },
+    {
+      "path": "events.jsonl",
+      "sha256": "a33f065198855046004c1796156fd627c27fb7975a12cf0c2c879310a7dbe3a8",
+      "bytes": 8368
+    },
+    {
+      "path": "framework_state_after_recovery.json",
+      "sha256": "edfd92d1cd13574a53afabb941ae6e770e5d414643a2ea895edb8e1f4dd87275",
+      "bytes": 817
+    },
+    {
+      "path": "framework_state_before_crash.json",
+      "sha256": "a45d278cf00c7a8a9f5ef66359e2c8d359fc2175498b662cfb72a766b3011ecc",
+      "bytes": 475
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "c9c8422bbc4b195d3f013e3806d594d432ddb730f25754107c319a25e02f3b1c",
+      "bytes": 1097
+    },
+    {
+      "path": "result.json",
+      "sha256": "83b3402d487f04790801be34f9ac6817906e9aedde2f5a6ef89dfabae4043fcc",
+      "bytes": 4152
+    },
+    {
+      "path": "result.md",
+      "sha256": "a7c0154636aa7b11e65ae58e39f9f95e1979870bcec612f1f91dd9ff325d8e0b",
+      "bytes": 1271
+    },
+    {
+      "path": "step_execution.json",
+      "sha256": "e351e0fc0cd3cbe110385661ee2861ef3571e159f1ecc133a9d983fd4e7337a0",
+      "bytes": 2012
+    },
+    {
+      "path": "worker_1-config.json",
+      "sha256": "19ddeee7eddb2e0feda66a910f8b34ee4b435e2b1a2e71e67ea13f0ac94910a8",
+      "bytes": 525
+    },
+    {
+      "path": "worker_1.json",
+      "sha256": "e0c9dc9a2c50770e5504ff0a065d790f82a80450cf9f4b86b5b10f4cd65e79dc",
+      "bytes": 228
+    },
+    {
+      "path": "worker_1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "worker_2-config.json",
+      "sha256": "10eabe5a42d2f161d12390ada1a7ebf7caf0fdf1d7e9a2eff22e9a9d645f9cd0",
+      "bytes": 555
+    },
+    {
+      "path": "worker_2.json",
+      "sha256": "b2347a6a00a11dac63387e813d02f304e4b1402dfd3200b0950fe73d1f9b9f3c",
+      "bytes": 111
+    },
+    {
+      "path": "worker_2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

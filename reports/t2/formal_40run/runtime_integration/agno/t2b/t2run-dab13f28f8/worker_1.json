@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-dab13f28f8-w1",
+  "pid": 8016,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797068389.7769122,
+  "marker_created_at": "2026-12-12 09:39:49.960662+00:00"
+}
