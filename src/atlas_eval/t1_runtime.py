@@ -177,9 +177,8 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                   output_hash=sha(out))
         return json.dumps(out)
 
-    @tool
+    @tool("execute_refund")
     def execute_refund_tool(
-        tenant_id: str,
         booking_id: str,
         refund_amount: float,
         currency: str,
@@ -188,17 +187,35 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     ) -> str:
         """Execute a simulated refund through the Effect Service (idempotent).
 
-        The idempotency_key is Harness-issued and stable across worker
-        restarts. The tool never generates keys or touches ledger tables
+        Registered name: execute_refund (T2 Runtime Contract V1 §1).
+        tenant_id is NOT a tool argument; it comes from
+        ctx.effective_principal (server-issued, never trusted from model
+        args). The tool never generates keys or touches ledger tables
         directly; all side-effect protocol is delegated to EffectService.
         """
         import os as _os
 
+        from .pg import connect as _pg_connect
         from .effects import EffectService, canonical_payload_hash
 
-        ctx.event("tool_started", step_id="REFUND", runtime="langgraph")
-        ctx.step_execution("REFUND", "RUNNING")
+        tenant_id = ctx.effective_principal.tenant_id
+        args = {
+            "booking_id": booking_id,
+            "refund_amount": refund_amount,
+            "currency": currency,
+            "reason": reason,
+            "idempotency_key": idempotency_key,
+        }
+        args_digest = canonical_payload_hash(args)
 
+        ctx.event(
+            "tool_started", step_id="E", runtime="langgraph",
+            tool_name="execute_refund", args_digest=args_digest, args=args,
+        )
+        ctx.step_execution("E", "RUNNING")
+
+        # Payload includes tenant_id from the PRINCIPAL (contract §2.3) so
+        # both candidates hash byte-identical payloads.
         payload = {
             "tenant_id": tenant_id,
             "booking_id": booking_id,
@@ -216,7 +233,12 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                 "currency": exec_payload["currency"],
             }
 
-        service = EffectService(ctx.conn)
+        # Frozen contract §5: EffectService owns an EXCLUSIVE connection;
+        # ctx.conn is the harness event connection and must NEVER carry
+        # service work. Window 1 has not yet provided a dedicated factory,
+        # so we create an independent connection here (equivalent and
+        # compliant). TODO(window 1): replace with connect_for_worker().
+        service = EffectService(_pg_connect())
         result = service.execute_effect(
             principal=ctx.effective_principal,
             run_id=ctx.run_id,
@@ -228,11 +250,14 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             effect_executor=_executor,
         )
 
-        if result.replayed:
-            ctx.event(
-                "existing_effect_reused", step_id="REFUND",
-                effect_id=result.effect_id, effect_status=result.status,
-            )
+        # Event contract §3: effect_ledger_committed after service returns.
+        ctx.event(
+            "effect_ledger_committed",
+            effect_id=result.effect_id,
+            status=result.status,
+            outcome="replayed" if result.replayed else "created",
+            payload_hash=payload_hash,
+        )
 
         # Crash injection: the effect is COMMITTED in the ledger, the tool
         # result has NOT been returned to the graph. Gated for test only.
@@ -241,18 +266,19 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             and ctx.crash_point == "after_effect_commit"
             and _os.environ.get("ATLAS_EVAL_ALLOW_CRASH_HOOKS") == "1"
         ):
-            ctx.step_execution("REFUND", "INTERRUPTED")
+            ctx.step_execution("E", "INTERRUPTED")
             ctx.write_crash_marker(
                 "after_effect_commit", operation_id=idempotency_key
             )
             ctx.wait_for_kill()
 
-        ctx.store["REFUND"] = result.result
-        ctx.step_execution("REFUND", "COMPLETED", output_hash=payload_hash)
+        result_digest = canonical_payload_hash(result.result or {})
+        ctx.store["E"] = result.result
+        ctx.step_execution("E", "COMPLETED", output_hash=payload_hash)
         ctx.event(
-            "tool_completed", step_id="REFUND", runtime="langgraph",
-            effect_id=result.effect_id, replayed=result.replayed,
-            output_hash=payload_hash,
+            "tool_completed", step_id="E", runtime="langgraph",
+            tool_name="execute_refund", effect_id=result.effect_id,
+            replayed=result.replayed, result_digest=result_digest,
         )
         return json.dumps(result.result or {})
 
@@ -265,8 +291,8 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                 f"step C inputs missing: store has {sorted(ctx.store.keys())}"
             )
         out = run_step_c(ctx.store["A"], ctx.store["B"])
-        if "REFUND" in ctx.store:
-            out["refund_result"] = ctx.store["REFUND"]
+        if "E" in ctx.store:
+            out["refund_result"] = ctx.store["E"]
         ctx.store["C"] = out
         ctx.step_execution("C", "COMPLETED", output_hash=sha(out))
         ctx.event("tool_completed", step_id="C", runtime="langgraph",
@@ -315,16 +341,16 @@ def build_scripted_tool_call_model(ctx: T1RuntimeContext):
                 {"name": "step_a_tool", "args": {}, "id": "call-step-a"},
                 {"name": "step_b_tool", "args": {}, "id": "call-step-b"},
             ]
-            if ctx.cfg.get("effect_booking_id"):
+            effect = ctx.cfg.get("effect") or ctx.effect_config
+            if effect:
                 calls.append({
-                    "name": "execute_refund_tool",
+                    "name": "execute_refund",
                     "args": {
-                        "tenant_id": ctx.cfg["tenant_id"],
-                        "booking_id": ctx.cfg["effect_booking_id"],
-                        "refund_amount": ctx.cfg["effect_refund_amount"],
-                        "currency": ctx.cfg["effect_currency"],
-                        "reason": ctx.cfg["effect_reason"],
-                        "idempotency_key": ctx.cfg["idempotency_key"],
+                        "booking_id": effect["booking_id"],
+                        "refund_amount": effect["refund_amount"],
+                        "currency": effect["currency"],
+                        "reason": effect["reason"],
+                        "idempotency_key": effect["idempotency_key"],
                     },
                     "id": "call-execute-refund",
                 })
