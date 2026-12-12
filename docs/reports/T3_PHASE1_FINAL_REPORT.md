@@ -38,7 +38,7 @@ Independent audit: **P0 = 0, P1 = 0** (all findings closed and re-verified)
 - Branch: `codex/t1-t6-evaluation-harness`
 - Base SHA (Phase 0 gate): `b4c3414`
 - Phase 1 contract freeze: `6d3e829` (T3_PHASE1_PUBLIC_CONTRACT.md V1, master review passed)
-- Final SHA: recorded by the final report commit (see `git log`)
+- Final SHA: HEAD at delivery (`git rev-parse HEAD`); report commit `4aad4d6`
 
 Phase 1 commit chain:
 

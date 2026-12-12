@@ -15,3 +15,8 @@ artifacts/
 reports/runs/
 *.sqlite3
 .idea/
+
+# Test-generated worker artifacts under reports (not committed evidence)
+reports/**/worker-*.log
+reports/**/worker-*.pid
+reports/**/worker-*-config.json
