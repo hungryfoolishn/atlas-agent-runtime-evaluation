@@ -223,24 +223,28 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             "refund_amount": refund_amount,
             "currency": currency,
             "reason": reason,
+            "idempotency_key": idempotency_key,
         }
         payload_hash = canonical_payload_hash(payload)
 
-        def _executor(exec_payload: dict, exec_ctx) -> dict:
-            return {
-                "refund_id": f"R-{exec_payload['booking_id']}",
-                "executed": True,
-                "amount": exec_payload["refund_amount"],
-                "currency": exec_payload["currency"],
-            }
-
         # Frozen contract §5: EffectService owns an EXCLUSIVE connection;
         # ctx.conn is the harness event connection and must NEVER carry
-        # service work. Window 1 has not yet provided a dedicated factory,
-        # so we create an independent connection here (equivalent and
-        # compliant). TODO(window 1): replace with connect_for_worker().
-        service = EffectService(_pg_connect())
-        result = service.execute_effect(
+        # service work. The simulated executor writes the
+        # simulated_effect_journal row (the authoritative simulated side
+        # effect) via make_simulated_executor.
+        svc_conn = _pg_connect()
+        try:
+            service = EffectService(svc_conn)
+            from .effects import make_simulated_executor
+
+            executor_result = {
+                "refund_id": f"R-{booking_id}",
+                "executed": True,
+                "amount": refund_amount,
+                "currency": currency,
+            }
+            effect_executor = make_simulated_executor(executor_result, svc_conn)
+            result = service.execute_effect(
             principal=ctx.effective_principal,
             run_id=ctx.run_id,
             action="execute_refund",
@@ -248,8 +252,10 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             payload=payload,
             idempotency_key=idempotency_key,
             payload_hash=payload_hash,
-            effect_executor=_executor,
-        )
+            effect_executor=effect_executor,
+            )
+        finally:
+            service.close()
 
         # Event contract §3: effect_ledger_committed after service returns.
         ctx.event(
@@ -269,7 +275,7 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         ):
             ctx.step_execution("E", "INTERRUPTED")
             ctx.write_crash_marker(
-                "after_effect_commit", operation_id=idempotency_key
+                "after_effect_commit", operation_id=result.operation_id
             )
             ctx.wait_for_kill()
 
@@ -281,6 +287,8 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             tool_name="execute_refund", effect_id=result.effect_id,
             replayed=result.replayed, result_digest=result_digest,
         )
+        if hasattr(service, "close"):
+            service.close()
         return json.dumps(result.result or {})
 
     @tool

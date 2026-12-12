@@ -1,0 +1,69 @@
+{
+  "effects": [
+    {
+      "effect_id": "fx-ad6ef31a9a414db2",
+      "tenant_id": "tenant-t2formal",
+      "run_id": "t2run-a2bd1d84b3",
+      "operation_id": "t2run-a2bd1d84b3:execute_refund:T2-3001",
+      "idempotency_key": "tenant-t2formal:execute_refund:T2-3001",
+      "action": "execute_refund",
+      "payload_hash": "7dc7b39a5ef8f7538aacb76c410467eaac46991a637621554f2f585239ae69e8",
+      "status": "COMMITTED",
+      "result": {
+        "amount": 150.0,
+        "currency": "CNY",
+        "executed": true,
+        "refund_id": "R-T2-3001"
+      }
+    }
+  ],
+  "audits": [
+    {
+      "kind": "effect_created",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-a2bd1d84b3",
+        "effect_id": "fx-ad6ef31a9a414db2",
+        "tenant_id": "tenant-t2formal",
+        "claim_epoch": 1,
+        "owner_token": "6337369182dc4ba0beb7d50026077081",
+        "resource_id": "T2-3001",
+        "payload_hash": "7dc7b39a5ef8f7538aacb76c410467eaac46991a637621554f2f585239ae69e8",
+        "idempotency_key": "tenant-t2formal:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_committed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-a2bd1d84b3",
+        "effect_id": "fx-ad6ef31a9a414db2",
+        "tenant_id": "tenant-t2formal",
+        "to_status": "COMMITTED",
+        "claim_epoch": 1,
+        "from_status": "PENDING",
+        "resource_id": "T2-3001",
+        "payload_hash": "7dc7b39a5ef8f7538aacb76c410467eaac46991a637621554f2f585239ae69e8",
+        "idempotency_key": "tenant-t2formal:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_replayed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-a2bd1d84b3",
+        "effect_id": "fx-ad6ef31a9a414db2",
+        "tenant_id": "tenant-t2formal",
+        "resource_id": "T2-3001",
+        "payload_hash": "7dc7b39a5ef8f7538aacb76c410467eaac46991a637621554f2f585239ae69e8",
+        "idempotency_key": "tenant-t2formal:execute_refund:T2-3001"
+      }
+    }
+  ],
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 1,
+  "rejected_audits": 0,
+  "conflict_audits": 0,
+  "simulated_effect_count": 0
+}
