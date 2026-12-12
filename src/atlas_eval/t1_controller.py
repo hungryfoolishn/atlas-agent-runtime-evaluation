@@ -20,7 +20,7 @@ import uuid
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema, reset_tenant_context, server_version, set_tenant_context
+from .pg import ensure_harness_schema_once, HARNESS_SCHEMA, connect, ensure_harness_schema, reset_tenant_context, server_version, set_tenant_context
 from .t1_scenario import expected_step_c
 from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
 from .run_registry import RunRegistry
@@ -223,7 +223,7 @@ def run_t1_scenario(
     started_at = _utcnow()
     git_state = _git_state()
     conn = connect()
-    ensure_harness_schema(conn)
+    ensure_harness_schema_once(conn)
     set_tenant_context(conn, tenant_id)
     markers = CrashMarkerStore(conn)
     crash_point = (

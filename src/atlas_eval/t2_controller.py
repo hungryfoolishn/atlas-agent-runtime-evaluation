@@ -54,7 +54,7 @@ from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
 from .effects.canonical import canonical_payload_hash
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema, set_tenant_context
+from .pg import ensure_harness_schema_once, HARNESS_SCHEMA, connect, ensure_harness_schema, set_tenant_context
 from .t1_controller import (
     _db_version_cached,
     _dependency_lock_hash,
@@ -504,7 +504,7 @@ def _run_t2_scenario_core(
     git_state = _require_clean_tree()
     dsn = os.environ["ATLAS_EVAL_PG_DSN"]
     conn = connect()
-    ensure_harness_schema(conn)
+    ensure_harness_schema_once(conn)
     set_tenant_context(conn, tenant_id)
     markers = CrashMarkerStore(conn)
     run_id = f"t2run-{uuid.uuid4().hex[:10]}"   # contract §6

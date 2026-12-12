@@ -38,6 +38,7 @@ contract-sanctioned one: added DDL is DROP-able, REVOKE rolls back via GRANT.
 from __future__ import annotations
 
 import hashlib
+import threading
 import json
 import os
 import time
@@ -214,6 +215,27 @@ def _quarantine_columns(cur, table: str) -> list[str]:
         (HARNESS_SCHEMA, table),
     )
     return [row[0] for row in cur.fetchall()]
+
+
+_ENSURE_SCHEMA_LOCK = threading.Lock()
+_ENSURE_SCHEMA_DONE = False
+
+
+def ensure_harness_schema_once(conn, *, strict_registry_anchoring: bool | None = None) -> None:
+    """Process-wide once-guard around :func:`ensure_harness_schema`.
+
+    T3 Phase 1 (master integration fix): the RLS NO FORCE/FORCE migration
+    window takes AccessExclusiveLocks; concurrent formal scenarios calling
+    the full migration simultaneously deadlocked. Concurrent callers within
+    one process serialize on this lock and skip re-running the migration
+    once it has succeeded here. Cross-process invocations remain protected
+    by the existing lock_timeout+retry pattern.
+    """
+    global _ENSURE_SCHEMA_DONE
+    with _ENSURE_SCHEMA_LOCK:
+        if not _ENSURE_SCHEMA_DONE:
+            ensure_harness_schema(conn, strict_registry_anchoring=strict_registry_anchoring)
+            _ENSURE_SCHEMA_DONE = True
 
 
 def ensure_harness_schema(

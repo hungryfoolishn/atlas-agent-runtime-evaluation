@@ -147,11 +147,13 @@ def task_agno_queue_loss() -> dict:
 
 def task_effect_commit() -> dict:
     from .effect_ledger import EffectLedger, PayloadConflict
-    from .pg import connect, ensure_harness_schema
+    from .pg import connect
 
+    # T3 Phase 1 (master integration fix): racing children never run schema
+    # DDL; the parent preflight check owns ensure_harness_schema. This avoids
+    # concurrent RLS NO FORCE/FORCE AccessExclusiveLock deadlocks.
     p = _payload()
     conn = connect()
-    ensure_harness_schema(conn)
     ledger = EffectLedger(conn)
     try:
         outcome, effect = ledger.commit(
