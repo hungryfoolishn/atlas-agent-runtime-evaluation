@@ -11,7 +11,11 @@ FORBIDDEN USAGE (enforced where cheap; otherwise by review):
 2. Direct INSERT/UPDATE against ``atlas_eval.effect_ledger`` from runtime
    code; only :mod:`atlas_eval.effect_ledger` (storage layer) touches it.
 3. Calling :class:`EffectService` on a connection that participates in an
-   outer application transaction (guarded at call time).
+   outer application transaction (guarded at call time), or on the shared
+   harness/event connection (``ctx.conn``). Worker paths MUST obtain the
+   service via ``EffectService.for_worker(...)`` (dedicated, service-owned
+   connection) or an equivalent service instance built on its own
+   connection.
 4. Ledger access, audit writes or transaction commits inside
    ``effect_executor`` callbacks. Executors run strictly OUTSIDE any open
    service transaction; the service-provided simulated executor writes the

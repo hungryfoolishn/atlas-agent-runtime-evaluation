@@ -975,3 +975,183 @@ def test_journal_verifier_epoch_discipline():
         _settle(conn)
     finally:
         _cleanup(conn, tenant)
+
+
+# ---------------------------------------------------------------------------
+# Phase 2 window 1: connection lifecycle tests (frozen contract section 5)
+# ---------------------------------------------------------------------------
+
+
+def test_for_worker_context_manager_dedicated_connection():
+    conn0, svc0, ledger, pr, tenant = _new_env()
+    try:
+        from psycopg.pq import TransactionStatus
+
+        with EffectService.for_worker(DSN) as svc:
+            # dedicated connection: NOT the harness/event connection conn0
+            assert svc.conn is not conn0
+            assert svc._owns_connection is True
+            assert svc.conn.info.transaction_status == TransactionStatus.IDLE
+            result = svc.execute_effect(
+                principal=pr, run_id="run-1", action="refund", resource_id="A-1",
+                payload={"order_id": "A-1", "amount": 120.0},
+                effect_executor=make_simulated_executor({"refund_id": "R-1"}, svc.conn),
+            )
+            assert result.status == EffectStatus.COMMITTED
+            assert svc.conn.info.transaction_status == TransactionStatus.IDLE
+        assert svc.conn.closed  # connection closed on context exit
+        # durable effect is visible from the event connection
+        _settle(conn0)
+        row = ledger.find_full(tenant, f"{tenant}:refund:A-1")
+        _settle(conn0)
+        assert row["status"] == "COMMITTED"
+    finally:
+        _cleanup(conn0, tenant)
+
+
+def test_for_worker_with_connection_factory_and_explicit_close():
+    from atlas_eval.pg import connect
+
+    holder = {}
+
+    def factory():
+        holder["conn"] = connect(DSN)
+        return holder["conn"]
+
+    svc = EffectService.for_worker(factory)
+    assert svc._owns_connection is True
+    assert svc.conn is holder["conn"]
+    svc.close()
+    assert holder["conn"].closed
+    svc.close()  # idempotent
+
+
+def test_for_worker_without_dsn_env_raises_cleanly(monkeypatch):
+    from atlas_eval.pg import PgConfigError
+
+    monkeypatch.delenv("ATLAS_EVAL_PG_DSN", raising=False)
+    # no connection is created and none leaks
+    with pytest.raises(PgConfigError):
+        EffectService.for_worker(None)
+
+
+def test_executor_runs_on_idle_connection():
+    """Lifecycle fix: the implicit read txn left by the claim re-read is
+    settled BEFORE the executor runs (executors run outside any txn)."""
+    conn, svc, ledger, pr, tenant = _new_env()
+    try:
+        observed = {}
+
+        def exec_check(payload, ctx):
+            observed["in_transaction"] = svc._in_transaction(svc.conn)
+            observed["status"] = int(svc.conn.info.transaction_status)
+            return {"ok": True}
+
+        result = svc.execute_effect(
+            principal=pr, run_id="run-1", action="refund", resource_id="I-1",
+            payload={"order_id": "I-1"},
+            effect_executor=exec_check,
+        )
+        assert result.status == EffectStatus.COMMITTED
+        assert observed["in_transaction"] is False
+        assert observed["status"] == 0  # TransactionStatus.IDLE
+        _settle(conn)
+        journal = ledger.find_simulated_effect(result.effect_id)
+        _settle(conn)
+        # executor that DID write journal (via record) is committed atomically
+        assert len(journal) == 0  # exec_check wrote no journal rows
+    finally:
+        _cleanup(conn, tenant)
+
+
+def test_exception_path_leaves_connection_idle_and_usable():
+    conn, svc, ledger, pr, tenant = _new_env()
+    try:
+        with pytest.raises(EffectExecutionError):
+            svc.execute_effect(
+                principal=pr, run_id="run-1", action="refund", resource_id="X-1",
+                payload={"order_id": "X-1"},
+                effect_executor=lambda p, c: (_ for _ in ()).throw(RuntimeError("boom")),
+            )
+        # no leaked transaction after the exception
+        assert svc._in_transaction(svc.conn) is False
+        # connection fully reusable for the next effect
+        result = svc.execute_effect(
+            principal=pr, run_id="run-1", action="refund", resource_id="A-2",
+            payload={"order_id": "A-2"},
+            effect_executor=make_simulated_executor({"refund_id": "R-2"}, conn),
+        )
+        assert result.status == EffectStatus.COMMITTED
+        assert svc._in_transaction(svc.conn) is False
+    finally:
+        _cleanup(conn, tenant)
+
+
+def test_service_on_shared_event_connection_is_rejected():
+    """Documents contract section 5 / integration gap #5: constructing the
+    service on ctx.conn is a violation; the guard refuses execution while
+    the shared connection carries an open transaction. Window 1 report item:
+    t1_runtime.py L219 EffectService(ctx.conn) must be replaced by
+    EffectService.for_worker(...) or a ctx.effect_service on its own
+    connection (owned by window 2)."""
+    conn, svc, ledger, pr, tenant = _new_env()
+    try:
+        conn.execute("SELECT 1")  # ctx.conn carries prior harness work
+        with pytest.raises(EffectProtocolError, match="exclusive connection"):
+            EffectService(conn).execute_effect(
+                principal=pr, run_id="run-1", action="refund", resource_id="S-1",
+                payload={"order_id": "S-1"},
+                effect_executor=make_simulated_executor({"x": 1}, conn),
+            )
+        conn.rollback()
+    finally:
+        _cleanup(conn, tenant)
+
+
+def test_service_connection_separated_from_event_connection():
+    """The executor's event writes go through the event connection while
+    service work runs on its own; both commit independently."""
+    conn, svc, ledger, pr, tenant = _new_env()
+    try:
+        from atlas_eval.pg import connect
+
+        event_conn = connect(DSN)  # harness ctx.conn analogue
+        try:
+            def executor_with_event_write(payload, ctx):
+                cur = event_conn.cursor()
+                cur.execute(
+                    "INSERT INTO atlas_eval.audit_events(kind, payload_json)"
+                    " VALUES (%s,%s)",
+                    ("event_side_channel", json.dumps({"effect_id": ctx.effect_id})),
+                )
+                event_conn.commit()  # event connection commits independently
+                return {"refund_id": "R-1"}
+
+            result = svc.execute_effect(
+                principal=pr, run_id="run-1", action="refund", resource_id="E-9",
+                payload={"order_id": "E-9"},
+                effect_executor=executor_with_event_write,
+            )
+            assert result.status == EffectStatus.COMMITTED
+            _settle(conn)
+            cur = event_conn.cursor()
+            cur.execute(
+                "SELECT COUNT(*) FROM atlas_eval.audit_events"
+                " WHERE kind='event_side_channel'"
+            )
+            assert cur.fetchone()[0] == 1
+            event_conn.commit()
+            # effect durable, visible from the event connection
+            cur.execute(
+                "SELECT status FROM atlas_eval.effect_ledger WHERE effect_id=%s",
+                (result.effect_id,),
+            )
+            assert cur.fetchone()[0] == "COMMITTED"
+            event_conn.commit()
+        finally:
+            cur = event_conn.cursor()
+            cur.execute("DELETE FROM atlas_eval.audit_events WHERE kind='event_side_channel'")
+            event_conn.commit()
+            event_conn.close()
+    finally:
+        _cleanup(conn, tenant)

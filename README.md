@@ -84,3 +84,25 @@ The framework smoke tests use fake chat models only; they never call a model-pro
 - Agno + AgentOS: builds an Agno Agent and AgentOS FastAPI app; durable queue setup is explicit and defaults to one attempt.
 
 Pinned versions and adapter construction smoke tests are included. GitHub Actions is currently validating the unit and framework-smoke jobs. No T1–T6 failure experiment has run yet. An M1 smoke-test pass will prove only imports, construction, and wiring—not crash durability, exactly-once effects, tenant isolation, or production readiness.
+
+
+## Effect Service usage (worker paths — frozen contract `docs/t2/T2_RUNTIME_CONTRACT_V1.md` section 5)
+
+`EffectService` owns an EXCLUSIVE PostgreSQL connection; the harness event
+connection (`ctx.conn`) must never carry service work. Runtime tools obtain
+the service on a dedicated, service-owned connection:
+
+```python
+from atlas_eval.effects import EffectService
+
+with EffectService.for_worker() as svc:            # DSN from ATLAS_EVAL_PG_DSN
+    result = svc.execute_effect(principal=..., run_id=..., action=...,
+                                resource_id=..., payload=...,
+                                effect_executor=...)
+```
+
+or `EffectService.for_worker(dsn_or_factory, ensure_schema=True)`. Never
+construct `EffectService(ctx.conn)` — the connection guard rejects a shared
+connection carrying an open transaction, and executors run strictly outside
+any open transaction on the dedicated connection. See
+`docs/t2/T2_EFFECT_PROTOCOL_V1.md` for the frozen protocol semantics.
