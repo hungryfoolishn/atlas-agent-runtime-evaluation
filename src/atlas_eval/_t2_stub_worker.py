@@ -165,7 +165,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
         )
         outcome = "replayed" if effect.replayed else "created"
         ctx.event("effect_ledger_committed", step_id="E",
-                  effect_id=effect.effect_id, effect_status=str(effect.status),
+                  effect_id=effect.effect_id, status=str(effect.status),
                   outcome=outcome, payload_hash=payload_hash)
         if effect.replayed:
             ctx.event("existing_effect_reused", step_id="E", outcome=outcome)
