@@ -104,10 +104,14 @@ class TestEvidenceDir:
         result = check_evidence_dir_writable(tmp_path / "evidence")
         assert result["status"] == "PASS"
 
-    def test_unwritable(self):
+    def test_unwritable(self, tmp_path):
         from atlas_eval.t2_preflight_deepagents import check_evidence_dir_writable
 
-        result = check_evidence_dir_writable(Path("Z:/nonexistent/impossible/dir"))
+        # Platform-independent unwritable target: an existing FILE used as a
+        # directory (mkdir raises FileExistsError on every OS).
+        not_a_dir = tmp_path / "not_a_dir"
+        not_a_dir.write_text("x", encoding="utf-8")
+        result = check_evidence_dir_writable(not_a_dir)
         assert result["status"] == "FAIL"
 
 

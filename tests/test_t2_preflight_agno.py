@@ -70,9 +70,22 @@ def test_agno_version_freeze():
     assert result["installed"] == AGNO_EXPECTED_VERSION == "3.3.2"
 
 
-def test_crash_hook_gating():
+def test_crash_hook_gating(monkeypatch):
+    import atlas_eval.t2_preflight_agno as agno_mod
     from atlas_eval.t2_preflight_agno import check_crash_hook_gating
 
+    class _FakeCursor:
+        def execute(self, *a, **k):
+            pass
+
+    class _FakeConn:
+        def cursor(self):
+            return _FakeCursor()
+
+        def commit(self):
+            pass
+
+    monkeypatch.setattr(agno_mod, "connect", lambda: _FakeConn())
     result = check_crash_hook_gating()
     assert result["pass"] is True, result
     assert result["env"] == "ATLAS_EVAL_ALLOW_CRASH_HOOKS"
