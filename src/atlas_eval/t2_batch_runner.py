@@ -370,6 +370,10 @@ def run_t2_batch(
     ensure_harness_schema(conn)
     conn.close()  # readiness check only; no cleanup
 
+    # Serial preflight migration: removes the concurrent first-setup race
+    # (PostgresSaver partial migrations; Agno shared-schema table creation).
+    migrations = preflight_migrations(dsn)
+
     batch_id = f"t2batch-{uuid.uuid4().hex[:10]}"
     started_at = _utcnow()
     evidence_root = Path(evidence_root)

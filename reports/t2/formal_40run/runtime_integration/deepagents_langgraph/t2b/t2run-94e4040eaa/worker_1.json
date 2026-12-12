@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-94e4040eaa-w1",
+  "pid": 11208,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797067910.3087556,
+  "marker_created_at": "2026-12-12 09:31:50.483267+00:00"
+}

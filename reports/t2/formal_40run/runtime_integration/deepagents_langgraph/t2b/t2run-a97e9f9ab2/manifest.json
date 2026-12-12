@@ -1,0 +1,30 @@
+{
+  "run_id": "t2run-a97e9f9ab2",
+  "candidate": "deepagents_langgraph",
+  "scenario": "t2b",
+  "tenant_id": "tenant-deepagents_langgraph-6fa7f563fd",
+  "crash_point": "after_effect_commit",
+  "parent_pid": 1796,
+  "worker_module": "atlas_eval.t1_worker",
+  "profile": "formal",
+  "worker_contract": "T2_RUNTIME_CONTRACT_V1",
+  "source_git_commit": "eedb020d0749a9821a341215c698496621461548",
+  "source_git_dirty": false,
+  "dependency_lock_hash": "b8ade9f58f904644",
+  "database_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "payload_hash_algorithm": "atlas_eval.effects.canonical_payload_hash",
+  "tool_calls_total": 2,
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 1,
+  "simulated_effects": 1,
+  "kill_count": 1,
+  "recovery_count": 1,
+  "window": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true
+  },
+  "experiment_started_at": "2026-12-12T09:31:42.299491+00:00",
+  "experiment_finished_at": "2026-12-12T09:31:47.616368+00:00"
+}

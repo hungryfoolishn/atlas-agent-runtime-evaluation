@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-db05575441-w1",
+  "pid": 25172,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797067930.165027,
+  "marker_created_at": "2026-12-12 09:32:10.237451+00:00"
+}

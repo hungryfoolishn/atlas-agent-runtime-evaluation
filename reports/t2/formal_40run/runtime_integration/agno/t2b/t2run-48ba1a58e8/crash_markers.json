@@ -1,0 +1,20 @@
+[
+  {
+    "id": 22,
+    "run_id": "t2run-48ba1a58e8",
+    "worker_id": "t2run-48ba1a58e8-w1",
+    "attempt": 0,
+    "crash_point": "worker_error",
+    "operation_id": "IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint \"pg_type_typname_nsp_index\"\nDETAIL:  Key (typname, typnamespace)=(agno_jobs, 16503) already exists.\n[SQL: \nCREATE TABLE agno_eval.agno_jobs (\n\tid VARCHAR NOT NULL, \n\tcomponent_type VARCHAR NOT NULL, \n\tjob_type VARCHAR NOT NULL, \n\tdeployment_id VARCHAR, \n\tcomponent_id VARCHAR NOT NULL, \n\tsession_id VARCHAR NOT NULL, \n\tuser_id VARCHAR, \n\tpayload JSONB NOT NULL, \n\tstatus VARCHAR NOT NULL, \n\tattempt BIGINT NOT NULL, \n\tmax_attempts BIGINT NOT NULL, \n\tidempotency_key VARCHAR, \n\tavailable_at BIGINT NOT NULL, \n\tlocked_by VARCHAR, \n\tlocked_at BIGINT, \n\terror TEXT, \n\tcreated_at BIGINT NOT NULL, \n\tupdated_at BIGINT, \n\tcompleted_at BIGINT, \n\tPRIMARY KEY (id)\n)\n\n]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)",
+    "created_at": "2026-12-12 09:31:55.600650+00:00"
+  },
+  {
+    "id": 56,
+    "run_id": "t2run-48ba1a58e8",
+    "worker_id": "t2run-48ba1a58e8-w2",
+    "attempt": 1,
+    "crash_point": "worker_error",
+    "operation_id": "RuntimeError: original queue job not terminal-failed: missing",
+    "created_at": "2026-12-12 09:33:56.515306+00:00"
+  }
+]

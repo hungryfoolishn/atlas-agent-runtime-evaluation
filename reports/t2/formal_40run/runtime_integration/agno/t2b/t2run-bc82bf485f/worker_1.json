@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-bc82bf485f-w1",
+  "pid": 8608,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797067982.2595751,
+  "marker_created_at": "2026-12-12 09:33:02.389451+00:00"
+}

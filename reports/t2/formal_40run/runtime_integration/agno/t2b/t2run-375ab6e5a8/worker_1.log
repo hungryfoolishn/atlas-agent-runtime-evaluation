@@ -1,0 +1,4 @@
+WARNING Could not create schema agno_eval: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "pg_namespace_nspname_index"
+DETAIL:  Key (nspname)=(agno_eval) already exists.
+[SQL: CREATE SCHEMA IF NOT EXISTS agno_eval;]
+(Background on this error at: https://sqlalche.me/e/21/gkpj)

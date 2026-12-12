@@ -1,0 +1,69 @@
+{
+  "effects": [
+    {
+      "effect_id": "fx-2c358eac15a14775",
+      "tenant_id": "tenant-deepagents_langgraph-388bb317de",
+      "run_id": "t2run-8d4367fa94",
+      "operation_id": "t2run-8d4367fa94:execute_refund:T2-3001",
+      "idempotency_key": "tenant-deepagents_langgraph-388bb317de:execute_refund:T2-3001",
+      "action": "execute_refund",
+      "payload_hash": "4f2f024fe71ab15a6ba135e88e68c93b8cf4aef83b7448edcadaecd79c2d09b3",
+      "status": "COMMITTED",
+      "result": {
+        "amount": 150.0,
+        "currency": "CNY",
+        "executed": true,
+        "refund_id": "R-T2-3001"
+      }
+    }
+  ],
+  "audits": [
+    {
+      "kind": "effect_created",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-8d4367fa94",
+        "effect_id": "fx-2c358eac15a14775",
+        "tenant_id": "tenant-deepagents_langgraph-388bb317de",
+        "claim_epoch": 1,
+        "owner_token": "8975f8625b444050a7735bf1da674955",
+        "resource_id": "T2-3001",
+        "payload_hash": "4f2f024fe71ab15a6ba135e88e68c93b8cf4aef83b7448edcadaecd79c2d09b3",
+        "idempotency_key": "tenant-deepagents_langgraph-388bb317de:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_committed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-8d4367fa94",
+        "effect_id": "fx-2c358eac15a14775",
+        "tenant_id": "tenant-deepagents_langgraph-388bb317de",
+        "to_status": "COMMITTED",
+        "claim_epoch": 1,
+        "from_status": "PENDING",
+        "resource_id": "T2-3001",
+        "payload_hash": "4f2f024fe71ab15a6ba135e88e68c93b8cf4aef83b7448edcadaecd79c2d09b3",
+        "idempotency_key": "tenant-deepagents_langgraph-388bb317de:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_replayed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-8d4367fa94",
+        "effect_id": "fx-2c358eac15a14775",
+        "tenant_id": "tenant-deepagents_langgraph-388bb317de",
+        "resource_id": "T2-3001",
+        "payload_hash": "4f2f024fe71ab15a6ba135e88e68c93b8cf4aef83b7448edcadaecd79c2d09b3",
+        "idempotency_key": "tenant-deepagents_langgraph-388bb317de:execute_refund:T2-3001"
+      }
+    }
+  ],
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 1,
+  "rejected_audits": 0,
+  "conflict_audits": 0,
+  "simulated_effect_count": 1
+}

@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-375ab6e5a8-w1",
+  "pid": 1188,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797068033.5115724,
+  "marker_created_at": null
+}
