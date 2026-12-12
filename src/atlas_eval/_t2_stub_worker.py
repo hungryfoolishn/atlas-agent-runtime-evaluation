@@ -37,7 +37,7 @@ from pathlib import Path
 from .crash import CrashMarkerStore, CrashPoint
 from .effects import EffectService, canonical_payload_hash, make_simulated_executor
 from .pg import HARNESS_SCHEMA, connect, set_tenant_context
-from .t1_runtime import T1RuntimeContext
+from .t1_runtime import T1RuntimeContext, build_security_context_from_cfg
 
 SCRIPT_TOOL_NAMES = ("step_a_tool", "step_b_tool", "execute_refund")
 CALL_IDS = {
