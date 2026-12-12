@@ -1,0 +1,141 @@
+{
+  "run_id": "t2run-308de96d63",
+  "candidate": "agno",
+  "scenario": "t2b",
+  "profile": "formal",
+  "worker_contract": "T2_RUNTIME_CONTRACT_V1",
+  "worker_module": "atlas_eval.t1_worker",
+  "verdict": "PASS",
+  "window": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true
+  },
+  "parent_pid": 21516,
+  "source_git_commit": "4372ad6e8ae88de2a0f48d53031e4a45e629be42",
+  "source_git_dirty": false,
+  "dependency_lock_hash": "b8ade9f58f904644",
+  "database_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "worker1": {
+    "worker_id": "t2run-308de96d63-w1",
+    "pid": 17248,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1797047875.1082182,
+    "marker_created_at": "2026-12-12 11:57:54.966025+08:00"
+  },
+  "worker2": {
+    "worker_id": "t2run-308de96d63-w2",
+    "pid": 9940,
+    "exit_code": 0,
+    "run_completed_marker": true
+  },
+  "tool_calls_total": 2,
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 1,
+  "simulated_effects": 1,
+  "kill_count": 1,
+  "recovery_count": 1,
+  "payload_hash_algorithm": "atlas_eval.effects.canonical_payload_hash",
+  "expected_args_digest": "fb3c9bdf487e0cbfeedab12df37f856e2b5042ca5f2e5cbe7c61d05ee55266b3",
+  "expected_payload_hash": "f6b121302f519748a965cb0b9b88c54f3d57607d294a9ab1fb996390f474e400",
+  "thread_id": "t1-t2run-308de96d63",
+  "agno_session_id": "t2-t2run-308de96d63",
+  "framework_state_before_recovery": {
+    "framework": "agno",
+    "session_id": "t2-t2run-308de96d63",
+    "persisted_steps": [
+      "A",
+      "B"
+    ],
+    "session_runs": [
+      {
+        "run_id": "064787ac-bd51-48c5-b6d0-ada23a4d172d",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_a"
+        ]
+      },
+      {
+        "run_id": "48492eae-c06a-4646-9b76-7380b92c7fc6",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_b"
+        ]
+      }
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "agno",
+    "session_id": "t2-t2run-308de96d63",
+    "persisted_steps": [
+      "E",
+      "A",
+      "B",
+      "C"
+    ],
+    "session_runs": [
+      {
+        "run_id": "064787ac-bd51-48c5-b6d0-ada23a4d172d",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_a"
+        ]
+      },
+      {
+        "run_id": "48492eae-c06a-4646-9b76-7380b92c7fc6",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_b"
+        ]
+      },
+      {
+        "run_id": "2c356076-3673-415e-b18a-079e5abc2098",
+        "status": "RunStatus.completed",
+        "tools": [
+          "execute_refund"
+        ]
+      },
+      {
+        "run_id": "1935ac5c-6f3b-4108-bfd4-1670a6f60d5d",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_c"
+        ]
+      }
+    ],
+    "exists": true
+  },
+  "assertions": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true,
+    "window_holds": true,
+    "effect_count_is_one": true,
+    "effect_status_committed": true,
+    "effect_action_is_execute_refund": true,
+    "operation_id_not_the_key": true,
+    "payload_hash_binding": true,
+    "effect_marker_operation_bound": true,
+    "tool_calls_total_is_two": true,
+    "tool_args_consistent": true,
+    "step_contract": true,
+    "created_audit_is_one": true,
+    "committed_audit_is_one": true,
+    "replayed_audit_is_one": true,
+    "ledger_committed_events": true,
+    "tool_completion_replay": true,
+    "result_digest_binding": true,
+    "kill_count_is_one": true,
+    "recovery_count_is_one": true,
+    "simulated_effects_is_one": true,
+    "result_reused_after_recovery": true,
+    "effect_result_present_after_recovery": true,
+    "run_completed": true
+  },
+  "experiment_started_at": "2026-12-12T03:57:53.269652+00:00",
+  "experiment_finished_at": "2026-12-12T03:57:58.927379+00:00"
+}
