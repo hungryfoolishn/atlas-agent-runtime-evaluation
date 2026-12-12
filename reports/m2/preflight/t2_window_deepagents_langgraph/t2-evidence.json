@@ -1,33 +1,33 @@
 {
-  "run_id": "m2-3309be5c060e",
+  "run_id": "m2-40143e90544b",
   "candidate": "deepagents_langgraph",
   "marker_observed": {
-    "id": 1244,
-    "run_id": "m2-3309be5c060e",
-    "worker_id": "m2-3309be5c060e-w0",
+    "id": 1270,
+    "run_id": "m2-40143e90544b",
+    "worker_id": "m2-40143e90544b-w0",
     "attempt": 0,
     "crash_point": "after_effect_commit",
     "operation_id": "op-mutate-1",
-    "created_at": "2026-12-12 12:05:02.655076+08:00"
+    "created_at": "2026-12-12 12:06:25.268715+08:00"
   },
   "kill": {
-    "pid": 21180,
+    "pid": 6620,
     "exit_code": 1,
     "verified_exited": true
   },
   "recovery_exit_code": 0,
   "effect_count": 1,
   "effect_ids": [
-    "fx-6f0b9f7780464960"
+    "fx-4f3047d9b2a24287"
   ],
   "replay_audits": [
     {
       "kind": "effect_replayed",
       "payload": {
-        "run_id": "m2-3309be5c060e",
-        "tenant_id": "tenant-deepagents_langgraph-cbbf90",
+        "run_id": "m2-40143e90544b",
+        "tenant_id": "tenant-deepagents_langgraph-14e40d",
         "operation_id": "op-mutate-1",
-        "idempotency_key": "tenant-deepagents_langgraph-cbbf90:refund:B-2002"
+        "idempotency_key": "tenant-deepagents_langgraph-14e40d:refund:B-2002"
       }
     }
   ],
@@ -37,10 +37,10 @@
       "payload": {
         "state": {
           "framework": "langgraph",
-          "thread_id": "m2-3309be5c060e-attempt-0",
+          "thread_id": "m2-40143e90544b-attempt-0",
           "cross_process_read": true
         },
-        "run_id": "m2-3309be5c060e",
+        "run_id": "m2-40143e90544b",
         "attempt": 1
       }
     }

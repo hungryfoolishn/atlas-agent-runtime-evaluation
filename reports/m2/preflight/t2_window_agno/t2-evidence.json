@@ -1,33 +1,33 @@
 {
-  "run_id": "m2-f445c3589b17",
+  "run_id": "m2-8734b6870541",
   "candidate": "agno",
   "marker_observed": {
-    "id": 1246,
-    "run_id": "m2-f445c3589b17",
-    "worker_id": "m2-f445c3589b17-w0",
+    "id": 1272,
+    "run_id": "m2-8734b6870541",
+    "worker_id": "m2-8734b6870541-w0",
     "attempt": 0,
     "crash_point": "after_effect_commit",
     "operation_id": "op-mutate-1",
-    "created_at": "2026-12-12 12:05:04.603928+08:00"
+    "created_at": "2026-12-12 12:06:27.170665+08:00"
   },
   "kill": {
-    "pid": 5368,
+    "pid": 20200,
     "exit_code": 1,
     "verified_exited": true
   },
   "recovery_exit_code": 0,
   "effect_count": 1,
   "effect_ids": [
-    "fx-907f87fd7c9d42fe"
+    "fx-c42c277f10434912"
   ],
   "replay_audits": [
     {
       "kind": "effect_replayed",
       "payload": {
-        "run_id": "m2-f445c3589b17",
-        "tenant_id": "tenant-agno-53675e",
+        "run_id": "m2-8734b6870541",
+        "tenant_id": "tenant-agno-048549",
         "operation_id": "op-mutate-1",
-        "idempotency_key": "tenant-agno-53675e:refund:B-2002"
+        "idempotency_key": "tenant-agno-048549:refund:B-2002"
       }
     }
   ],
@@ -37,10 +37,10 @@
       "payload": {
         "state": {
           "framework": "agno",
-          "session_id": "m2-f445c3589b17-attempt-0",
+          "session_id": "m2-8734b6870541-attempt-0",
           "cross_process_read": true
         },
-        "run_id": "m2-f445c3589b17",
+        "run_id": "m2-8734b6870541",
         "attempt": 1
       }
     }
