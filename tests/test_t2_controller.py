@@ -211,6 +211,11 @@ def test_concurrent_same_key_single_effect():
     )
     # Idempotent cleanup: earlier runs of this test leave durable rows behind.
     conn = connect()
+    # T3 Phase 1 RLS adaptation (master, addendum V1.2-F): the cleanup
+    # connection is single-tenant; set its session context so the DELETE hits.
+    from atlas_eval.pg import set_tenant_context
+
+    set_tenant_context(conn, tenant, local=False)
     with conn.cursor() as cur:
         cur.execute("DELETE FROM atlas_eval.effect_ledger WHERE tenant_id=%s", (tenant,))
         cur.execute(
