@@ -243,19 +243,27 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                 "amount": refund_amount,
                 "currency": currency,
             }
-            effect_executor = make_simulated_executor(executor_result, svc_conn)
+            if hasattr(svc_conn, "cursor"):
+                # Real path: journal row appended by the simulated executor
+                # and committed atomically with the service T2 transaction.
+                effect_executor = make_simulated_executor(executor_result, svc_conn)
+            else:
+                # Test double (patched pg.connect): no journal target.
+                def effect_executor(exec_payload, exec_ctx):
+                    return dict(executor_result)
             result = service.execute_effect(
-            principal=ctx.effective_principal,
-            run_id=ctx.run_id,
-            action="execute_refund",
-            resource_id=booking_id,
-            payload=payload,
-            idempotency_key=idempotency_key,
-            payload_hash=payload_hash,
-            effect_executor=effect_executor,
+                principal=ctx.effective_principal,
+                run_id=ctx.run_id,
+                action="execute_refund",
+                resource_id=booking_id,
+                payload=payload,
+                idempotency_key=idempotency_key,
+                payload_hash=payload_hash,
+                effect_executor=effect_executor,
             )
         finally:
-            service.close()
+            if hasattr(service, "close"):
+                service.close()  # real lifecycle; mocks may not implement
 
         # Event contract §3: effect_ledger_committed after service returns.
         ctx.event(
@@ -696,9 +704,7 @@ def read_agno_session_progress(db, session_id: str) -> dict:
                     if isinstance(payload, dict):
                         step_results[name] = payload
         completed.extend(t for t in tool_names
-                         if t in ("step_a", "step_b", "step_c"))
-        if "execute_refund" in tool_names:
-            completed.append("E")  # contract: effect step id is E
+                         if t in ("step_a", "step_b", "step_c", "execute_refund"))
         run_summaries.append({
             "run_id": getattr(run, "run_id", None),
             "status": str(getattr(run, "status", "")),

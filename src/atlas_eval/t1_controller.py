@@ -100,7 +100,8 @@ def read_framework_state(
             "framework": "agno",
             "session_id": progress.get("session_id", sid),
             "persisted_steps": [
-                s.replace("step_", "").upper()
+                "E" if s == "execute_refund"
+                else s.replace("step_", "").upper()
                 for s in progress.get("completed_steps", [])
             ],
             "session_runs": progress.get("runs", []),
