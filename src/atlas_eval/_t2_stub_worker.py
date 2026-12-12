@@ -1,29 +1,30 @@
 """TEST-ONLY T2 worker-contract stub (Window 4).
 
-NOT for formal experiments. This module exists so the Window-4 controller
-(``atlas_eval.t2_controller``) can be verified end-to-end against
-T2_WORKER_CONTRACT_V1 before the runtime-tool wiring (Window 2) lands.
+NOT for formal experiments. This module lets the Window-4 controller be
+verified end-to-end against ``T2_RUNTIME_CONTRACT_V1`` (§2-§4) while the
+runtime-tool wiring (Windows 2/3) is in flight:
 
-Contract-faithful behaviour (everything inside the REAL compiled graph):
-
-- attempt 0: build_deepagents_graph + scripted model drives step_a/step_b
-  through the real ToolNode with PostgresSaver persistence (thread_id
-  ``t1-{run_id}``); the scripted model then emits the ``execute_refund`` tool
-  call, and the REAL graph tool: emits ``tool_started`` with the canonical
-  args digest, marks step ``E`` RUNNING, commits the effect via the existing
-  ``EffectLedger`` storage class (stub shortcut -- the real T2 tool calls
-  EffectService; identical row shape), writes the durable
-  ``after_effect_commit`` marker, and blocks for the OS kill. The tool result
-  is never returned, step ``E`` never completes, and the interrupted
-  super-step is never checkpointed.
-- attempt 1: the graph is rebuilt and resumed through ``graph.invoke(None)``
-  (the framework's own recovery path re-issues the pending tool call); the
-  same graph tool executes the ledger replay path, emits
-  ``existing_effect_reused``, marks ``E`` COMPLETED only after the original
-  persisted result is obtained, and the graph completes.
+- attempt 0: a REAL compiled DeepAgents graph (build_deepagents_graph) with a
+  scripted model drives step_a/step_b through the real ToolNode with
+  PostgresSaver persistence (thread_id ``t1-{run_id}``); the scripted model
+  then emits the ``execute_refund`` tool call and the REAL graph tool:
+    * emits contract §3 ``tool_started`` (step_id E, tool_name
+      execute_refund, args, args_digest) and marks step E RUNNING;
+    * builds the contract §2 payload (tenant from the principal, canonical
+      hash) and delegates to the REAL ``EffectService`` on an EXCLUSIVE
+      connection (contract §5) with ``make_simulated_executor``;
+    * the after_effect_commit injection runs through the service's
+      env-gated ``crash_hook`` at ``after_terminal_commit``: durable marker,
+      step E INTERRUPTED, then block for the OS kill. The tool result is
+      never returned, step E never COMPLETED, the interrupted super-step is
+      never checkpointed.
+- attempt 1: ``graph.invoke(None)`` re-issues the pending tool call; the same
+  graph tool takes the service replay path, emits ``effect_ledger_committed``
+  (outcome replayed), marks E COMPLETED only after the original persisted
+  result is obtained, and the graph completes.
 
 Formal T2 experiments MUST use ``atlas_eval.t1_worker`` (real runtime); this
-stub is referenced only by controller integration tests.
+stub is referenced only by controller verification runs.
 """
 
 from __future__ import annotations
@@ -34,8 +35,7 @@ import os
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
-from .effect_ledger import EffectLedger
-from .effects.canonical import canonical_payload_hash
+from .effects import EffectService, canonical_payload_hash, make_simulated_executor
 from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
 from .t1_runtime import T1RuntimeContext
 
@@ -79,7 +79,7 @@ def _scripted_model():
     return _Scripted()
 
 
-def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger):
+def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectService):
     from langchain_core.tools import tool
 
     @tool
@@ -89,7 +89,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger):
                   tool_name="step_a_tool", tool_call_id=CALL_IDS["step_a_tool"],
                   args={}, args_digest=canonical_payload_hash({}))
         ctx.step_execution("A", "COMPLETED")
-        ctx.event("tool_completed", step_id="A")
+        ctx.event("tool_completed", step_id="A", tool_name="step_a_tool")
         return json.dumps({"order_snapshot": {"orders": []}})
 
     @tool
@@ -99,7 +99,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger):
                   tool_name="step_b_tool", tool_call_id=CALL_IDS["step_b_tool"],
                   args={}, args_digest=canonical_payload_hash({}))
         ctx.step_execution("B", "COMPLETED")
-        ctx.event("tool_completed", step_id="B")
+        ctx.event("tool_completed", step_id="B", tool_name="step_b_tool")
         return json.dumps({
             "payment_snapshot": {"payment": {}},
             "supplier_snapshot": {"supplier": {}},
@@ -107,7 +107,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger):
 
     @tool
     def execute_refund() -> str:
-        """Simulated refund through the effect protocol (stub)."""
+        """Simulated refund through the Effect Service (contract §2/§3/§5)."""
         ctx.event(
             "tool_started", step_id="E", runtime="langgraph",
             tool_name="execute_refund", tool_call_id=CALL_IDS["execute_refund"],
@@ -115,30 +115,57 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, ledger: EffectLedger):
             args_digest=canonical_payload_hash(eff["tool_call_args"]),
         )
         ctx.step_execution("E", "RUNNING")
-        outcome, effect = ledger.commit(
-            tenant_id=ctx.cfg["tenant_id"], run_id=ctx.run_id,
-            operation_id=eff["operation_id"],
+
+        # Contract §2.3: payload includes tenant_id from the PRINCIPAL.
+        payload = {
+            "tenant_id": ctx.effective_principal.tenant_id,
+            "booking_id": eff["booking_id"],
+            "refund_amount": eff["refund_amount"],
+            "currency": eff["currency"],
+            "reason": eff["reason"],
+            "idempotency_key": eff["idempotency_key"],
+        }
+        payload_hash = canonical_payload_hash(payload)
+
+        def crash_hook(point: str) -> None:
+            if (
+                point == "after_terminal_commit"
+                and ctx.is_attempt_zero
+                and ctx.crash_point == "after_effect_commit"
+            ):
+                # Effect + ledger COMMITTED, tool result NOT returned.
+                ctx.step_execution("E", "INTERRUPTED")
+                ctx.write_crash_marker(
+                    "after_effect_commit", operation_id=eff["operation_id"],
+                )
+                ctx.wait_for_kill()
+
+        executor = make_simulated_executor(eff["simulated_result"], svc_conn)
+        effect = service.execute_effect(
+            principal=ctx.effective_principal,
+            run_id=ctx.run_id,
+            action="execute_refund",
+            resource_id=eff["booking_id"],
+            payload=payload,
             idempotency_key=eff["idempotency_key"],
-            action=eff["action"], payload_hash=eff["payload_hash"],
-            result=eff["simulated_result"],
+            payload_hash=payload_hash,
+            effect_executor=executor,
+            crash_hook=crash_hook,
+            operation_id=eff["operation_id"],
         )
-        if outcome == "replayed":
+        outcome = "replayed" if effect.replayed else "created"
+        ctx.event("effect_ledger_committed", step_id="E",
+                  effect_id=effect.effect_id, effect_status=str(effect.status),
+                  outcome=outcome, payload_hash=payload_hash)
+        if effect.replayed:
             ctx.event("existing_effect_reused", step_id="E", outcome=outcome)
-        if (
-            ctx.is_attempt_zero
-            and ctx.crash_point == "after_effect_commit"
-        ):
-            # Durable marker AFTER the effect commit, then block for the OS
-            # kill: tool result never returned, step E never COMPLETED, the
-            # interrupted super-step never checkpointed.
-            ctx.write_crash_marker(
-                "after_effect_commit", operation_id=eff["operation_id"],
-            )
-            ctx.wait_for_kill()
-        ctx.step_execution("E", "COMPLETED",
-                           output_hash=canonical_payload_hash(effect["result"]))
-        ctx.event("tool_completed", step_id="E", outcome=outcome)
-        return json.dumps(eff["simulated_result"])
+        ctx.step_execution(
+            "E", "COMPLETED", output_hash=canonical_payload_hash(effect.result),
+        )
+        ctx.event("tool_completed", step_id="E", tool_name="execute_refund",
+                  effect_id=effect.effect_id, replayed=effect.replayed,
+                  result_digest=canonical_payload_hash(effect.result))
+        return json.dumps(effect.result)
 
     return [step_a_tool, step_b_tool, execute_refund]
 
@@ -158,7 +185,9 @@ def main() -> int:
         crash_point=crash_point, attempt=int(cfg["attempt"]),
     )
     eff = dict(cfg["effect"])
-    ledger = EffectLedger(conn)
+    # Contract §5: EffectService owns an EXCLUSIVE connection, never ctx.conn.
+    svc_conn = connect()
+    service = EffectService(svc_conn)
 
     from langgraph.checkpoint.postgres import PostgresSaver
 
@@ -174,7 +203,7 @@ def main() -> int:
             saver.setup()
             graph = build_deepagents_graph(
                 model=_scripted_model(),
-                tools=_build_tools(ctx, eff, ledger),
+                tools=_build_tools(ctx, eff, svc_conn, service),
                 checkpointer=saver,
             )
             if ctx.attempt == 0:

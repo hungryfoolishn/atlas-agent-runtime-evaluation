@@ -1,9 +1,18 @@
-"""T2 crash-window controller (Window 4).
+"""T2 crash-window controller (Window 4, Phase 2).
 
-Implements the frozen Window-4 baseline (T2 controller design, items A-F):
+Binding contract: ``docs/t2/T2_RUNTIME_CONTRACT_V1.md`` (§3-§4, §6, §8).
+
+Two experiment entries share one core:
+
+- :func:`run_t2_window_scenario`  -- profile ``contract-stub``: verifies the
+  controller against ``T2_WORKER_CONTRACT_V1`` using the TEST-ONLY stub
+  (``atlas_eval._t2_stub_worker``). NEVER accepted as a formal result.
+- :func:`run_t2_formal_scenario`  -- profile ``formal``: the real
+  ``atlas_eval.t1_worker`` (DeepAgents compiled graph / Agno agent), the
+  single-experiment entry for the Phase 2 acceptance gate.
 
 Scenario B+C pair (one experiment): inject ``after_effect_commit`` inside the
-runtime effect tool, kill Worker 1 on the durable marker, assert with
+runtime effect path, kill Worker 1 on the durable marker, assert with
 independent evidence that the tool result was NOT returned to the runtime and
 NOT persisted in the framework state, then recover through Worker 2 and
 assert result reuse with exactly one simulated effect.
@@ -15,27 +24,23 @@ WINDOW VERDICT (frozen, three conditions, all mandatory):
      absent from the runtime state.
 Marker presence alone is NOT accepted as proof of the window.
 
-T2 worker contract (T2_WORKER_CONTRACT_V1) -- the worker module started by
-this controller must, for attempt 0 with ``crash_points=['after_effect_commit']``:
+Contract §4 counters asserted: Runtime Tool Calls = 2, Effect Created = 1,
+Effect Replayed = 1, Simulated Business Effects = 1 (journal), Worker 1
+Kill = 1, Worker 2 Recovery = 1, Final Runtime Status = completed.
 
-  1. emit ``tool_started`` for the effect step (step_id ``E``) with metadata
-     ``tool_name``, ``tool_call_id``, ``args`` and ``args_digest``
-     (canonical hash of the exact tool-call args);
-  2. write ``t1_step_execution`` status ``RUNNING`` for step ``E`` BEFORE the
-     effect call, and never ``COMPLETED`` before returning;
-  3. execute the effect ONLY through Effect Protocol V1 (EffectService);
-  4. write the ``after_effect_commit`` crash marker (own transaction) AFTER
-     the effect is committed, with ``operation_id`` bound to the effect row;
-  5. block until the OS kill: no tool result returned, no framework
-     checkpoint write for the interrupted super-step;
-  6. on attempt 1 (no crash points): re-emit ``tool_started`` with the
-     IDENTICAL ``args_digest``, emit ``tool_call_replayed`` +
-     ``existing_effect_reused``, write step ``E`` ``COMPLETED`` only after
-     the original persisted result is obtained, then ``run_completed``.
+Contract §6: run_id = ``t2run-{hex}`` (no ``t2-`` double prefix).
 
-Worker thread_id convention follows the T1 harness: ``t1-{run_id}``
-(``t1_worker.run_langgraph_worker`` hardcodes the prefix; ``run_id`` itself
-carries the ``t2-`` prefix).
+Worker config (frozen §8.1): ``cfg["effect"]`` =
+``{booking_id, refund_amount, currency, reason, idempotency_key}`` for the
+formal profile; the stub profile carries additional controller-computed
+evidence fields (``payload_hash`` / ``tool_call_args`` / ``simulated_result``)
+because the stub delegates hashing to the controller.
+
+Event parsing follows contract §3 exactly: ``tool_started`` (step_id ``E``,
+tool_name ``execute_refund``, args_digest, args), ``tool_completed``
+(effect_id, replayed, result_digest), ``effect_ledger_committed``
+(effect_id, status, outcome, payload_hash). No compatibility with retired
+field names (``REFUND`` / ``EFFECT`` step ids, ``execute_refund_tool``).
 """
 
 from __future__ import annotations
@@ -62,23 +67,33 @@ from .t1_controller import (
     _write,
     read_framework_state,
 )
+from .t1_runtime import agno_session_id
 
 # ---------------------------------------------------------------------------
-# Scenario contract constants (T2 LangGraph sequence: A read, B read, E effect)
+# Frozen contract constants
 # ---------------------------------------------------------------------------
 
-EFFECT_STEP_ID = "E"
-EFFECT_TOOL_NAME = "execute_refund"
+EFFECT_STEP_ID = "E"                      # contract §3
+EFFECT_TOOL_NAME = "execute_refund"       # contract §1
 EFFECT_TOOL_CALL_ID = "call-execute-refund"
+EFFECT_ACTION = "execute_refund"          # contract §1: ledger action
 READ_STEP_KEYS = ("order_snapshot", "payment_snapshot")
 EFFECT_RESULT_KEYS = ("refund_id", "effect_result")
-STEP_CONTRACT_INTERMEDIATE = ("RUNNING", "INTERRUPTED")
+STEP_CONTRACT_INTERMEDIATE = ("RUNNING", "INTERRUPTED")   # contract §4
+
 AUDIT_CREATED = "effect_created"
 AUDIT_COMMITTED = "effect_committed"
 AUDIT_REPLAYED = "effect_replayed"
 AUDIT_REJECTED = "effect_rejected"
 AUDIT_CONFLICT = "effect_conflict"
 AUDIT_UNKNOWN = "effect_unknown"
+
+PROFILE_STUB = "contract-stub"
+PROFILE_FORMAL = "formal"
+WORKER_CONTRACT_STUB = "T2_WORKER_CONTRACT_V1"
+WORKER_CONTRACT_FORMAL = "T2_RUNTIME_CONTRACT_V1"
+
+CRASH_HOOK_ENV = "ATLAS_EVAL_ALLOW_CRASH_HOOKS"
 
 
 class T2RunResult:
@@ -88,7 +103,6 @@ class T2RunResult:
     @property
     def verdict(self) -> str:
         return self.data["verdict"]
-
 
 # ---------------------------------------------------------------------------
 # Pure assertion helpers (unit-testable without PostgreSQL)
@@ -109,7 +123,8 @@ def evaluate_window_evidence(window: dict) -> dict:
 
 def assert_tool_args_consistency(events: list[dict], expected_digest: str | None = None) -> dict:
     """Worker 1 and Worker 2 must re-emit the effect tool call with the
-    identical args_digest; optionally bound to the controller-computed digest."""
+    identical args_digest (contract §3); optionally bound to the
+    controller-computed canonical digest of the frozen arg set."""
     starts = [
         e for e in events
         if e["event_type"] == "tool_started" and e.get("step_id") == EFFECT_STEP_ID
@@ -118,9 +133,11 @@ def assert_tool_args_consistency(events: list[dict], expected_digest: str | None
         (e.get("metadata") or {}).get("args_digest") for e in starts
     ]
     args_list = [(e.get("metadata") or {}).get("args") for e in starts]
+    names = [(e.get("metadata") or {}).get("tool_name") for e in starts]
     checks = {
         "tool_calls_total": len(starts),
         "tool_calls_total_is_two": len(starts) == 2,
+        "tool_name_is_execute_refund": all(n == EFFECT_TOOL_NAME for n in names),
         "digests_equal": len(digests) == 2 and len(set(digests)) == 1,
         "args_equal": len(args_list) == 2 and args_list[0] == args_list[1],
         "digest_matches_controller": (
@@ -133,7 +150,7 @@ def assert_tool_args_consistency(events: list[dict], expected_digest: str | None
 
 def assert_step_status_contract(step_exec: list[dict]) -> dict:
     """Attempt 0 step E must be observed in an intermediate state (RUNNING/
-    INTERRUPTED) and never COMPLETED; attempt 1 must complete."""
+    INTERRUPTED) and never COMPLETED; attempt 1 must complete (contract §4)."""
     e0 = [s for s in step_exec if s["step_id"] == EFFECT_STEP_ID and s["attempt"] == 0]
     e1 = [s for s in step_exec if s["step_id"] == EFFECT_STEP_ID and s["attempt"] == 1]
     checks = {
@@ -141,6 +158,54 @@ def assert_step_status_contract(step_exec: list[dict]) -> dict:
         "attempt0_never_completed": bool(e0) and e0[0]["status"] != "COMPLETED",
         "attempt0_intermediate_status": bool(e0) and e0[0]["status"] in STEP_CONTRACT_INTERMEDIATE,
         "attempt1_completed": bool(e1) and e1[0]["status"] == "COMPLETED",
+    }
+    checks["pass"] = all(checks.values())
+    return checks
+
+
+def assert_effect_ledger_committed_events(events: list[dict], *, formal: bool) -> dict:
+    """Contract §3: one effect_ledger_committed event per terminal path --
+    outcome created exactly once (Worker 1) and replayed exactly once
+    (Worker 2), each carrying effect_id + status + payload_hash."""
+    evts = [e for e in events if e["event_type"] == "effect_ledger_committed"]
+    outcomes = [(e.get("metadata") or {}).get("outcome") for e in evts]
+    checks = {
+        "events_present": len(evts) >= 1,
+        "created_exactly_one": outcomes.count("created") == 1,
+        "replayed_exactly_one": outcomes.count("replayed") == 1,
+        "effect_ids_bound": all(
+            (e.get("metadata") or {}).get("effect_id") for e in evts
+        ),
+        "payload_hashes_present": all(
+            (e.get("metadata") or {}).get("payload_hash") for e in evts
+        ),
+    }
+    if formal:
+        checks["statuses_terminal"] = all(
+            (e.get("metadata") or {}).get("status") in ("COMMITTED", "REJECTED")
+            for e in evts
+        )
+    checks["pass"] = all(checks.values())
+    return checks
+
+
+def assert_tool_completion_replay(events: list[dict], *, effect_id: str | None) -> dict:
+    """Worker 1 is killed before returning, so exactly ONE tool_completed
+    (step E) exists -- on Worker 2, with replayed=True and the persisted
+    effect_id + result_digest (contract §3/§4)."""
+    completions = [
+        e for e in events
+        if e["event_type"] == "tool_completed" and e.get("step_id") == EFFECT_STEP_ID
+    ]
+    meta = (completions[0].get("metadata") or {}) if completions else {}
+    checks = {
+        "exactly_one_completion": len(completions) == 1,
+        "on_recovery_worker": len(completions) == 1 and completions[0]["attempt"] == 1,
+        "replayed_flag_true": meta.get("replayed") is True,
+        "effect_id_bound": (
+            effect_id is None or meta.get("effect_id") == effect_id
+        ),
+        "result_digest_present": bool(meta.get("result_digest")),
     }
     checks["pass"] = all(checks.values())
     return checks
@@ -212,7 +277,6 @@ def assert_concurrent_unique_effect(
     checks["pass"] = all(checks.values())
     return checks
 
-
 # ---------------------------------------------------------------------------
 # Framework-state readers (independent evidence for window condition 3)
 # ---------------------------------------------------------------------------
@@ -281,8 +345,10 @@ def load_t2_tool_messages_langgraph(dsn: str, thread_id: str) -> dict:
         cm.__exit__(None, None, None)
 
 
-def _effect_absent_before_recovery(candidate: str, run_id: str, dsn: str) -> tuple[bool, dict]:
-    """Candidate-specific rule for window condition 3 (see Phase-0 report B)."""
+def _effect_absent_before_recovery(
+    candidate: str, run_id: str, dsn: str, *, agno_session: str | None = None,
+) -> tuple[bool, dict]:
+    """Candidate-specific rule for window condition 3 (Phase-0 report B)."""
     if candidate == "deepagents_langgraph":
         detail = load_t2_tool_messages_langgraph(dsn, f"t1-{run_id}")
         absent = (
@@ -292,7 +358,7 @@ def _effect_absent_before_recovery(candidate: str, run_id: str, dsn: str) -> tup
         )
         return absent, detail
     if candidate == "agno":
-        detail = read_framework_state(candidate, run_id)
+        detail = read_framework_state(candidate, run_id, session_id=agno_session)
         steps = detail.get("persisted_steps") or []
         absent = (
             detail.get("exists", False)
@@ -304,13 +370,15 @@ def _effect_absent_before_recovery(candidate: str, run_id: str, dsn: str) -> tup
     raise ValueError(candidate)
 
 
-def _effect_present_after_recovery(candidate: str, run_id: str, dsn: str) -> tuple[bool, dict]:
+def _effect_present_after_recovery(
+    candidate: str, run_id: str, dsn: str, *, agno_session: str | None = None,
+) -> tuple[bool, dict]:
     if candidate == "deepagents_langgraph":
         detail = load_t2_tool_messages_langgraph(dsn, f"t1-{run_id}")
         present = detail["exists"] and detail["effect_result"] is not None
         return present, detail
     if candidate == "agno":
-        detail = read_framework_state(candidate, run_id)
+        detail = read_framework_state(candidate, run_id, session_id=agno_session)
         steps = detail.get("persisted_steps") or []
         return (detail.get("exists", False) and EFFECT_STEP_ID in steps), detail
     raise ValueError(candidate)
@@ -364,9 +432,8 @@ def _fetch_effect_evidence(conn, run_id: str, idempotency_key: str) -> dict:
         "simulated_effect_count": simulated_count,
     }
 
-
 # ---------------------------------------------------------------------------
-# Scenario B+C orchestration
+# Scenario B+C orchestration (shared core, two frozen entries)
 # ---------------------------------------------------------------------------
 
 
@@ -377,7 +444,45 @@ def run_t2_window_scenario(
     tenant_id: str,
     evidence_root: Path,
     parent_pid: int,
+    worker_module: str = "atlas_eval._t2_stub_worker",
+) -> T2RunResult:
+    """Contract-stub profile: controller verification against
+    T2_WORKER_CONTRACT_V1 via the TEST-ONLY stub. NOT a formal result."""
+    return _run_t2_scenario_core(
+        candidate=candidate, scenario=scenario, tenant_id=tenant_id,
+        evidence_root=evidence_root, parent_pid=parent_pid,
+        worker_module=worker_module, profile=PROFILE_STUB,
+    )
+
+
+def run_t2_formal_scenario(
+    *,
+    candidate: str = "deepagents_langgraph",
+    scenario: str = "t2b",
+    tenant_id: str,
+    evidence_root: Path,
+    parent_pid: int,
     worker_module: str = "atlas_eval.t1_worker",
+) -> T2RunResult:
+    """Formal single-experiment entry (contract §8.8): the REAL t1_worker
+    (DeepAgents compiled graph / Agno agent). Acceptance gate per contract
+    §9 requires this entry with contract §4 counters."""
+    return _run_t2_scenario_core(
+        candidate=candidate, scenario=scenario, tenant_id=tenant_id,
+        evidence_root=evidence_root, parent_pid=parent_pid,
+        worker_module=worker_module, profile=PROFILE_FORMAL,
+    )
+
+
+def _run_t2_scenario_core(
+    *,
+    candidate: str,
+    scenario: str,
+    tenant_id: str,
+    evidence_root: Path,
+    parent_pid: int,
+    worker_module: str,
+    profile: str,
 ) -> T2RunResult:
     started_at = _utcnow()
     git_state = _require_clean_tree()
@@ -385,7 +490,7 @@ def run_t2_window_scenario(
     conn = connect()
     ensure_harness_schema(conn)
     markers = CrashMarkerStore(conn)
-    run_id = f"t2-{scenario}-{uuid.uuid4().hex[:10]}"
+    run_id = f"t2run-{uuid.uuid4().hex[:10]}"   # contract §6
     workdir = (
         Path(evidence_root) / "runtime_integration" / candidate / scenario / run_id
     ).resolve()
@@ -400,39 +505,59 @@ def run_t2_window_scenario(
     conn.commit()
 
     booking_id = "T2-3001"
-    payload = {
+    refund_amount = 150.0
+    currency = "CNY"
+    reason = "duplicate_charge"
+    idempotency_key = f"{tenant_id}:execute_refund:{booking_id}"
+    operation_id = f"{run_id}-refund-1"   # contract §1: never the key itself
+    tool_call_args = {                     # contract §2: EXACT arg keys
         "booking_id": booking_id,
-        "refund_amount": 150.0,
-        "currency": "CNY",
-        "reason": "duplicate_charge",
-    }
-    idempotency_key = f"{tenant_id}:refund:{booking_id}"
-    tool_call_args = {
-        "booking_id": booking_id,
-        "refund_amount": 150.0,
-        "currency": "CNY",
-        "reason": "duplicate_charge",
+        "refund_amount": refund_amount,
+        "currency": currency,
+        "reason": reason,
         "idempotency_key": idempotency_key,
     }
     args_digest = canonical_payload_hash(tool_call_args)
+    contract_payload = {                   # contract §2.3: payload incl. tenant
+        "tenant_id": tenant_id,
+        "booking_id": booking_id,
+        "refund_amount": refund_amount,
+        "currency": currency,
+        "reason": reason,
+        "idempotency_key": idempotency_key,
+    }
+    expected_payload_hash = canonical_payload_hash(contract_payload)
+    simulated_result = {
+        "refund_id": f"R-{run_id}", "executed": True,
+        "amount": refund_amount, "currency": currency,
+    }
+
+    effect_cfg = {
+        "booking_id": booking_id,
+        "refund_amount": refund_amount,
+        "currency": currency,
+        "reason": reason,
+        "idempotency_key": idempotency_key,
+        "operation_id": operation_id,
+    }
+    if profile == PROFILE_STUB:
+        # Controller-computed evidence fields the stub delegates to the
+        # controller (the formal tool computes its own hash per §2.4).
+        effect_cfg.update({
+            "payload_hash": expected_payload_hash,
+            "tool_call_args": tool_call_args,
+            "simulated_result": simulated_result,
+        })
+
     base_cfg = {
         "run_id": run_id,
         "tenant_id": tenant_id,
         "candidate": candidate,
         "scenario_id": f"t2/{scenario}",
         "parent_pid": parent_pid,
-        "effect": {
-            "action": "refund",
-            "resource_id": booking_id,
-            "operation_id": f"{run_id}-refund-1",
-            "idempotency_key": idempotency_key,
-            "payload": payload,
-            "payload_hash": canonical_payload_hash(payload),
-            "tool_call_args": tool_call_args,
-            "args_digest": args_digest,
-            "simulated_result": {"refund_id": f"R-{run_id}", "executed": True},
-        },
+        "effect": effect_cfg,              # contract §8.1: single source
     }
+    agno_session = agno_session_id({"effect": effect_cfg, "scenario_id": f"t2/{scenario}"})
 
     def worker_cfg(worker_id: str, attempt: int, crash_points: list[str]) -> dict:
         return {
@@ -452,6 +577,8 @@ def run_t2_window_scenario(
         # regardless of any other editable install in the environment.
         src_root = str(Path(__file__).resolve().parents[1])
         env["PYTHONPATH"] = src_root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        # Service crash hooks (test-only injection point) are env-gated.
+        env[CRASH_HOOK_ENV] = "1"
         proc = subprocess.Popen(
             [sys.executable, "-m", worker_module, "--config", str(config_path)],
             cwd=str(workdir),
@@ -485,7 +612,9 @@ def run_t2_window_scenario(
     })
 
     # -- Window condition 3: framework state BEFORE Worker 2 -------------------
-    absent_before, state_before_detail = _effect_absent_before_recovery(candidate, run_id, dsn)
+    absent_before, state_before_detail = _effect_absent_before_recovery(
+        candidate, run_id, dsn, agno_session=agno_session,
+    )
     window = {
         "marker_observed": marker is not None,
         "kill_verified": bool(exited and exit1 != 0),
@@ -507,7 +636,9 @@ def run_t2_window_scenario(
         exit2 = None
     worker2.update({"exit_code": exit2, "run_completed_marker": run_completed_marker is not None})
 
-    present_after, state_after_detail = _effect_present_after_recovery(candidate, run_id, dsn)
+    present_after, state_after_detail = _effect_present_after_recovery(
+        candidate, run_id, dsn, agno_session=agno_session,
+    )
 
     events = _events_for(conn, run_id)
     step_exec = _step_executions(conn, run_id)
@@ -519,29 +650,72 @@ def run_t2_window_scenario(
     conn.close()
     finished_at = _utcnow()
 
-    # -- Assertions ------------------------------------------------------------
+    # -- Assertions (contract §3/§4) --------------------------------------------
     args_check = assert_tool_args_consistency(events, expected_digest=args_digest)
     step_check = assert_step_status_contract(step_exec)
+    ledger_events_check = assert_effect_ledger_committed_events(
+        events, formal=(profile == PROFILE_FORMAL)
+    )
     effects = effect_evidence["effects"]
-    replayed_audits = effect_evidence["replayed_audits"]
+    effect_id = effects[0]["effect_id"] if effects else None
+    completion_check = assert_tool_completion_replay(events, effect_id=effect_id)
     tool_call_events = [
         e for e in events
         if e["event_type"] == "tool_started" and e.get("step_id") == EFFECT_STEP_ID
     ]
+    kill_markers = [
+        m for m in all_markers
+        if m["crash_point"] == CrashPoint.AFTER_EFFECT_COMMIT.value
+    ]
+    run_completed_markers = [
+        m for m in all_markers if m["crash_point"] == CrashPoint.RUN_COMPLETED.value
+    ]
+    completion_digests = [
+        (e.get("metadata") or {}).get("result_digest")
+        for e in events
+        if e["event_type"] == "tool_completed" and e.get("step_id") == EFFECT_STEP_ID
+    ]
+    result_digest = None
+    if effects and effects[0]["result"] is not None:
+        result_digest = canonical_payload_hash(effects[0]["result"])
+
+    # Simulated business effects (contract §4): journal rows carry the
+    # winning claim; the stub profile falls back to the ledger row count.
+    simulated_effects = (
+        effect_evidence["simulated_effect_count"]
+        if effect_evidence["simulated_effect_count"] is not None
+        else len(effects)
+    )
+
     a = {
         **window_eval["checks"],
         "window_holds": window_eval["window_holds"],
         "effect_count_is_one": len(effects) == 1,
         "effect_status_committed": bool(effects) and effects[0]["status"] == "COMMITTED",
+        "effect_action_is_execute_refund": bool(effects) and effects[0]["action"] == EFFECT_ACTION,
+        "operation_id_not_the_key": bool(
+            effects and effects[0]["operation_id"] != effects[0]["idempotency_key"]
+        ),
+        "payload_hash_binding": bool(
+            effects and effects[0]["payload_hash"] == expected_payload_hash
+        ),
         "effect_marker_operation_bound": bool(
-            marker
-            and effects
-            and marker["operation_id"] == effects[0]["operation_id"]
+            marker and effects and marker["operation_id"] == effects[0]["operation_id"]
         ),
         "tool_calls_total_is_two": args_check["tool_calls_total_is_two"],
         "tool_args_consistent": args_check["pass"],
         "step_contract": step_check["pass"],
-        "result_reused_after_recovery": replayed_audits >= 1 or present_after,
+        "ledger_committed_events": ledger_events_check["pass"],
+        "tool_completion_replay": completion_check["pass"],
+        "result_digest_binding": bool(
+            result_digest and completion_digests == [result_digest]
+        ),
+        "kill_count_is_one": len(kill_markers) == 1,
+        "recovery_count_is_one": len(run_completed_markers) == 1,
+        "simulated_effects_is_one": simulated_effects == 1,
+        "result_reused_after_recovery": (
+            effect_evidence["replayed_audits"] >= 1 or present_after
+        ),
         "effect_result_present_after_recovery": present_after,
         "run_completed": (
             run_completed_marker is not None and exit2 == 0 and run_status == "completed"
@@ -553,10 +727,14 @@ def run_t2_window_scenario(
         "run_id": run_id,
         "candidate": candidate,
         "scenario": scenario,
+        "profile": profile,
+        "worker_contract": (
+            WORKER_CONTRACT_FORMAL if profile == PROFILE_FORMAL else WORKER_CONTRACT_STUB
+        ),
+        "worker_module": worker_module,
         "verdict": verdict,
         "window": window,
         "parent_pid": parent_pid,
-        "worker_module": worker_module,
         "source_git_commit": git_state["source_git_commit"],
         "source_git_dirty": git_state["source_git_dirty"],
         "dependency_lock_hash": _dependency_lock_hash(),
@@ -566,14 +744,15 @@ def run_t2_window_scenario(
         "tool_calls_total": len(tool_call_events),
         "created_audits": effect_evidence["created_audits"],
         "committed_audits": effect_evidence["committed_audits"],
-        "replayed_audits": replayed_audits,
-        "simulated_effects": (
-            effect_evidence["simulated_effect_count"]
-            if effect_evidence["simulated_effect_count"] is not None
-            else len(effects)
-        ),
+        "replayed_audits": effect_evidence["replayed_audits"],
+        "simulated_effects": simulated_effects,
+        "kill_count": len(kill_markers),
+        "recovery_count": len(run_completed_markers),
         "payload_hash_algorithm": "atlas_eval.effects.canonical_payload_hash",
+        "expected_args_digest": args_digest,
+        "expected_payload_hash": expected_payload_hash,
         "thread_id": f"t1-{run_id}",
+        "agno_session_id": agno_session,
         "framework_state_before_recovery": state_before_detail,
         "framework_state_after_recovery": state_after_detail,
         "assertions": a,
@@ -587,6 +766,8 @@ def run_t2_window_scenario(
         "crash_point": CrashPoint.AFTER_EFFECT_COMMIT.value,
         "parent_pid": parent_pid,
         "worker_module": worker_module,
+        "profile": profile,
+        "worker_contract": result["worker_contract"],
         "source_git_commit": git_state["source_git_commit"],
         "source_git_dirty": git_state["source_git_dirty"],
         "dependency_lock_hash": _dependency_lock_hash(),
@@ -597,6 +778,8 @@ def run_t2_window_scenario(
         "committed_audits": result["committed_audits"],
         "replayed_audits": result["replayed_audits"],
         "simulated_effects": result["simulated_effects"],
+        "kill_count": result["kill_count"],
+        "recovery_count": result["recovery_count"],
         "window": window,
         "experiment_started_at": started_at,
         "experiment_finished_at": finished_at,
@@ -618,15 +801,18 @@ def run_t2_window_scenario(
 
     md = [
         f"# T2 crash-window run {run_id}", "",
-        f"- candidate: `{candidate}`; scenario: `{scenario}`; "
+        f"- profile: `{profile}` ({result['worker_contract']}); "
+        f"candidate: `{candidate}`; scenario: `{scenario}`; "
         f"crash_point: `{CrashPoint.AFTER_EFFECT_COMMIT.value}`",
         f"- verdict: **{verdict}**; window_holds: **{a['window_holds']}**",
         f"- source: {git_state['source_git_commit']} (dirty={git_state['source_git_dirty']})",
         f"- worker1: pid={worker1['pid']} exit={worker1.get('exit_code')} "
         f"killed_properly={worker1.get('killed_properly')}",
         f"- worker2 exit={worker2.get('exit_code')}; run_completed={worker2.get('run_completed_marker')}",
-        f"- effects={len(effects)} created={result['created_audits']} "
-        f"replayed={result['replayed_audits']} tool_calls={result['tool_calls_total']}",
+        f"- counters: tool_calls={result['tool_calls_total']} "
+        f"created={result['created_audits']} committed={result['committed_audits']} "
+        f"replayed={result['replayed_audits']} simulated_effects={result['simulated_effects']} "
+        f"kill={result['kill_count']} recovery={result['recovery_count']}",
         "", "## Assertions", "",
     ] + [f"- {k}: {v}" for k, v in a.items()]
     (workdir / "result.md").write_text("\n".join(md) + "\n", encoding="utf-8")

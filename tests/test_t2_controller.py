@@ -350,25 +350,49 @@ def test_unknown_row_refuses_blind_retry():
     not _pg_available(),
     reason="ATLAS_EVAL_PG_DSN not reachable: environment-dependent T2 controller test",
 )
-def test_t2_window_single_run_langgraph_contract_stub(tmp_path):
-    """End-to-end controller verification against T2_WORKER_CONTRACT_V1.
+def _cleanup_tenant_rows(tenant: str) -> None:
+    """Contract §8.7: idempotent cleanup so reruns never see stale rows from
+    an earlier failed attempt (effect_ledger / audits / events / step rows /
+    markers / runs)."""
+    from atlas_eval.pg import HARNESS_SCHEMA, connect
 
-    Uses the TEST-ONLY stub worker (real PostgreSQL checkpoints, real OS kill);
-    the full runtime experiment runs via atlas_eval.t1_worker once Window 2
-    lands.
-    """
-    import uuid
+    conn = connect()
+    with conn.cursor() as cur:
+        cur.execute(
+            f"DELETE FROM {HARNESS_SCHEMA}.crash_markers WHERE run_id IN "
+            f"(SELECT run_id FROM {HARNESS_SCHEMA}.runs WHERE tenant_id=%s)",
+            (tenant,),
+        )
+        cur.execute(
+            f"DELETE FROM {HARNESS_SCHEMA}.t1_events WHERE tenant_id=%s", (tenant,),
+        )
+        cur.execute(
+            f"DELETE FROM {HARNESS_SCHEMA}.t1_step_execution WHERE run_id IN "
+            f"(SELECT run_id FROM {HARNESS_SCHEMA}.runs WHERE tenant_id=%s)",
+            (tenant,),
+        )
+        cur.execute(
+            f"DELETE FROM {HARNESS_SCHEMA}.effect_ledger WHERE tenant_id=%s",
+            (tenant,),
+        )
+        cur.execute(
+            f"DELETE FROM {HARNESS_SCHEMA}.simulated_effect_journal "
+            f"WHERE idempotency_key LIKE %s",
+            (f"{tenant}:%",),
+        )
+        cur.execute(
+            f"DELETE FROM {HARNESS_SCHEMA}.audit_events "
+            f"WHERE payload_json->>'tenant_id'=%s", (tenant,),
+        )
+        cur.execute(f"DELETE FROM {HARNESS_SCHEMA}.runs WHERE tenant_id=%s", (tenant,))
+    conn.commit()
+    conn.close()
 
-    from atlas_eval.t2_controller import run_t2_window_scenario
 
-    r = run_t2_window_scenario(
-        candidate="deepagents_langgraph",
-        scenario="t2b",
-        tenant_id=f"tenant-t2w4-{uuid.uuid4().hex[:8]}",
-        evidence_root=tmp_path,
-        parent_pid=os.getpid(),
-        worker_module="atlas_eval._t2_stub_worker",
-    )
+def _assert_window_pass(r, run_dir):
+    """Shared assertions for a PASS window run (contract §3/§4)."""
+    import json
+
     assert r.verdict == "PASS", r.data["assertions"]
     a = r.data["assertions"]
     # Frozen window gate: all three conditions independently verified.
@@ -376,15 +400,25 @@ def test_t2_window_single_run_langgraph_contract_stub(tmp_path):
     assert a["kill_verified"] is True
     assert a["effect_result_absent_before_recovery"] is True
     assert a["window_holds"] is True
-    # Recovery + reuse.
+    # Contract §4 counters.
     assert a["effect_count_is_one"] is True
+    assert a["effect_status_committed"] is True
+    assert a["effect_action_is_execute_refund"] is True
+    assert a["operation_id_not_the_key"] is True
+    assert a["payload_hash_binding"] is True
+    assert a["effect_marker_operation_bound"] is True
     assert a["tool_calls_total_is_two"] is True
     assert a["tool_args_consistent"] is True
     assert a["step_contract"] is True
+    assert a["ledger_committed_events"] is True
+    assert a["tool_completion_replay"] is True
+    assert a["result_digest_binding"] is True
+    assert a["kill_count_is_one"] is True
+    assert a["recovery_count_is_one"] is True
+    assert a["simulated_effects_is_one"] is True
     assert a["effect_result_present_after_recovery"] is True
     assert a["run_completed"] is True
     # Evidence files.
-    run_dir = tmp_path / "runtime_integration" / "deepagents_langgraph" / "t2b" / r.data["run_id"]
     for fname in (
         "manifest.json", "config.json", "worker_1.json", "worker_2.json",
         "events.jsonl", "crash_markers.json", "framework_state_before_crash.json",
@@ -392,11 +426,119 @@ def test_t2_window_single_run_langgraph_contract_stub(tmp_path):
         "effect_evidence.json", "assertions.json", "result.json", "result.md",
     ):
         assert (run_dir / fname).exists(), f"missing evidence file {fname}"
-    before = json.loads((run_dir / "framework_state_before_crash.json").read_text(encoding="utf-8"))
+    before = json.loads(
+        (run_dir / "framework_state_before_crash.json").read_text(encoding="utf-8")
+    )
     assert before["effect_result"] is None
-    after = json.loads((run_dir / "framework_state_after_recovery.json").read_text(encoding="utf-8"))
+    after = json.loads(
+        (run_dir / "framework_state_after_recovery.json").read_text(encoding="utf-8")
+    )
     assert after["effect_result"] is not None
     # No DSN or credential leaks in evidence.
     for f in run_dir.iterdir():
         blob = f.read_text(encoding="utf-8", errors="ignore")
         assert "postgres://" not in blob and "ATLAS_EVAL_PG_DSN" not in blob
+
+
+@pytest.mark.skipif(
+    not _pg_available(),
+    reason="ATLAS_EVAL_PG_DSN not reachable: environment-dependent T2 controller test",
+)
+def test_t2_window_single_run_langgraph_contract_stub(tmp_path):
+    """End-to-end controller verification against the frozen worker contract.
+
+    Uses the TEST-ONLY stub worker (real PostgreSQL checkpoints, real
+    EffectService, real OS kill). Idempotent cleanup makes reruns stable
+    (contract §8.7). The formal experiment runs via atlas_eval.t1_worker.
+    """
+    import uuid
+
+    from atlas_eval.t2_controller import run_t2_window_scenario
+
+    tenant = f"tenant-t2w4-stub-{uuid.uuid4().hex[:8]}"
+    _cleanup_tenant_rows(tenant)
+    r = run_t2_window_scenario(
+        candidate="deepagents_langgraph",
+        scenario="t2b",
+        tenant_id=tenant,
+        evidence_root=tmp_path,
+        parent_pid=os.getpid(),
+        worker_module="atlas_eval._t2_stub_worker",
+    )
+    run_dir = (
+        tmp_path / "runtime_integration" / "deepagents_langgraph" / "t2b" / r.data["run_id"]
+    )
+    _assert_window_pass(r, run_dir)
+
+
+@pytest.mark.skipif(
+    not _pg_available(),
+    reason="ATLAS_EVAL_PG_DSN not reachable: environment-dependent T2 controller test",
+)
+def test_t2_window_rerun_stability_contract_stub(tmp_path):
+    """Second sequential run on a FRESH tenant/run_id: proves the controller
+    and evidence chain are stable across repeated executions (task item 3/5).
+    """
+    import uuid
+
+    from atlas_eval.t2_controller import run_t2_window_scenario
+
+    tenant = f"tenant-t2w4-rerun-{uuid.uuid4().hex[:8]}"
+    _cleanup_tenant_rows(tenant)
+    r = run_t2_window_scenario(
+        candidate="deepagents_langgraph",
+        scenario="t2b",
+        tenant_id=tenant,
+        evidence_root=tmp_path,
+        parent_pid=os.getpid(),
+        worker_module="atlas_eval._t2_stub_worker",
+    )
+    run_dir = (
+        tmp_path / "runtime_integration" / "deepagents_langgraph" / "t2b" / r.data["run_id"]
+    )
+    _assert_window_pass(r, run_dir)
+
+
+@pytest.mark.skipif(
+    not _pg_available(),
+    reason="ATLAS_EVAL_PG_DSN not reachable: environment-dependent T2 controller test",
+)
+def test_t2_formal_entry_contract_gates(tmp_path):
+    """Formal entry (run_t2_formal_scenario): profile=formal, contract
+    T2_RUNTIME_CONTRACT_V1, strict terminal-status gate, and the frozen
+    cfg["effect"] shape (contract §8.1/§2).
+
+    The REAL t1_worker wiring (Windows 2/3) is still in flight; the entry
+    plumbing, config shape and §4 assertion set are verified here through the
+    TEST-ONLY stub, which now drives the REAL EffectService protocol.
+    """
+    import json
+    import uuid
+
+    from atlas_eval.t2_controller import run_t2_formal_scenario
+
+    tenant = f"tenant-t2w4-formal-{uuid.uuid4().hex[:8]}"
+    _cleanup_tenant_rows(tenant)
+    r = run_t2_formal_scenario(
+        candidate="deepagents_langgraph",
+        scenario="t2b",
+        tenant_id=tenant,
+        evidence_root=tmp_path,
+        parent_pid=os.getpid(),
+        worker_module="atlas_eval._t2_stub_worker",  # plumbing check only
+    )
+    assert r.data["profile"] == "formal"
+    assert r.data["worker_contract"] == "T2_RUNTIME_CONTRACT_V1"
+    assert r.data["worker_module"] == "atlas_eval._t2_stub_worker"
+    assert r.data["kill_count"] == 1 and r.data["recovery_count"] == 1
+    # Contract §8.1/§2: cfg["effect"] frozen shape.
+    run_dir = (
+        tmp_path / "runtime_integration" / "deepagents_langgraph" / "t2b" / r.data["run_id"]
+    )
+    cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+    assert set(cfg["effect"]) == {
+        "booking_id", "refund_amount", "currency", "reason",
+        "idempotency_key", "operation_id",
+    }
+    assert cfg["run_id"].startswith("t2run-")  # contract §6
+    _assert_window_pass(r, run_dir)
