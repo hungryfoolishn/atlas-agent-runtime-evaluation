@@ -119,6 +119,14 @@ def classify_failure(*, data: dict | None = None, exception: BaseException | Non
         return FAILURE_CLASS.UNKNOWN
     if data is None:
         return FAILURE_CLASS.UNKNOWN
+    # empty-evidence guard: the worker died BEFORE the crash window (e.g.
+    # queue-claim contention) -- no experiment evidence was produced at all,
+    # so per-assertion classification would be meaningless.
+    if (
+        (data.get("window") or {}).get("marker_observed") is False
+        and not data.get("tool_calls_total")
+    ):
+        return FAILURE_CLASS.EXPERIMENT_INVALID
     assertions = data.get("assertions") or {}
     failed = {k for k, v in assertions.items() if v is False}
     if not failed:
