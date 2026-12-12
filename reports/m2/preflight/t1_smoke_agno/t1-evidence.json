@@ -1,18 +1,18 @@
 {
-  "run_id": "m2-14adf6d70896",
+  "run_id": "m2-c5663a0d44d3",
   "candidate": "agno",
   "crash_point": "after_step_checkpoint",
   "marker_observed": {
-    "id": 1476,
-    "run_id": "m2-14adf6d70896",
-    "worker_id": "m2-14adf6d70896-w0",
+    "id": 1518,
+    "run_id": "m2-c5663a0d44d3",
+    "worker_id": "m2-c5663a0d44d3-w0",
     "attempt": 0,
     "crash_point": "after_step_checkpoint",
     "operation_id": "op-investigate-1",
-    "created_at": "2026-12-12 17:22:37.973610+08:00"
+    "created_at": "2026-12-12 17:48:49.829621+08:00"
   },
   "kill": {
-    "pid": 24972,
+    "pid": 22536,
     "exit_code": 1,
     "verified_exited": true
   },
