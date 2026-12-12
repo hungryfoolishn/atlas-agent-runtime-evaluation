@@ -150,7 +150,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
                 )
                 ctx.wait_for_kill()
 
-        executor = make_simulated_executor(eff["simulated_result"], svc_conn)
+        executor = make_simulated_executor(simulated_result, svc_conn)
         effect = service.execute_effect(
             principal=ctx.effective_principal,
             run_id=ctx.run_id,
