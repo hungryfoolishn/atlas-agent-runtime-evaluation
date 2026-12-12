@@ -211,12 +211,13 @@ def _public_exit(fn):
         try:
             result = fn(self, *args, **kwargs)
         except BaseException:
-            try:
-                self.conn.rollback()
-            except Exception:  # pragma: no cover - broken connection
-                pass
+            if not self._closed:
+                try:
+                    self.conn.rollback()
+                except Exception:  # pragma: no cover - broken connection
+                    pass
             raise
-        if self._in_transaction(self.conn):
+        if not self._closed and self._in_transaction(self.conn):
             # end implicit READ transactions opened by storage reads so the
             # exclusive connection is left IDLE after every public call
             self.conn.commit()
@@ -256,11 +257,86 @@ class EffectService:
         self.ledger = EffectLedger(conn)
         self.claim_ttl_seconds = float(claim_ttl_seconds)
         self.lock_timeout_seconds = float(lock_timeout_seconds)
+        # Ownership flags: only connections created BY the service
+        # (for_worker) are closed by close(); caller-supplied connections
+        # remain caller-owned.
+        self._owns_connection = False
+        self._closed = False
         if not self._in_transaction(conn):
             # Session-level lock budget for claim steals / transitions.
             # SET is safe to commit immediately: the connection is IDLE here.
             conn.execute(f"SET lock_timeout TO '{self.lock_timeout_seconds:.3f}s'")
             conn.commit()
+
+    # ------------------------------------------------------------------
+    # worker lifecycle (frozen runtime contract section 5)
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def for_worker(
+        cls,
+        dsn_or_factory: "str | Callable[[], Any] | None" = None,
+        *,
+        ensure_schema: bool = False,
+        claim_ttl_seconds: float = 60.0,
+        lock_timeout_seconds: float = 5.0,
+    ) -> "EffectService":
+        """Canonical worker-path entry point (frozen contract section 5).
+
+        Builds the service on a NEW, DEDICATED connection OWNED by the
+        service. Runtime tools must NEVER construct the service on the
+        shared harness/event connection (``ctx.conn``).
+
+        - ``dsn_or_factory=None``: DSN from ``ATLAS_EVAL_PG_DSN``.
+        - ``str``: used as the DSN.
+        - callable: zero-arg factory returning a live psycopg connection.
+        - ``ensure_schema=True`` runs ``atlas_eval.pg.ensure_harness_schema``
+          (worker bootstrap).
+
+        Use as a context manager (connection closed on exit) or call
+        ``close()`` explicitly. The storage layer NEVER commits; ``close()``
+        rolls back any pending transaction before closing.
+        """
+        from ..pg import connect, ensure_harness_schema
+
+        if dsn_or_factory is None:
+            conn = connect()
+        elif callable(dsn_or_factory):
+            conn = dsn_or_factory()
+        elif isinstance(dsn_or_factory, str):
+            conn = connect(dsn_or_factory)
+        else:
+            raise EffectProtocolError(
+                "dsn_or_factory must be None, a DSN string, or a zero-arg "
+                "connection factory"
+            )
+        if ensure_schema:
+            ensure_harness_schema(conn)
+        service = cls(
+            conn,
+            claim_ttl_seconds=claim_ttl_seconds,
+            lock_timeout_seconds=lock_timeout_seconds,
+        )
+        service._owns_connection = True
+        return service
+
+    def close(self) -> None:
+        """Close the owned dedicated connection. Idempotent; a no-op for
+        caller-supplied connections (those remain caller-owned)."""
+        if not self._owns_connection or self._closed:
+            return
+        try:
+            if self._in_transaction(self.conn):
+                self.conn.rollback()
+            self.conn.close()
+        finally:
+            self._closed = True
+
+    def __enter__(self) -> "EffectService":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
 
     # ------------------------------------------------------------------
     # public API
@@ -589,6 +665,9 @@ class EffectService:
             effect_id=row["effect_id"], owner_token=row["owner_token"],
             fencing_token=row["claim_epoch"],
         )
+        # Executor MUST run with the connection IDLE: settle the implicit
+        # read transaction left by the claim re-read (lifecycle fix).
+        self._settle()
         hook("after_claim")
         try:
             result = effect_executor(payload, ctx)
@@ -805,6 +884,17 @@ class EffectService:
                 "EffectService requires an exclusive connection without an "
                 "open transaction"
             )
+
+    def _settle(self) -> None:
+        """End any implicit READ transaction on the exclusive connection.
+
+        Guarantees executor callbacks run with the connection IDLE (frozen
+        protocol: executors run strictly OUTSIDE any open transaction; a
+        lingering read snapshot would also hold back vacuum for the duration
+        of executor work).
+        """
+        if self._in_transaction(self.conn):
+            self.conn.commit()
 
     @staticmethod
     def _in_transaction(conn: Any | None = None) -> bool:
