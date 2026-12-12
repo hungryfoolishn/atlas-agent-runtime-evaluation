@@ -60,6 +60,7 @@ def _psycopg_dsn() -> str:
 
 
 def test_agno_version_freeze():
+    pytest.importorskip("agno", reason="agno not installed (unit CI job)")
     from atlas_eval.t2_preflight_agno import (
         AGNO_EXPECTED_VERSION,
         check_agno_version,
