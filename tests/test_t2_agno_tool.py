@@ -1,11 +1,16 @@
 """Window 3 (Agno runtime tool integration) unit-level verification.
 
-Verifies the execute_refund tool wiring against the FROZEN Effect Protocol
-V1 interface WITHOUT the pending Phase-0 service implementation: a
-FakeEffectService implements the frozen contract (created / replayed /
-conflict semantics, canonical payload-hash verification, crash-hook
-dispatch at after_terminal_commit). No PostgreSQL required; no agno
-runtime execution (Phase 2 owns the formal experiments).
+Verifies the execute_refund tool wiring against the FROZEN T2 Runtime
+Contract V1 (docs/t2/T2_RUNTIME_CONTRACT_V1.md) with a contract-conformant
+FakeEffectService: created / replayed / conflict semantics, canonical
+payload-hash verification, crash-hook dispatch at after_terminal_commit.
+
+Contract points covered: unified tool name + ledger action (section 1),
+five-key args without tenant_id + principal-carried tenant (section 2),
+step id "E" + tool_started/tool_completed/effect_ledger_committed metadata
+(section 3), stuck-RUNNING state evidence (section 4), session namespace
+(section 6). No PostgreSQL required; no agno runtime execution (the formal
+experiments belong to the master-controlled batch).
 """
 
 from __future__ import annotations
@@ -17,10 +22,12 @@ import pytest
 
 pytest.importorskip("agno", reason="agno not installed (unit CI job has no framework deps)")
 
+import atlas_eval.t1_runtime as t1_runtime_module
 from atlas_eval.effects import (
     CRASH_HOOK_ENV,
     EffectConflictError,
     EffectExecutionContext,
+    EffectError,
     EffectProtocolError,
     EffectResult,
     canonical_payload_hash,
@@ -34,13 +41,28 @@ from atlas_eval.t1_runtime import (
     read_agno_session_progress,
 )
 
+# Unified effect config (contract V1 section 2, controller-owned keys).
 EFFECT_CFG = {
-    "operation_id": "op-refund-1",
-    "idempotency_key": "tenant-t2:refund:T2-1001",
-    "action": "simulate_refund",
-    "resource_id": "T2-1001",
-    "payload": {"order_id": "T2-1001", "amount": 120.0},
-    "result": {"refund_id": "R-T2-1001", "executed": True},
+    "booking_id": "T2-1001",
+    "refund_amount": 120.0,
+    "currency": "CNY",
+    "reason": "simulated-order-exception",
+    "idempotency_key": "tenant-t2:execute_refund:T2-1001",
+}
+
+TOOL_ARGS = {
+    "booking_id": EFFECT_CFG["booking_id"],
+    "refund_amount": EFFECT_CFG["refund_amount"],
+    "currency": EFFECT_CFG["currency"],
+    "reason": EFFECT_CFG["reason"],
+    "idempotency_key": EFFECT_CFG["idempotency_key"],
+}
+
+SIMULATED_RESULT = {
+    "refund_id": "R-T2-1001",
+    "executed": True,
+    "amount": 120.0,
+    "currency": "CNY",
 }
 
 
@@ -82,22 +104,34 @@ class RecordingMarkers:
 
 
 class RecordingContext(T1RuntimeContext):
-    """Records events without a database and never blocks on kill."""
+    """Records events and step rows without a database; never blocks."""
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.events: list[dict] = []
+        self.steps: list[dict] = []
         self.wait_calls = 0
 
     def event(self, event_type, step_id=None, **meta):
         self.events.append({"type": event_type, "step_id": step_id, **meta})
 
+    def step_execution(self, step_id, status, **kwargs):
+        self.steps.append({"step_id": step_id, "status": status, **kwargs})
+
     def wait_for_kill(self):
+        # Faithful simulation: the real hook blocks forever until the
+        # controller kills the OS process, so the tool NEVER returns and
+        # never records a COMPLETED row after the crash point.
         self.wait_calls += 1
+        raise _WorkerKilled()
 
 
 def stub_executor(payload, exec_ctx):
-    return {"refund_id": "R-T2-STUB", "order_id": payload.get("order_id")}
+    return dict(SIMULATED_RESULT)
+
+
+class _WorkerKilled(RuntimeError):
+    """Raised by the simulated wait_for_kill to model the OS kill."""
 
 
 class FakeEffectService:
@@ -107,6 +141,8 @@ class FakeEffectService:
         self.rows: dict[str, dict] = {}
         self.executor_calls = 0
         self.hook_points: list[str] = []
+        self.seen_payloads: list[dict] = []
+        self.conn = FakeConn()
 
     def execute_effect(
         self,
@@ -124,8 +160,10 @@ class FakeEffectService:
         claim_ttl_seconds=None,
     ):
         assert getattr(principal, "tenant_id", None), "principal must carry tenant"
+        assert effect_executor is not None, "frozen contract: executor required"
         if payload_hash != canonical_payload_hash(payload):
             raise EffectProtocolError("payload hash mismatch")
+        self.seen_payloads.append(dict(payload))
         row = self.rows.get(idempotency_key)
         if row is not None:
             if row["action"] != action or row["payload_hash"] != payload_hash:
@@ -180,8 +218,8 @@ class FakeEffectService:
 def make_ctx(*, attempt=0, crash_point="", with_effect=True):
     ctx = RecordingContext(
         conn=FakeConn(),
-        cfg={"run_id": "t2-t2a-abcd1234", "tenant_id": "tenant-t2",
-             "candidate": "agno", "worker_id": "t2-t2a-abcd1234-w1",
+        cfg={"run_id": "t2run-abcd1234", "tenant_id": "tenant-t2",
+             "candidate": "agno", "worker_id": "t2run-abcd1234-w1",
              "scenario_id": "t2/t2a"},
         markers=RecordingMarkers(),
         crash_point=crash_point,
@@ -189,10 +227,9 @@ def make_ctx(*, attempt=0, crash_point="", with_effect=True):
     )
     if with_effect:
         # Unit tests inject a stub executor: the production default is the
-        # frozen make_simulated_executor factory, whose body lands with the
-        # Phase-0 service implementation (window 1).
+        # frozen make_simulated_executor(result, service_conn) factory,
+        # wired separately in test_default_executor_uses_service_conn.
         ctx.effect_config = dict(EFFECT_CFG, effect_executor=stub_executor)
-        ctx.principal = SimpleNamespace(tenant_id="tenant-t2")
         ctx.effect_service = FakeEffectService()
     return ctx
 
@@ -202,11 +239,11 @@ def events_of(ctx, event_type):
 
 
 # ---------------------------------------------------------------------------
-# Tool wiring
+# Tool name + unified args (contract sections 1-2)
 # ---------------------------------------------------------------------------
 
 
-def test_execute_refund_is_registered_with_explicit_signature():
+def test_execute_refund_is_registered_with_unified_name():
     ctx = make_ctx()
     tools = build_agno_tools(ctx)
     names = [fn.__name__ for fn in tools]
@@ -215,47 +252,76 @@ def test_execute_refund_is_registered_with_explicit_signature():
     assert refund.__doc__ and "Effect Service" in refund.__doc__
 
 
-def test_execute_refund_created_runs_executor_and_records_outcome():
+def test_execute_refund_created_runs_executor_and_records_contract_events():
     ctx = make_ctx()
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
-    out = tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    )
+    out = tools["execute_refund"](**TOOL_ARGS)
     payload = json.loads(out)
     assert payload["outcome"] == "created"
-    assert payload["effect_status"] == "COMMITTED"
-    assert payload["result"] == {
-        "refund_id": "R-T2-STUB", "order_id": "T2-1001",
-    }
-    service = ctx.effect_service
-    assert service.executor_calls == 1
+    assert payload["status"] == "COMMITTED"
+    assert payload["result"] == SIMULATED_RESULT
+
+    started = events_of(ctx, "tool_started")
+    assert len(started) == 1
+    assert started[0]["step_id"] == "E"
+    assert started[0]["tool_name"] == "execute_refund"
+    assert started[0]["args_digest"] == canonical_payload_hash(TOOL_ARGS)
+    assert started[0]["args"] == TOOL_ARGS
+    # Contract section 2.1: tenant_id is NEVER a tool argument.
+    assert "tenant_id" not in started[0]["args"]
+
     committed = events_of(ctx, "effect_ledger_committed")
     assert len(committed) == 1
+    assert committed[0]["step_id"] == "E"
     assert committed[0]["outcome"] == "created"
     assert committed[0]["effect_id"] == payload["effect_id"]
-    assert committed[0]["payload_hash"] == canonical_payload_hash(EFFECT_CFG["payload"])
+    assert committed[0]["status"] == "COMMITTED"
+    assert committed[0]["payload_hash"] == canonical_payload_hash(
+        {"tenant_id": "tenant-t2", **TOOL_ARGS}
+    )
+
     completed = events_of(ctx, "tool_completed")
     assert len(completed) == 1
-    assert completed[0]["outcome"] == "created"
+    assert completed[0]["step_id"] == "E"
+    assert completed[0]["tool_name"] == "execute_refund"
     assert completed[0]["effect_id"] == payload["effect_id"]
-    assert ctx.store["EFFECT"] == payload["result"]
+    assert completed[0]["replayed"] is False
+    assert completed[0]["result_digest"] == canonical_payload_hash(SIMULATED_RESULT)
+
+    # Contract section 4: RUNNING then COMPLETED on the same attempt.
+    e_rows = [s for s in ctx.steps if s["step_id"] == "E"]
+    assert [s["status"] for s in e_rows] == ["RUNNING", "COMPLETED"]
+    assert e_rows[1]["output_hash"] == canonical_payload_hash(SIMULATED_RESULT)
+    assert ctx.store["E"] == SIMULATED_RESULT
+
+
+def test_default_executor_uses_service_conn_and_derived_result(monkeypatch):
+    """Production wiring: make_simulated_executor(simulated_result, service.conn)."""
+    recorded = {}
+
+    def fake_factory(result, conn):
+        recorded["result"] = result
+        recorded["conn"] = conn
+        return stub_executor
+
+    monkeypatch.setattr(t1_runtime_module, "make_simulated_executor", fake_factory)
+    ctx = make_ctx()
+    ctx.effect_config = dict(EFFECT_CFG)  # no executor override
+    tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
+    out = json.loads(tools["execute_refund"](**TOOL_ARGS))
+    assert out["result"] == SIMULATED_RESULT
+    assert recorded["result"] == SIMULATED_RESULT
+    assert recorded["conn"] is ctx.effect_service.conn
 
 
 def test_execute_refund_replayed_returns_original_result_without_executor():
     ctx = make_ctx()
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
-    first = json.loads(tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    ))
+    refund = tools["execute_refund"]
+    first = json.loads(refund(**TOOL_ARGS))
     service = ctx.effect_service
     executor_calls_after_first = service.executor_calls
-    replay_ctx_events_before = len(ctx.events)
-    second = json.loads(tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    ))
+    second = json.loads(refund(**TOOL_ARGS))
     assert second["outcome"] == "replayed"
     assert second["result"] == first["result"]
     assert second["effect_id"] == first["effect_id"]
@@ -263,20 +329,19 @@ def test_execute_refund_replayed_returns_original_result_without_executor():
     replay_committed = events_of(ctx, "effect_ledger_committed")[1:]
     assert replay_committed[0]["outcome"] == "replayed"
     assert replay_committed[0]["effect_id"] == first["effect_id"]
-    assert len(events_of(ctx, "tool_completed")) == 2
+    replay_completed = events_of(ctx, "tool_completed")[1]
+    assert replay_completed["replayed"] is True
+    assert replay_completed["result_digest"] == canonical_payload_hash(first["result"])
 
 
 def test_execute_refund_conflict_propagates_effect_conflict_error():
     ctx = make_ctx()
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
     refund = tools["execute_refund"]
-    refund(idempotency_key=EFFECT_CFG["idempotency_key"],
-           payload=EFFECT_CFG["payload"])
+    refund(**TOOL_ARGS)
+    conflicting_args = dict(TOOL_ARGS, refund_amount=999.0)
     with pytest.raises(EffectConflictError):
-        refund(
-            idempotency_key=EFFECT_CFG["idempotency_key"],
-            payload={"order_id": "T2-1001", "amount": 999.0},
-        )
+        refund(**conflicting_args)
     assert len(ctx.effect_service.rows) == 1
     # No committed/reused evidence for the rejected call.
     committed = events_of(ctx, "effect_ledger_committed")
@@ -284,15 +349,16 @@ def test_execute_refund_conflict_propagates_effect_conflict_error():
     assert committed[0]["outcome"] == "created"
 
 
-def test_tool_hashes_payload_with_canonical_implementation():
+def test_tool_hashes_payload_with_principal_tenant_and_canonical_impl():
     ctx = make_ctx()
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
-    tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    )
-    row = ctx.effect_service.rows[EFFECT_CFG["idempotency_key"]]
-    assert row["payload_hash"] == canonical_payload_hash(EFFECT_CFG["payload"])
+    tools["execute_refund"](**TOOL_ARGS)
+    service = ctx.effect_service
+    # Contract section 2.3: payload carries the PRINCIPAL tenant.
+    assert service.seen_payloads[0]["tenant_id"] == "tenant-t2"
+    expected_payload = {"tenant_id": "tenant-t2", **TOOL_ARGS}
+    row = service.rows[EFFECT_CFG["idempotency_key"]]
+    assert row["payload_hash"] == canonical_payload_hash(expected_payload)
     # int vs float are different canonical hashes (frozen rule).
     assert canonical_payload_hash({"amount": 120}) != row["payload_hash"]
 
@@ -308,16 +374,26 @@ def test_wrong_supplied_payload_hash_refused_before_row_creation():
     bogus_hash = "0" * 64
     with pytest.raises(EffectProtocolError):
         ctx.effect_service.execute_effect(
-            principal=ctx.principal,
+            principal=ctx.effective_principal,
             run_id=ctx.run_id,
-            action=EFFECT_CFG["action"],
-            resource_id=EFFECT_CFG["resource_id"],
-            payload=EFFECT_CFG["payload"],
+            action="execute_refund",
+            resource_id=EFFECT_CFG["booking_id"],
+            payload={"tenant_id": "tenant-t2", **TOOL_ARGS},
             idempotency_key=EFFECT_CFG["idempotency_key"],
             payload_hash=bogus_hash,
             effect_executor=stub_executor,
         )
     assert ctx.effect_service.rows == {}
+
+
+def test_ledger_action_matches_registered_tool_name():
+    ctx = make_ctx()
+    tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
+    tools["execute_refund"](**TOOL_ARGS)
+    # Contract section 1: ledger action == registered tool name, and
+    # operation_id is derived by the service (never the idempotency key).
+    row = ctx.effect_service.rows[EFFECT_CFG["idempotency_key"]]
+    assert row["action"] == "execute_refund"
 
 
 # ---------------------------------------------------------------------------
@@ -328,10 +404,7 @@ def test_wrong_supplied_payload_hash_refused_before_row_creation():
 def test_crash_hook_not_armed_without_env_gate():
     ctx = make_ctx(crash_point="after_effect_commit")
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
-    tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    )
+    tools["execute_refund"](**TOOL_ARGS)
     assert ctx.markers.written == []
     assert ctx.wait_calls == 0
 
@@ -340,29 +413,31 @@ def test_crash_hook_fires_after_terminal_commit_and_persists_marker(monkeypatch)
     monkeypatch.setenv(CRASH_HOOK_ENV, "1")
     ctx = make_ctx(crash_point="after_effect_commit")
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
-    tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    )
+    with pytest.raises(_WorkerKilled):
+        tools["execute_refund"](**TOOL_ARGS)
     assert len(ctx.markers.written) == 1
     marker = ctx.markers.written[0]
     assert marker["crash_point"] == "after_effect_commit"
     assert marker["operation_id"] == EFFECT_CFG["idempotency_key"]
     assert ctx.wait_calls == 1
     reached = events_of(ctx, "crash_point_reached")
-    assert reached and reached[0]["hook_point"] == "after_terminal_commit"
-    # The effect is committed BEFORE the crash: the service row exists.
+    assert reached and reached[0]["step_id"] == "E"
+    assert reached[0]["hook_point"] == "after_terminal_commit"
+    # The effect is committed BEFORE the crash: the service row exists and
+    # step E is stuck RUNNING (contract section 4); the tool never emitted
+    # tool_completed and never recorded COMPLETED.
     assert EFFECT_CFG["idempotency_key"] in ctx.effect_service.rows
+    e_rows = [s for s in ctx.steps if s["step_id"] == "E"]
+    assert [s["status"] for s in e_rows] == ["RUNNING"]
+    assert events_of(ctx, "tool_completed") == []
+    assert events_of(ctx, "effect_ledger_committed") == []
 
 
 def test_crash_hook_not_armed_on_recovery_attempt(monkeypatch):
     monkeypatch.setenv(CRASH_HOOK_ENV, "1")
     ctx = make_ctx(attempt=1, crash_point="after_effect_commit")
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
-    tools["execute_refund"](
-        idempotency_key=EFFECT_CFG["idempotency_key"],
-        payload=EFFECT_CFG["payload"],
-    )
+    tools["execute_refund"](**TOOL_ARGS)
     assert ctx.markers.written == []
     assert ctx.wait_calls == 0
 
@@ -385,20 +460,16 @@ def test_crash_hook_ignores_other_hook_points(monkeypatch):
 
 
 def test_scripted_model_effect_args_carried_in_tool_call():
-    model = build_agno_scripted_model(
-        "effect",
-        {"idempotency_key": EFFECT_CFG["idempotency_key"],
-         "payload": EFFECT_CFG["payload"]},
-    )
+    model = build_agno_scripted_model("effect", dict(TOOL_ARGS))
     response = model.invoke(messages=[])
     call = response.tool_calls[0]["function"]
     assert call["name"] == "execute_refund"
     args = json.loads(call["arguments"])
-    assert args["idempotency_key"] == EFFECT_CFG["idempotency_key"]
-    assert args["payload"] == EFFECT_CFG["payload"]
-    assert canonical_payload_hash(args["payload"]) == canonical_payload_hash(
-        EFFECT_CFG["payload"]
-    )
+    # Contract section 2: EXACTLY the five business keys, no tenant_id.
+    assert set(args.keys()) == {
+        "booking_id", "refund_amount", "currency", "reason", "idempotency_key",
+    }
+    assert args == TOOL_ARGS
 
 
 def test_scripted_model_read_steps_keep_frozen_args_shape():
@@ -415,14 +486,16 @@ def test_scripted_model_read_steps_keep_frozen_args_shape():
 def test_agno_session_id_namespace_decision():
     t1_cfg = {"run_id": "t1-t1b-0123456789", "scenario_id": "t1/t1b"}
     assert agno_session_id(t1_cfg) == "t1-t1-t1b-0123456789"
-    t2_cfg = {"run_id": "t2-t2a-abcd1234", "scenario_id": "t2/t2a",
-              "effect": dict(EFFECT_CFG, effect_executor=None)}
-    assert agno_session_id(t2_cfg) == "t2-t2-t2a-abcd1234"
+    # Contract section 6: controller run_id t2run-{hex} -> t2-t2run-...
+    # (single prefix, no t2-t2- collision).
+    t2_cfg = {"run_id": "t2run-abcd1234", "scenario_id": "t2/t2a",
+              "effect": dict(EFFECT_CFG)}
+    assert agno_session_id(t2_cfg) == "t2-t2run-abcd1234"
 
 
 def test_session_progress_counts_execute_refund_as_completed():
     effect_record = {"outcome": "replayed", "effect_id": "fx-1",
-                     "result": {"refund_id": "R-T2-1001"}}
+                     "status": "COMMITTED", "result": dict(SIMULATED_RESULT)}
 
     class FakeRun:
         run_id = "run-1"
@@ -439,7 +512,7 @@ def test_session_progress_counts_execute_refund_as_completed():
         def get_session(self, session_id):
             return FakeSession()
 
-    progress = read_agno_session_progress(FakeDb(), "t2-t2a-abcd1234")
+    progress = read_agno_session_progress(FakeDb(), "t2-t2run-abcd1234")
     assert progress["exists"] is True
     assert progress["completed_steps"] == ["execute_refund", "step_a"]
     assert progress["step_results"]["execute_refund"] == effect_record

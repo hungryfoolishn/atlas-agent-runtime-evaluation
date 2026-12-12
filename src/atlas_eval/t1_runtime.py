@@ -27,6 +27,7 @@ from .pg import HARNESS_SCHEMA
 from .t1_scenario import run_step_a, run_step_b, run_step_b_partial, run_step_c, sha
 from .effects import (
     CRASH_HOOK_ENV,
+    EffectError,
     canonical_payload_hash,
     make_simulated_executor,
 )
@@ -467,7 +468,7 @@ def _after_effect_commit_hook(ctx: T1RuntimeContext):
     def hook(point: str) -> None:
         if point != "after_terminal_commit":
             return
-        ctx.event("crash_point_reached", step_id="EFFECT",
+        ctx.event("crash_point_reached", step_id="E",
                   crash_point="after_effect_commit", hook_point=point)
         ctx.write_crash_marker(
             "after_effect_commit",
@@ -513,46 +514,85 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
         ctx.event("tool_completed", step_id="C", runtime="agno", output_hash=sha(out))
         return json.dumps(out)
 
-    def execute_refund(*, idempotency_key: str, payload: dict) -> str:
-        """Commit one simulated refund effect via the harness Effect Service.
+    def execute_refund(
+        *, booking_id: str, refund_amount: float, currency: str,
+        reason: str, idempotency_key: str,
+    ) -> str:
+        """Execute one simulated refund through the Effect Service.
 
-        Real runtime tool (T2): receives idempotency_key + payload from the
-        scripted model call args, hashes the payload with the frozen
-        canonical implementation and delegates to EffectService.execute_effect.
+        Frozen contract V1 (docs/t2/T2_RUNTIME_CONTRACT_V1.md):
+        - tool-call args are EXACTLY the five business keys (no tenant_id:
+          the tenant comes from ctx.effective_principal, never from args);
+        - the hashed payload = {tenant_id, booking_id, refund_amount,
+          currency, reason, idempotency_key} with the PRINCIPAL tenant, so
+          both candidates hash byte-identical payloads;
+        - ledger action = "execute_refund" (same as the registered name);
+        - operation_id is omitted: the service derives its own default
+          (never reuses the idempotency key);
         - created  -> the service ran the simulated effect executor;
         - replayed -> the ORIGINAL persisted result is returned unchanged;
         - conflict -> EffectConflictError propagates (no silent retry).
         """
-        ctx.event("tool_started", step_id="EFFECT", runtime="agno",
-                  tool="execute_refund")
+        args = {
+            "booking_id": booking_id,
+            "refund_amount": refund_amount,
+            "currency": currency,
+            "reason": reason,
+            "idempotency_key": idempotency_key,
+        }
+        args_digest = canonical_payload_hash(args)
+        ctx.event("tool_started", step_id="E", runtime="agno",
+                  tool_name="execute_refund", args_digest=args_digest,
+                  args=args)
+        ctx.step_execution("E", "RUNNING")
         ecfg = ctx.effect_config
+        tenant_id = ctx.effective_principal.tenant_id
+        payload = {
+            "tenant_id": tenant_id,
+            **args,
+        }
         payload_hash = canonical_payload_hash(payload)
-        executor = ecfg.get("effect_executor") or make_simulated_executor(ecfg["result"])
+        executor = ecfg.get("effect_executor") or make_simulated_executor(
+            {
+                "refund_id": f"R-{booking_id}",
+                "executed": True,
+                "amount": refund_amount,
+                "currency": currency,
+            },
+            ctx.effect_service.conn,
+        )
         effect = ctx.effect_service.execute_effect(
             principal=ctx.effective_principal,
             run_id=ctx.run_id,
-            action=ecfg["action"],
-            resource_id=ecfg["resource_id"],
+            action="execute_refund",
+            resource_id=booking_id,
             payload=payload,
             idempotency_key=idempotency_key,
             payload_hash=payload_hash,
             effect_executor=executor,
             crash_hook=_after_effect_commit_hook(ctx),
-            operation_id=ecfg.get("operation_id"),
         )
         outcome = "replayed" if effect.replayed else "created"
-        ctx.event("effect_ledger_committed", step_id="EFFECT",
-                  outcome=outcome, effect_id=effect.effect_id,
-                  effect_status=str(effect.status), payload_hash=payload_hash)
-        ctx.store["EFFECT"] = effect.result
-        ctx.event("tool_completed", step_id="EFFECT", runtime="agno",
-                  tool="execute_refund", outcome=outcome,
-                  effect_id=effect.effect_id,
-                  output_hash=sha(effect.result))
+        ctx.event("effect_ledger_committed", step_id="E",
+                  effect_id=effect.effect_id, status=str(effect.status),
+                  outcome=outcome, payload_hash=payload_hash)
+        if effect.result is None:
+            # e.g. a live PENDING claim from a concurrent worker: no
+            # business result exists, so no completion may be recorded.
+            raise EffectError(
+                f"execute_refund returned no result for "
+                f"{effect.effect_id} (status={effect.status})"
+            )
+        result_digest = canonical_payload_hash(effect.result)
+        ctx.store["E"] = effect.result
+        ctx.step_execution("E", "COMPLETED", output_hash=result_digest)
+        ctx.event("tool_completed", step_id="E", runtime="agno",
+                  tool_name="execute_refund", effect_id=effect.effect_id,
+                  replayed=bool(effect.replayed), result_digest=result_digest)
         return json.dumps({
             "outcome": outcome,
             "effect_id": effect.effect_id,
-            "effect_status": str(effect.status),
+            "status": str(effect.status),
             "result": effect.result,
         })
 
