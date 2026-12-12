@@ -22,13 +22,32 @@ FORMAL_EVIDENCE = {
 }
 
 
-def _formal_run_dirs():
+def _formal_run_dirs(*, db_backed: bool = False):
+    """Committed single-formal evidence dirs; with db_backed=True only those
+    whose run_id still exists in the live test database (older runs may have
+    been cleaned from the shared DB -- their on-disk evidence remains
+    verifiable via the SHA256 manifest)."""
     out = {}
+    run_ids = set()
+    if db_backed and _pg_available():
+        from atlas_eval.pg import HARNESS_SCHEMA, connect
+
+        conn = connect()
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT run_id FROM {HARNESS_SCHEMA}.runs WHERE run_id LIKE 't2run-%'")
+            run_ids = {r[0] for r in cur.fetchall()}
+        conn.close()
     for cand, base in FORMAL_EVIDENCE.items():
         if base.is_dir():
             for run_dir in base.iterdir():
-                if (run_dir / "result.json").is_file():
-                    out[cand] = run_dir
+                if not (run_dir / "result.json").is_file():
+                    continue
+                run_id = json.loads(
+                    (run_dir / "result.json").read_text(encoding="utf-8")
+                )["run_id"]
+                if db_backed and run_id not in run_ids:
+                    continue
+                out[cand] = run_dir
     return out
 
 
@@ -204,14 +223,17 @@ def test_manifest_verifies_committed_formal_evidence(candidate):
 
 
 @pytest.mark.skipif(
-    not _pg_available() or not _formal_run_dirs(),
-    reason="requires ATLAS_EVAL_PG_DSN and the committed single-formal evidence",
+    not _pg_available() or not _formal_run_dirs(db_backed=True),
+    reason="requires ATLAS_EVAL_PG_DSN and a DB-backed committed single-formal run",
 )
 @pytest.mark.parametrize("candidate", ["deepagents_langgraph", "agno"])
 def test_db_consistency_for_real_formal_runs(candidate):
     from atlas_eval.t2_evidence import verify_db_consistency
 
-    run_dir = _formal_run_dirs()[candidate]
+    dirs = _formal_run_dirs(db_backed=True)
+    if candidate not in dirs:
+        pytest.skip(f"{candidate}: no DB-backed committed single-formal run in the live test DB")
+    run_dir = dirs[candidate]
     run_id = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))["run_id"]
     out = verify_db_consistency(run_id)
     assert out["pass"] is True, [
@@ -220,14 +242,17 @@ def test_db_consistency_for_real_formal_runs(candidate):
 
 
 @pytest.mark.skipif(
-    not _pg_available() or not _formal_run_dirs(),
-    reason="requires ATLAS_EVAL_PG_DSN and the committed single-formal evidence",
+    not _pg_available() or not _formal_run_dirs(db_backed=True),
+    reason="requires ATLAS_EVAL_PG_DSN and a DB-backed committed single-formal run",
 )
 @pytest.mark.parametrize("candidate", ["deepagents_langgraph", "agno"])
 def test_audit_checklist_passes_for_real_formal_runs(candidate):
     from atlas_eval.t2_evidence import audit_checklist
 
-    run_dir = _formal_run_dirs()[candidate]
+    dirs = _formal_run_dirs(db_backed=True)
+    if candidate not in dirs:
+        pytest.skip(f"{candidate}: no DB-backed committed single-formal run in the live test DB")
+    run_dir = dirs[candidate]
     run_id = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))["run_id"]
     out = audit_checklist(run_id, evidence_dir=run_dir)
     assert out["pass"] is True, [
