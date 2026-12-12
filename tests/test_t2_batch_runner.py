@@ -330,20 +330,37 @@ def test_batch_concurrency_eight_formal_runs_local_pg(tmp_path):
     # to its own tenant; failed runs own zero rows (no cross-tenant bleed)
     conn = connect()
     try:
-        with conn.cursor() as cur:
-            for r in first:
-                cur.execute(
-                    "SELECT COUNT(*) FROM atlas_eval.effect_ledger"
-                    " WHERE run_id=%s AND tenant_id=%s",
-                    (r["run_id"], r["tenant_id"]),
+        # T3 Phase 1 RLS adaptation (master, addendum V1.2-F): each verification
+        # query runs in a transaction scoped to that run's tenant.
+        for r in first:
+            with conn.transaction():
+                conn.execute(
+                    "SELECT set_config(%s, %s, true)",
+                    ("atlas_eval.tenant_id", r["tenant_id"]),
                 )
-                expected = 1 if r["status"] == "PASS" else 0
-                assert cur.fetchone()[0] == expected, (r["run_id"], r["tenant_id"])
-            cur.execute(
-                "SELECT COUNT(*) FROM atlas_eval.effect_ledger WHERE run_id=ANY(%s)",
-                ([r["run_id"] for r in first],),
-            )
-            assert cur.fetchone()[0] == len(passed)
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT COUNT(*) FROM atlas_eval.effect_ledger"
+                        " WHERE run_id=%s AND tenant_id=%s",
+                        (r["run_id"], r["tenant_id"]),
+                    )
+                    expected = 1 if r["status"] == "PASS" else 0
+                    assert cur.fetchone()[0] == expected, (r["run_id"], r["tenant_id"])
+        total = 0
+        for tenant_id in sorted({r["tenant_id"] for r in first}):
+            with conn.transaction():
+                conn.execute(
+                    "SELECT set_config(%s, %s, true)",
+                    ("atlas_eval.tenant_id", tenant_id),
+                )
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT COUNT(*) FROM atlas_eval.effect_ledger"
+                        " WHERE run_id=ANY(%s)",
+                        ([r["run_id"] for r in first],),
+                    )
+                    total += cur.fetchone()[0]
+        assert total == len(passed)
     finally:
         conn.rollback()
         conn.close()

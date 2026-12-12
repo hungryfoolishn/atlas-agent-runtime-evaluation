@@ -204,7 +204,7 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
         # Frozen contract: EffectService owns an EXCLUSIVE connection; the
         # harness event connection (ctx.conn) never carries service work.
         svc_conn = connect()
-        set_tenant_context(svc_conn, security.tenant_id)
+        set_tenant_context(svc_conn, ctx.security_context.tenant_id)
         ctx.effect_service = EffectService(svc_conn)
 
     def run_step(step_id: str) -> None:
