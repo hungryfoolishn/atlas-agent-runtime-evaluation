@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
 from .effect_ledger import EffectLedger
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
+from .pg import HARNESS_SCHEMA, connect
 
 
 def _wait_for_kill() -> None:
@@ -157,7 +157,15 @@ def main() -> int:
     result: dict = cfg["result"]
 
     conn = connect()
-    ensure_harness_schema(conn)
+    # Schema is controller-owned (T3 Phase 1): children never run DDL, so the
+    # RLS NO FORCE/FORCE migration window is never opened by workers.
+    # T3 Phase 1 RLS adaptation (addendum V1.2-F): each preflight worker
+    # process is single-tenant; install the session context before any
+    # harness-table access (runs/audit_events/effect_ledger).
+    from .pg import set_tenant_context
+    from .security_context import validate_tenant_id
+
+    set_tenant_context(conn, validate_tenant_id(tenant_id), local=False)
     markers = CrashMarkerStore(conn)
     ledger = EffectLedger(conn)
 

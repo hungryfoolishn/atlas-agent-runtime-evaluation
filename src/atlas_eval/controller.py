@@ -27,15 +27,38 @@ class ScenarioController:
         ensure_harness_schema(self.conn)
         self.markers = CrashMarkerStore(self.conn)
 
+    def _scope_scenario(self, tenant_id: str) -> None:
+        """T3 Phase 1 RLS adaptation (addendum V1.2-F): the preflight
+        controller polls harness tables for exactly one scenario tenant;
+        install the session context for the scenario and clear it after."""
+        from .pg import set_tenant_context, reset_tenant_context
+
+        set_tenant_context(self.conn, tenant_id, local=False)
+        self._tenant_scoped = True
+
+    def _unscope_scenario(self) -> None:
+        from .pg import reset_tenant_context
+
+        if getattr(self, "_tenant_scoped", False):
+            reset_tenant_context(self.conn)
+            self._tenant_scoped = False
+
     def new_run(self, tenant_id: str, candidate: str) -> str:
         run_id = f"m2-{uuid.uuid4().hex[:12]}"
-        with self.conn.cursor() as cur:
-            cur.execute(
-                f"INSERT INTO {HARNESS_SCHEMA}.runs(run_id, tenant_id, candidate, status)"
-                f" VALUES (%s,%s,%s,'running')",
-                (run_id, tenant_id, candidate),
-            )
-        self.conn.commit()
+        # T3 Phase 1 RLS adaptation (addendum V1.2-F): the preflight
+        # controller is multi-tenant across scenarios, so the tenant context
+        # is transaction-scoped around each run INSERT (never session-sticky).
+        with self.conn.transaction():
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "SELECT set_config(%s, %s, true)",
+                    ("atlas_eval.tenant_id", tenant_id),
+                )
+                cur.execute(
+                    f"INSERT INTO {HARNESS_SCHEMA}.runs(run_id, tenant_id, candidate, status)"
+                    f" VALUES (%s,%s,%s,'running')",
+                    (run_id, tenant_id, candidate),
+                )
         return run_id
 
     def start_worker(self, cfg: dict, workdir: Path) -> subprocess.Popen:
@@ -84,6 +107,7 @@ class ScenarioController:
     def run_t1_scenario(self, *, candidate: str, tenant_id: str, crash_point: str, workdir: Path) -> dict:
         """Kill at the given boundary after step A, restart, verify recovery."""
         workdir.mkdir(parents=True, exist_ok=True)
+        self._scope_scenario(tenant_id)
         run_id = self.new_run(tenant_id, candidate)
         base_cfg = {
             "run_id": run_id,
@@ -133,6 +157,7 @@ class ScenarioController:
     def run_t2_scenario(self, *, candidate: str, tenant_id: str, workdir: Path) -> dict:
         """Kill AFTER effect commit but BEFORE tool result persistence; recover."""
         workdir.mkdir(parents=True, exist_ok=True)
+        self._scope_scenario(tenant_id)
         run_id = self.new_run(tenant_id, candidate)
         base_cfg = {
             "run_id": run_id,
@@ -167,7 +192,7 @@ class ScenarioController:
         exit1 = proc1.wait(timeout=60)
 
         effects = _fetch_effects(self.conn, tenant_id)
-        audit = _fetch_audit(self.conn, run_id)
+        audit = _fetch_audit(self.conn, run_id, tenant_id)
         evidence = {
             "run_id": run_id,
             "candidate": candidate,
@@ -196,14 +221,21 @@ def _fetch_effects(conn, tenant_id: str) -> list[dict]:
     return EffectLedger(conn).effects(tenant_id)
 
 
-def _fetch_audit(conn, run_id: str) -> list[dict]:
-    with conn.cursor() as cur:
-        cur.execute(
-            f"SELECT kind, payload_json FROM {HARNESS_SCHEMA}.audit_events "
-            f"WHERE payload_json->>'run_id' = %s ORDER BY id",
-            (run_id,),
-        )
-        rows = cur.fetchall()
+def _fetch_audit(conn, run_id: str, tenant_id: str) -> list[dict]:
+    # T3 Phase 1 RLS adaptation (addendum V1.2-F): transaction-scoped tenant
+    # context so the evidence read sees exactly this scenario's audit rows.
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT set_config(%s, %s, true)",
+                ("atlas_eval.tenant_id", tenant_id),
+            )
+            cur.execute(
+                f"SELECT kind, payload_json FROM {HARNESS_SCHEMA}.audit_events "
+                f"WHERE payload_json->>'run_id' = %s ORDER BY id",
+                (run_id,),
+            )
+            rows = cur.fetchall()
     return [{"kind": k, "payload": p} for k, p in rows]
 
 
