@@ -1,7 +1,9 @@
 # T3 Phase 1 — Public Contract (Window 1: Security Context + Database Isolation)
 
-Status: **PROPOSAL (Stage 1) — awaiting master freeze before Stage 2
-implementation.** Baseline `b4c3414` (Phase 0 gate ACCEPTED; isolation
+Status: **FROZEN — T3 Phase 1 Public Contract V1** (master review passed
+2026-12-12: covers task brief Phase 1.0.B in full; M1-M9 migration policy
+incl. quarantine compliant with the no-unknown-tenant rule; W2 adapter
+implementation approved against the frozen §4 Repository API). Baseline `b4c3414` (Phase 0 gate ACCEPTED; isolation
 architecture V1 frozen).
 Branch: `codex/t3p1-w1-security-db`. Owner files (contract §7): this
 document, `src/atlas_eval/security_context.py` (new), `run_registry.py`
