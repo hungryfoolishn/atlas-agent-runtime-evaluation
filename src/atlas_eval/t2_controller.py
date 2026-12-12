@@ -617,6 +617,7 @@ def _run_t2_scenario_core(
     # -- Agno queue terminalization + job id handoff to Worker 2 --------------
     queue_evidence = None
     initial_job_id = None
+    infra_ok = True
     if candidate == "agno" and infra_ok:
         job_ids = [
             e.get("metadata", {}).get("job_id")
