@@ -339,6 +339,43 @@ def write_batch_summary(
     )
 
 
+def preflight_migrations(dsn: str) -> dict:
+    """Serially initialize ALL shared schema before concurrent workers start.
+
+    Removes the concurrent first-setup race observed in batch
+    t2batch-a3d398f9b2: LangGraph checkpoint_writes missing columns (partial
+    PostgresSaver.setup under concurrency) and Agno pg_type unique-violation
+    on shared-schema table creation. Task brief 3.3: migrations applied
+    BEFORE the batch; no schema changes afterwards.
+    """
+    import os
+
+    os.environ["ATLAS_EVAL_PG_DSN"] = dsn
+    from atlas_eval.pg import connect, ensure_harness_schema, server_version
+
+    conn = connect()
+    ensure_harness_schema(conn)
+    pg_version = server_version(conn)
+    conn.close()
+
+    from langgraph.checkpoint.postgres import PostgresSaver
+
+    with PostgresSaver.from_conn_string(dsn) as saver:
+        saver.setup()
+
+    from agno.db.postgres import PostgresDb
+
+    db = PostgresDb(
+        db_url=dsn.replace("postgresql://", "postgresql+psycopg://"),
+        db_schema="agno_eval",
+    )
+    db._get_table(table_type="sessions", create_table_if_not_found=True)
+    db._get_table(table_type="runs", create_table_if_not_found=True)
+    db._get_table(table_type="jobs", create_table_if_not_found=True)
+
+    return {"pg_version": pg_version, "migrations_applied": True}
+
+
 def run_t2_batch(
     *,
     candidates: list[str],
