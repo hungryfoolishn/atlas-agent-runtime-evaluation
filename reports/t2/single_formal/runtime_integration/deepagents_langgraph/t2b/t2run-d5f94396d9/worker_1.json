@@ -1,0 +1,9 @@
+{
+  "worker_id": "t2run-d5f94396d9-w1",
+  "pid": 18388,
+  "exit_code": 1,
+  "exited": true,
+  "killed_properly": true,
+  "kill_requested_at": 1797047538.5443661,
+  "marker_created_at": "2026-12-12 11:52:18.480356+08:00"
+}

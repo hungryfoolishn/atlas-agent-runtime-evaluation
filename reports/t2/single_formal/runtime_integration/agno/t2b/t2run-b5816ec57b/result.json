@@ -1,0 +1,125 @@
+{
+  "run_id": "t2run-b5816ec57b",
+  "candidate": "agno",
+  "scenario": "t2b",
+  "profile": "formal",
+  "worker_contract": "T2_RUNTIME_CONTRACT_V1",
+  "worker_module": "atlas_eval.t1_worker",
+  "verdict": "FAIL",
+  "window": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true
+  },
+  "parent_pid": 2604,
+  "source_git_commit": "9f3c3acca385caf9617e189debea8d4caa5523b5",
+  "source_git_dirty": false,
+  "dependency_lock_hash": "b8ade9f58f904644",
+  "database_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "worker1": {
+    "worker_id": "t2run-b5816ec57b-w1",
+    "pid": 17280,
+    "exit_code": 1,
+    "exited": true,
+    "killed_properly": true,
+    "kill_requested_at": 1797047553.1197815,
+    "marker_created_at": "2026-12-12 11:52:33.022550+08:00"
+  },
+  "worker2": {
+    "worker_id": "t2run-b5816ec57b-w2",
+    "pid": 18176,
+    "exit_code": 1,
+    "run_completed_marker": false
+  },
+  "tool_calls_total": 1,
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 0,
+  "simulated_effects": 1,
+  "kill_count": 1,
+  "recovery_count": 0,
+  "payload_hash_algorithm": "atlas_eval.effects.canonical_payload_hash",
+  "expected_args_digest": "fb3c9bdf487e0cbfeedab12df37f856e2b5042ca5f2e5cbe7c61d05ee55266b3",
+  "expected_payload_hash": "f6b121302f519748a965cb0b9b88c54f3d57607d294a9ab1fb996390f474e400",
+  "thread_id": "t1-t2run-b5816ec57b",
+  "agno_session_id": "t2-t2run-b5816ec57b",
+  "framework_state_before_recovery": {
+    "framework": "agno",
+    "session_id": "t2-t2run-b5816ec57b",
+    "persisted_steps": [
+      "A",
+      "B"
+    ],
+    "session_runs": [
+      {
+        "run_id": "e567a9e4-64cf-4ce4-b459-59189a547356",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_a"
+        ]
+      },
+      {
+        "run_id": "a0f52a3c-0152-44f3-b9b7-2238f65531ae",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_b"
+        ]
+      }
+    ],
+    "exists": true
+  },
+  "framework_state_after_recovery": {
+    "framework": "agno",
+    "session_id": "t2-t2run-b5816ec57b",
+    "persisted_steps": [
+      "A",
+      "B"
+    ],
+    "session_runs": [
+      {
+        "run_id": "e567a9e4-64cf-4ce4-b459-59189a547356",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_a"
+        ]
+      },
+      {
+        "run_id": "a0f52a3c-0152-44f3-b9b7-2238f65531ae",
+        "status": "RunStatus.completed",
+        "tools": [
+          "step_b"
+        ]
+      }
+    ],
+    "exists": true
+  },
+  "assertions": {
+    "marker_observed": true,
+    "kill_verified": true,
+    "effect_result_absent_before_recovery": true,
+    "window_holds": true,
+    "effect_count_is_one": true,
+    "effect_status_committed": true,
+    "effect_action_is_execute_refund": true,
+    "operation_id_not_the_key": true,
+    "payload_hash_binding": true,
+    "effect_marker_operation_bound": false,
+    "tool_calls_total_is_two": false,
+    "tool_args_consistent": false,
+    "step_contract": false,
+    "created_audit_is_one": true,
+    "committed_audit_is_one": true,
+    "replayed_audit_is_one": false,
+    "ledger_committed_events": false,
+    "tool_completion_replay": false,
+    "result_digest_binding": false,
+    "kill_count_is_one": true,
+    "recovery_count_is_one": false,
+    "simulated_effects_is_one": true,
+    "result_reused_after_recovery": false,
+    "effect_result_present_after_recovery": false,
+    "run_completed": false
+  },
+  "experiment_started_at": "2026-12-12T03:52:31.397398+00:00",
+  "experiment_finished_at": "2026-12-12T03:54:34.244236+00:00"
+}

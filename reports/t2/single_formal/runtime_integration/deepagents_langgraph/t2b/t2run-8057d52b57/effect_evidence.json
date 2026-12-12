@@ -1,0 +1,10 @@
+{
+  "effects": [],
+  "audits": [],
+  "created_audits": 0,
+  "committed_audits": 0,
+  "replayed_audits": 0,
+  "rejected_audits": 0,
+  "conflict_audits": 0,
+  "simulated_effect_count": 0
+}

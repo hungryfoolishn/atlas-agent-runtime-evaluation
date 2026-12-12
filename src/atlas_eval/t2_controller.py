@@ -64,6 +64,7 @@ from .t1_controller import (
     _step_executions,
     _utcnow,
     _write,
+    agno_job_after_loss,
     read_framework_state,
 )
 from .t1_runtime import agno_session_id
@@ -613,8 +614,26 @@ def _run_t2_scenario_core(
     }
     window_eval = evaluate_window_evidence(window)
 
+    # -- Agno queue terminalization + job id handoff to Worker 2 --------------
+    queue_evidence = None
+    initial_job_id = None
+    if candidate == "agno" and infra_ok:
+        job_ids = [
+            e.get("metadata", {}).get("job_id")
+            for e in _events_for(conn, run_id)
+            if e["event_type"] == "queue_job_claimed"
+        ]
+        if not job_ids:
+            infra_ok = False
+            queue_evidence = {"status": "no_claimed_job_event"}
+        else:
+            initial_job_id = job_ids[0]
+            queue_evidence = agno_job_after_loss(initial_job_id)
+
     # -- Worker 2: recovery through the runtime --------------------------------
     cfg2 = worker_cfg(f"{run_id}-w2", 1, [])
+    if candidate == "agno":
+        cfg2["initial_job_id"] = initial_job_id
     proc2 = start_worker(cfg2, "worker_2")
     worker2 = {"worker_id": cfg2["worker_id"], "pid": proc2.pid}
     run_completed_marker = markers.wait_for_marker(

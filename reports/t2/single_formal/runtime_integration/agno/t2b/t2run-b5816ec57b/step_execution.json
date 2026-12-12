@@ -1,0 +1,38 @@
+[
+  {
+    "step_id": "A",
+    "attempt": 0,
+    "worker_id": "t2run-b5816ec57b-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-12 11:52:32.988293+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t2-t2run-b5816ec57b"
+    }
+  },
+  {
+    "step_id": "B",
+    "attempt": 0,
+    "worker_id": "t2run-b5816ec57b-w1",
+    "status": "COMPLETED",
+    "started_at": "2026-12-12 11:52:32.996131+08:00",
+    "completed_at": "2026-12-12 11:52:33.006106+08:00",
+    "output_hash": null,
+    "checkpoint_ref": {
+      "framework": "agno",
+      "session_id": "t2-t2run-b5816ec57b"
+    }
+  },
+  {
+    "step_id": "E",
+    "attempt": 0,
+    "worker_id": "t2run-b5816ec57b-w1",
+    "status": "RUNNING",
+    "started_at": "2026-12-12 11:52:33.010837+08:00",
+    "completed_at": null,
+    "output_hash": null,
+    "checkpoint_ref": null
+  }
+]

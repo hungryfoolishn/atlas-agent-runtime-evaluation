@@ -1,0 +1,57 @@
+{
+  "effects": [
+    {
+      "effect_id": "fx-277b2327363949b6",
+      "tenant_id": "tenant-t2formal",
+      "run_id": "t2run-b5816ec57b",
+      "operation_id": "t2run-b5816ec57b:execute_refund:T2-3001",
+      "idempotency_key": "tenant-t2formal:execute_refund:T2-3001",
+      "action": "execute_refund",
+      "payload_hash": "f6b121302f519748a965cb0b9b88c54f3d57607d294a9ab1fb996390f474e400",
+      "status": "COMMITTED",
+      "result": {
+        "amount": 150.0,
+        "currency": "CNY",
+        "executed": true,
+        "refund_id": "R-T2-3001"
+      }
+    }
+  ],
+  "audits": [
+    {
+      "kind": "effect_created",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-b5816ec57b",
+        "effect_id": "fx-277b2327363949b6",
+        "tenant_id": "tenant-t2formal",
+        "claim_epoch": 1,
+        "owner_token": "b778bc2d0ed544a5bbb260d810c57452",
+        "resource_id": "T2-3001",
+        "payload_hash": "f6b121302f519748a965cb0b9b88c54f3d57607d294a9ab1fb996390f474e400",
+        "idempotency_key": "tenant-t2formal:execute_refund:T2-3001"
+      }
+    },
+    {
+      "kind": "effect_committed",
+      "payload": {
+        "action": "execute_refund",
+        "run_id": "t2run-b5816ec57b",
+        "effect_id": "fx-277b2327363949b6",
+        "tenant_id": "tenant-t2formal",
+        "to_status": "COMMITTED",
+        "claim_epoch": 1,
+        "from_status": "PENDING",
+        "resource_id": "T2-3001",
+        "payload_hash": "f6b121302f519748a965cb0b9b88c54f3d57607d294a9ab1fb996390f474e400",
+        "idempotency_key": "tenant-t2formal:execute_refund:T2-3001"
+      }
+    }
+  ],
+  "created_audits": 1,
+  "committed_audits": 1,
+  "replayed_audits": 0,
+  "rejected_audits": 0,
+  "conflict_audits": 0,
+  "simulated_effect_count": 1
+}

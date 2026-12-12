@@ -1,0 +1,18 @@
+{
+  "run_id": "t2run-8057d52b57",
+  "tenant_id": "tenant-t2formal",
+  "candidate": "deepagents_langgraph",
+  "scenario_id": "t2/t2b",
+  "parent_pid": 14156,
+  "effect": {
+    "booking_id": "T2-3001",
+    "refund_amount": 150.0,
+    "currency": "CNY",
+    "reason": "duplicate_charge",
+    "idempotency_key": "tenant-t2formal:execute_refund:T2-3001",
+    "operation_id": "t2run-8057d52b57-refund-1"
+  },
+  "worker_id": "t2run-8057d52b57-w2",
+  "attempt": 1,
+  "crash_points": []
+}
