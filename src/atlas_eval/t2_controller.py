@@ -557,7 +557,7 @@ def _run_t2_scenario_core(
         "parent_pid": parent_pid,
         "effect": effect_cfg,              # contract §8.1: single source
     }
-    agno_session = agno_session_id({"effect": effect_cfg, "scenario_id": f"t2/{scenario}"})
+    agno_session = agno_session_id(base_cfg)   # t2-{run_id} namespace (§6)
 
     def worker_cfg(worker_id: str, attempt: int, crash_points: list[str]) -> dict:
         return {
