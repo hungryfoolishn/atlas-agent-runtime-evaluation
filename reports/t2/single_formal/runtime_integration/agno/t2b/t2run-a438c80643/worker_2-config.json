@@ -1,0 +1,19 @@
+{
+  "run_id": "t2run-a438c80643",
+  "tenant_id": "tenant-t2formal",
+  "candidate": "agno",
+  "scenario_id": "t2/t2b",
+  "parent_pid": 11728,
+  "effect": {
+    "booking_id": "T2-3001",
+    "refund_amount": 150.0,
+    "currency": "CNY",
+    "reason": "duplicate_charge",
+    "idempotency_key": "tenant-t2formal:execute_refund:T2-3001",
+    "operation_id": "t2run-a438c80643-refund-1"
+  },
+  "worker_id": "t2run-a438c80643-w2",
+  "attempt": 1,
+  "crash_points": [],
+  "initial_job_id": "8130efef-1b65-455f-8cd4-59f5abe7eebb"
+}

@@ -480,7 +480,8 @@ def _after_effect_commit_hook(ctx: T1RuntimeContext):
                   crash_point="after_effect_commit", hook_point=point)
         ctx.write_crash_marker(
             "after_effect_commit",
-            operation_id=ctx.effect_config.get("idempotency_key"),
+            operation_id=f"{ctx.run_id}:execute_refund:"
+                         f"{ctx.effect_config.get('booking_id')}",
         )
         ctx.wait_for_kill()
 
@@ -695,7 +696,9 @@ def read_agno_session_progress(db, session_id: str) -> dict:
                     if isinstance(payload, dict):
                         step_results[name] = payload
         completed.extend(t for t in tool_names
-                         if t in ("step_a", "step_b", "step_c", "execute_refund"))
+                         if t in ("step_a", "step_b", "step_c"))
+        if "execute_refund" in tool_names:
+            completed.append("E")  # contract: effect step id is E
         run_summaries.append({
             "run_id": getattr(run, "run_id", None),
             "status": str(getattr(run, "status", "")),
