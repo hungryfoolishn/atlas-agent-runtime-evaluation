@@ -38,6 +38,18 @@ from .t1_runtime import (
 
 EXPECTED_STEP_OUTPUT_KEYS = ("order_snapshot", "payment_snapshot", "investigation_result")
 
+# Agno durable-queue claim polling (window 3 concurrency fix). Agno's
+# claim_job(worker_id) is a GLOBAL claim of the next eligible job, so
+# concurrent runs would otherwise steal each other's just-enqueued jobs
+# (claiming a foreign max_attempts=1 job bricks it for its owner: the
+# claim increments the attempt past the budget). The framework-native
+# fix is deployment affinity: jobs are stamped with our worker_id and
+# claimed with the same deployment_id, making the claim deterministic.
+# The poll loop only guards claim visibility timing and records any
+# foreign claim (NULL-deployment job) transparently as queue evidence.
+CLAIM_POLL_INTERVAL_S = 0.25
+CLAIM_POLL_TIMEOUT_S = 10.0
+
 
 def _final_result_check(final_state_or_output) -> str | None:
     """Extract the final investigation result produced by the runtime."""
@@ -52,6 +64,38 @@ def _final_result_check(final_state_or_output) -> str | None:
         if isinstance(content, str):
             return content
     return None
+
+
+def _claim_own_job(db, worker_id: str, job_id: str, ctx: T1RuntimeContext,
+                   *, what: str, timeout_s: float = CLAIM_POLL_TIMEOUT_S):
+    """Claim THIS run's own durable-queue job deterministically.
+
+    Uses Agno's deployment affinity (claim_job(..., deployment_id=...) with
+    the job stamped "deployment_id": worker_id), so concurrent agno runs
+    can never steal each other's jobs. A bounded poll loop guards claim
+    visibility timing; claiming a foreign NULL-deployment job is recorded
+    transparently (no release API exists) and never accepted as ours.
+    Returns (claimed_row, poll_attempts).
+    """
+    deadline = time.monotonic() + timeout_s
+    attempts = 0
+    while True:
+        attempts += 1
+        claimed = db.claim_job(worker_id, deployment_id=worker_id)
+        if claimed is not None and claimed["id"] == job_id:
+            return claimed, attempts
+        if claimed is not None:
+            foreign_payload = claimed.get("payload") or {}
+            ctx.event("queue_claim_foreign",
+                      job_id=claimed["id"],
+                      foreign_run_id=foreign_payload.get("run_id"),
+                      claimed_by=worker_id, poll_attempt=attempts)
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"claim_job did not return this run's {what} job within "
+                f"{timeout_s:.1f}s (polls={attempts})"
+            )
+        time.sleep(CLAIM_POLL_INTERVAL_S)
 
 
 def run_langgraph_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
@@ -188,6 +232,9 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
             "component_id": "atlas-t1-order-exception",
             "session_id": session_id,
             "user_id": None,
+            # Deployment affinity: only a worker claiming with THIS
+            # deployment stamp can take this job (concurrency fix).
+            "deployment_id": cfg["worker_id"],
             "payload": {"kind": "accept", "run_id": cfg["run_id"],
                         "session_id": session_id},
             "status": "queued",
@@ -201,12 +248,13 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
         res = db.enqueue_job(job)
         if not res["accepted"]:
             raise RuntimeError(f"queue rejected job: {res['reason']}")
-        claimed = db.claim_job(cfg["worker_id"])
-        if claimed is None or claimed["id"] != job["id"]:
-            raise RuntimeError("claim_job did not return this run's job")
+        claimed, poll_attempts = _claim_own_job(
+            db, cfg["worker_id"], job["id"], ctx, what="accept"
+        )
         ctx.event("queue_job_claimed", attribution="agno-native",
                   job_id=job["id"], job_attempt=claimed["attempt"],
-                  job_max_attempts=claimed["max_attempts"])
+                  job_max_attempts=claimed["max_attempts"],
+                  claim_poll_attempts=poll_attempts)
         cfg["initial_job_id"] = job["id"]
 
         run_step("A")
@@ -288,6 +336,8 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
             "component_id": "atlas-t1-order-exception",
             "session_id": session_id,
             "user_id": None,
+            # Deployment affinity as in the accept job (concurrency fix).
+            "deployment_id": cfg["worker_id"],
             "payload": {"kind": "recovery", "run_id": cfg["run_id"],
                         "session_id": session_id,
                         "references": {"original_job_id": cfg["initial_job_id"],
@@ -303,12 +353,13 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
         res = db.enqueue_job(recovery_job)
         if not res["accepted"]:
             raise RuntimeError(f"queue rejected recovery job: {res['reason']}")
-        claimed = db.claim_job(cfg["worker_id"])
-        if claimed is None or claimed["id"] != recovery_job["id"]:
-            raise RuntimeError("claim_job did not return the recovery job")
+        claimed, poll_attempts = _claim_own_job(
+            db, cfg["worker_id"], recovery_job["id"], ctx, what="recovery"
+        )
         ctx.event("recovery_job_claimed", attribution="harness-provided",
                   job_id=recovery_job["id"],
-                  references=recovery_job["payload"]["references"])
+                  references=recovery_job["payload"]["references"],
+                  claim_poll_attempts=poll_attempts)
 
         # completed_steps holds TOOL names; map steps to their tools so a
         # persisted step is genuinely skipped (progress-based, not positional).
