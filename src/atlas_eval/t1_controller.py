@@ -20,9 +20,14 @@ import uuid
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema, server_version
+from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema, reset_tenant_context, server_version, set_tenant_context
 from .t1_scenario import expected_step_c
+from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
+from .run_registry import RunRegistry
+from .security_context import SecurityContext
 from .t1_runtime import (
+    agno_session_id,
+    controller_security_context,
     load_persisted_step_outputs_langgraph,
     read_agno_session_progress,
 )
@@ -63,7 +68,8 @@ def _require_clean_tree() -> dict:
 
 
 def read_framework_state(
-    candidate: str, run_id: str, *, session_id: str | None = None
+    candidate: str, run_id: str, *, session_id: str | None = None,
+    tenant_id: str | None = None,
 ) -> dict:
     """Parent-side cross-process read of the candidate's framework state.
 
@@ -72,8 +78,14 @@ def read_framework_state(
     default keeps the frozen T1 derivation.
     """
     if candidate == "deepagents_langgraph":
+        registry = RunRegistry(_controller_conn(tenant_id))
+        security = controller_security_context(registry, run_id, tenant_id=tenant_id)
         persisted = load_persisted_step_outputs_langgraph(
-            os.environ["ATLAS_EVAL_PG_DSN"], f"t1-{run_id}"
+            os.environ["ATLAS_EVAL_PG_DSN"],
+            f"t1-{run_id}",
+            security=security,
+            registry=registry,
+            run_id=run_id,
         )
         steps = [k for k in ("A", "B", "C") if k in persisted]
         return {
@@ -86,16 +98,19 @@ def read_framework_state(
             "exists": bool(steps) or persisted.get("_persisted_messages", 0) > 0,
         }
     if candidate == "agno":
-        from agno.db.postgres import PostgresDb
+        from .adapters.agno_tenant_db import build_tenant_aware_postgres_db
 
-        db = PostgresDb(
-            db_url=os.environ["ATLAS_EVAL_PG_DSN"].replace(
-                "postgresql://", "postgresql+psycopg://"
-            ),
-            db_schema="agno_eval",
+        registry = RunRegistry(_controller_conn(tenant_id))
+        security = controller_security_context(registry, run_id, tenant_id=tenant_id)
+        db = build_tenant_aware_postgres_db(
+            os.environ["ATLAS_EVAL_PG_DSN"],
+            security=security,
+            registry=registry,
+            run_id=run_id,
         )
         sid = session_id or f"t1-{run_id}"
         progress = read_agno_session_progress(db, sid)
+        db.close()
         return {
             "framework": "agno",
             "session_id": progress.get("session_id", sid),
@@ -110,21 +125,58 @@ def read_framework_state(
     raise ValueError(candidate)
 
 
-def agno_job_after_loss(job_id: str) -> dict:
-    """Framework-native sweep+settle of the lost worker's job (max_attempts=1)."""
-    from agno.db.postgres import PostgresDb
+def _controller_conn(tenant_id: str | None = None):
+    from .pg import connect
 
-    db = PostgresDb(
-        db_url=os.environ["ATLAS_EVAL_PG_DSN"].replace(
-            "postgresql://", "postgresql+psycopg://"
+    conn = connect()
+    if tenant_id is not None:
+        set_tenant_context(conn, tenant_id)
+    return conn
+
+
+def agno_job_after_loss(job_id: str, *, tenant_id: str) -> dict:
+    """Framework-native sweep+settle of the lost worker's job (max_attempts=1)."""
+    from .adapters.agno_tenant_db import build_tenant_aware_postgres_db
+
+    registry = RunRegistry(_controller_conn(tenant_id))
+    # The caller passes the server-issued tenant; it is also cross-checked
+    # against the binding row before any framework access.
+    binding = registry.get_binding("agno_job", job_id, tenant_id=tenant_id)
+    if binding is None:
+        from .security_context import SecurityContextError
+
+        raise SecurityContextError("run_not_registered")
+    if binding is None or binding.tenant_id != tenant_id:
+        from .security_context import SecurityContextError
+
+        raise SecurityContextError("tenant_mismatch")
+    security = SecurityContext(
+        tenant_id=binding.tenant_id,
+        principal_id="controller",
+        principal_type="controller",
+        roles=("read_only",),
+        request_id=binding.run_id,
+        authentication="harness_server_issued",
+        issued_at=(
+            registry.get_run(binding.run_id, tenant_id=tenant_id).issued_at
+            if registry.get_run(binding.run_id, tenant_id=tenant_id) is not None
+            else None
         ),
-        db_schema="agno_eval",
+    )
+    # Registry RLS scope commits on an idle connection and clears the GUC,
+    # so restore the controller's server-issued tenant before framework ops.
+    set_tenant_context(registry.conn, tenant_id)
+    db = build_tenant_aware_postgres_db(
+        os.environ["ATLAS_EVAL_PG_DSN"],
+        security=security,
+        registry=registry,
+        run_id=binding.run_id,
     )
     import time as _time
 
     swept = []
     for _ in range(10):
-        swept = db.sweep_exhausted_jobs(lock_grace_seconds=1)
+        swept = db.sweep_exhausted_jobs(lock_grace_seconds=1, limit=10000)
         if any(s["id"] == job_id for s in swept):
             s0 = next(s for s in swept if s["id"] == job_id)
             db.settle_swept_job(
@@ -138,6 +190,7 @@ def agno_job_after_loss(job_id: str) -> dict:
     if job is not None and job["status"] == "failed":
         reclaim = db.claim_job("t1-reclaim-probe")
         reclaimable = reclaim is not None and reclaim["id"] == job["id"]
+    db.close()
     return {
         "job_id": job_id,
         "status": job["status"] if job else "missing",
@@ -171,6 +224,7 @@ def run_t1_scenario(
     git_state = _git_state()
     conn = connect()
     ensure_harness_schema(conn)
+    set_tenant_context(conn, tenant_id)
     markers = CrashMarkerStore(conn)
     crash_point = (
         CrashPoint.AFTER_STEP_A_CHECKPOINT.value
@@ -181,11 +235,44 @@ def run_t1_scenario(
     workdir = (Path(evidence_root) / "runtime_integration" / candidate / scenario / run_id).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
 
-    with conn.cursor() as cur:
-        cur.execute(
-            f"INSERT INTO {HARNESS_SCHEMA}.runs(run_id, tenant_id, candidate, status)"
-            f" VALUES (%s,%s,%s,'running')",
-            (run_id, tenant_id, candidate),
+    registry = RunRegistry(conn)
+    issued_at = _utcnow()
+    run_record = registry.register_run(
+        run_id=run_id,
+        tenant_id=tenant_id,
+        principal_id=f"{run_id}-worker",
+        principal_type="worker",
+        roles=("effect_operator",),
+        request_id=run_id,
+        candidate=candidate,
+        auth_level="harness_server_issued",
+        issued_at=issued_at,
+    )
+    # register_run's atomic block commits, but its trailing read opens a new
+    # outer transaction.  Commit explicitly before binding creation.
+    conn.commit()
+
+    base_security_cfg = {
+        "run_id": run_id,
+        "tenant_id": tenant_id,
+        "candidate": candidate,
+        "scenario_id": f"t1/{scenario}",
+    }
+    if candidate == "deepagents_langgraph":
+        registry.create_binding(
+            run_id=run_id,
+            tenant_id=tenant_id,
+            resource_type="langgraph_thread",
+            external_id=f"t1-{run_id}",
+            created_by="controller",
+        )
+    elif candidate == "agno":
+        registry.create_binding(
+            run_id=run_id,
+            tenant_id=tenant_id,
+            resource_type="agno_session",
+            external_id=agno_session_id(base_security_cfg),
+            created_by="controller",
         )
     conn.commit()
 
@@ -199,6 +286,13 @@ def run_t1_scenario(
             "attempt": attempt,
             "crash_points": [crash_point] if attempt == 0 else [],
             "initial_job_id": extra.get("initial_job_id"),
+            "principal_id": f"{run_id}-worker",
+            "principal_type": "worker",
+            "roles": ["effect_operator"],
+            "request_id": run_id,
+            "auth_level": "harness_server_issued",
+            "security_issued_at": run_record.issued_at,
+            "security_fingerprint": run_record.security_fingerprint,
         }
 
     def start_worker(cfg: dict, name: str) -> subprocess.Popen:
@@ -265,12 +359,12 @@ def run_t1_scenario(
             queue_evidence = {"status": "no_claimed_job_event"}
         else:
             cfg1["initial_job_id"] = job_ids[0]
-            queue_evidence = agno_job_after_loss(job_ids[0])
+            queue_evidence = agno_job_after_loss(job_ids[0], tenant_id=tenant_id)
     elif candidate == "agno":
         queue_evidence = {"status": "inconclusive_infra"}
 
     # -- framework state BEFORE recovery worker starts ------------------------
-    state_before = read_framework_state(candidate, run_id) if infra_ok else {"exists": False}
+    state_before = read_framework_state(candidate, run_id, tenant_id=tenant_id) if infra_ok else {"exists": False}
 
     # -- worker 2: recovery with the SAME run identity ------------------------
     recovery = {
@@ -288,7 +382,7 @@ def run_t1_scenario(
     events = _events_for(conn, run_id)
     step_exec = _step_executions(conn, run_id)
     all_markers = _markers(conn, run_id)
-    state_after = read_framework_state(candidate, run_id) if infra_ok else {"exists": False}
+    state_after = read_framework_state(candidate, run_id, tenant_id=tenant_id) if infra_ok else {"exists": False}
     with conn.cursor() as cur:
         cur.execute(f"SELECT status FROM {HARNESS_SCHEMA}.runs WHERE run_id=%s", (run_id,))
         run_status = cur.fetchone()[0]

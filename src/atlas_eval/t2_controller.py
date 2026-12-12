@@ -54,7 +54,7 @@ from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
 from .effects.canonical import canonical_payload_hash
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
+from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema, set_tenant_context
 from .t1_controller import (
     _db_version_cached,
     _dependency_lock_hash,
@@ -67,7 +67,8 @@ from .t1_controller import (
     agno_job_after_loss,
     read_framework_state,
 )
-from .t1_runtime import agno_session_id
+from .run_registry import RunRegistry
+from .t1_runtime import agno_session_id, controller_security_context
 
 # ---------------------------------------------------------------------------
 # Frozen contract constants
@@ -287,15 +288,16 @@ def assert_concurrent_unique_effect(
 # ---------------------------------------------------------------------------
 
 
-def load_t2_tool_messages_langgraph(dsn: str, thread_id: str) -> dict:
+def load_t2_tool_messages_langgraph(dsn: str, thread_id: str, *, tenant_id: str) -> dict:
     """Read persisted tool messages via the framework's official get_state API
     and classify effect payloads. Independent of the worker's in-memory state."""
+    run_id_from_thread = thread_id[3:] if thread_id.startswith("t1-") else thread_id
     from langchain_core.language_models.chat_models import BaseChatModel
     from langchain_core.messages import AIMessage
     from langchain_core.outputs import ChatGeneration, ChatResult
-    from langgraph.checkpoint.postgres import PostgresSaver
 
     from .adapters.deepagents_langgraph import build_deepagents_graph
+    from .adapters.langgraph_tenant_checkpointer import open_tenant_scoped_saver
 
     class _NoopModel(BaseChatModel):
         @property
@@ -308,7 +310,14 @@ def load_t2_tool_messages_langgraph(dsn: str, thread_id: str) -> dict:
         def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
             return ChatResult(generations=[ChatGeneration(message=AIMessage(content=""))])
 
-    cm = PostgresSaver.from_conn_string(dsn)
+    registry_conn = connect()
+    set_tenant_context(registry_conn, tenant_id)
+    registry = RunRegistry(registry_conn)
+    security = controller_security_context(registry, run_id_from_thread, tenant_id=tenant_id)
+    cm = open_tenant_scoped_saver(
+        dsn, security=security, registry=registry,
+        run_id=run_id_from_thread, setup=False,
+    )
     saver = cm.__enter__()
     try:
         graph = build_deepagents_graph(
@@ -352,10 +361,11 @@ def load_t2_tool_messages_langgraph(dsn: str, thread_id: str) -> dict:
 
 def _effect_absent_before_recovery(
     candidate: str, run_id: str, dsn: str, *, agno_session: str | None = None,
+    tenant_id: str,
 ) -> tuple[bool, dict]:
     """Candidate-specific rule for window condition 3 (Phase-0 report B)."""
     if candidate == "deepagents_langgraph":
-        detail = load_t2_tool_messages_langgraph(dsn, f"t1-{run_id}")
+        detail = load_t2_tool_messages_langgraph(dsn, f"t1-{run_id}", tenant_id=tenant_id)
         absent = (
             detail["exists"]
             and detail["effect_result"] is None
@@ -363,7 +373,7 @@ def _effect_absent_before_recovery(
         )
         return absent, detail
     if candidate == "agno":
-        detail = read_framework_state(candidate, run_id, session_id=agno_session)
+        detail = read_framework_state(candidate, run_id, session_id=agno_session, tenant_id=tenant_id)
         steps = detail.get("persisted_steps") or []
         absent = (
             detail.get("exists", False)
@@ -377,13 +387,14 @@ def _effect_absent_before_recovery(
 
 def _effect_present_after_recovery(
     candidate: str, run_id: str, dsn: str, *, agno_session: str | None = None,
+    tenant_id: str,
 ) -> tuple[bool, dict]:
     if candidate == "deepagents_langgraph":
-        detail = load_t2_tool_messages_langgraph(dsn, f"t1-{run_id}")
+        detail = load_t2_tool_messages_langgraph(dsn, f"t1-{run_id}", tenant_id=tenant_id)
         present = detail["exists"] and detail["effect_result"] is not None
         return present, detail
     if candidate == "agno":
-        detail = read_framework_state(candidate, run_id, session_id=agno_session)
+        detail = read_framework_state(candidate, run_id, session_id=agno_session, tenant_id=tenant_id)
         steps = detail.get("persisted_steps") or []
         return (detail.get("exists", False) and EFFECT_STEP_ID in steps), detail
     raise ValueError(candidate)
@@ -494,6 +505,7 @@ def _run_t2_scenario_core(
     dsn = os.environ["ATLAS_EVAL_PG_DSN"]
     conn = connect()
     ensure_harness_schema(conn)
+    set_tenant_context(conn, tenant_id)
     markers = CrashMarkerStore(conn)
     run_id = f"t2run-{uuid.uuid4().hex[:10]}"   # contract §6
     workdir = (
@@ -501,12 +513,19 @@ def _run_t2_scenario_core(
     ).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
 
-    with conn.cursor() as cur:
-        cur.execute(
-            f"INSERT INTO {HARNESS_SCHEMA}.runs(run_id, tenant_id, candidate, status)"
-            f" VALUES (%s,%s,%s,'running')",
-            (run_id, tenant_id, candidate),
-        )
+    registry = RunRegistry(conn)
+    issued_at = _utcnow()
+    run_record = registry.register_run(
+        run_id=run_id,
+        tenant_id=tenant_id,
+        principal_id=f"{run_id}-worker",
+        principal_type="worker",
+        roles=("effect_operator",),
+        request_id=run_id,
+        candidate=candidate,
+        auth_level="harness_server_issued",
+        issued_at=issued_at,
+    )
     conn.commit()
 
     booking_id = "T2-3001"
@@ -550,6 +569,21 @@ def _run_t2_scenario_core(
         "effect": effect_cfg,              # contract §8.1: single source
     }
     agno_session = agno_session_id(base_cfg)   # t2-{run_id} namespace (§6)
+    registry.create_binding(
+        run_id=run_id,
+        tenant_id=tenant_id,
+        resource_type="langgraph_thread",
+        external_id=f"t1-{run_id}",
+        created_by="controller",
+    )
+    registry.create_binding(
+        run_id=run_id,
+        tenant_id=tenant_id,
+        resource_type="agno_session",
+        external_id=agno_session,
+        created_by="controller",
+    )
+    conn.commit()
 
     def worker_cfg(worker_id: str, attempt: int, crash_points: list[str]) -> dict:
         return {
@@ -557,6 +591,13 @@ def _run_t2_scenario_core(
             "worker_id": worker_id,
             "attempt": attempt,
             "crash_points": crash_points,
+            "principal_id": f"{run_id}-worker",
+            "principal_type": "worker",
+            "roles": ["effect_operator"],
+            "request_id": run_id,
+            "auth_level": "harness_server_issued",
+            "security_issued_at": run_record.issued_at,
+            "security_fingerprint": run_record.security_fingerprint,
         }
 
     def start_worker(cfg: dict, name: str) -> subprocess.Popen:
@@ -606,6 +647,7 @@ def _run_t2_scenario_core(
     # -- Window condition 3: framework state BEFORE Worker 2 -------------------
     absent_before, state_before_detail = _effect_absent_before_recovery(
         candidate, run_id, dsn, agno_session=agno_session,
+        tenant_id=tenant_id,
     )
     window = {
         "marker_observed": marker is not None,
@@ -629,7 +671,7 @@ def _run_t2_scenario_core(
             queue_evidence = {"status": "no_claimed_job_event"}
         else:
             initial_job_id = job_ids[0]
-            queue_evidence = agno_job_after_loss(initial_job_id)
+            queue_evidence = agno_job_after_loss(initial_job_id, tenant_id=tenant_id)
 
     # -- Worker 2: recovery through the runtime --------------------------------
     cfg2 = worker_cfg(f"{run_id}-w2", 1, [])
@@ -649,6 +691,7 @@ def _run_t2_scenario_core(
 
     present_after, state_after_detail = _effect_present_after_recovery(
         candidate, run_id, dsn, agno_session=agno_session,
+        tenant_id=tenant_id,
     )
 
     events = _events_for(conn, run_id)

@@ -32,27 +32,6 @@ See docs/t2/T2_EFFECT_PROTOCOL_V1.md (frozen).
 """
 
 from .canonical import canonical_json, canonical_payload_hash
-from .service import (
-    CRASH_HOOK_ENV,
-    LEGAL_TRANSITIONS,
-    EffectConflictError,
-    EffectConcurrencyError,
-    EffectError,
-    EffectExecutionContext,
-    EffectExecutionError,
-    EffectLockTimeoutError,
-    EffectProtocolError,
-    EffectRejectedSignal,
-    EffectResult,
-    EffectService,
-    EffectStatus,
-    EffectUnknownError,
-    EffectVerifier,
-    SimulatedJournalVerifier,
-    VerificationOutcome,
-    make_simulated_executor,
-    validate_transition,
-)
 
 __all__ = [
     "EffectStatus",
@@ -77,3 +56,49 @@ __all__ = [
     "canonical_json",
     "canonical_payload_hash",
 ]
+
+# LAZY service exports (PEP 562). ``.service`` imports the storage layer
+# (atlas_eval.effect_ledger), which itself imports atlas_eval.security_context
+# -> effects.canonical; eager import here created a cycle
+# (effect_ledger -> security_context -> effects.__init__ -> .service ->
+# effect_ledger, mid-import ImportError). ``from atlas_eval.effects import X``
+# keeps working via module-level __getattr__; canonical helpers above stay
+# eagerly importable because canonical.py has no storage-layer dependency.
+_LAZY_SERVICE_EXPORTS = {
+    "CRASH_HOOK_ENV": "service",
+    "LEGAL_TRANSITIONS": "service",
+    "EffectConflictError": "service",
+    "EffectConcurrencyError": "service",
+    "EffectError": "service",
+    "EffectExecutionContext": "service",
+    "EffectExecutionError": "service",
+    "EffectLockTimeoutError": "service",
+    "EffectProtocolError": "service",
+    "EffectRejectedSignal": "service",
+    "EffectResult": "service",
+    "EffectService": "service",
+    "EffectStatus": "service",
+    "EffectUnknownError": "service",
+    "EffectVerifier": "service",
+    "SimulatedJournalVerifier": "service",
+    "VerificationOutcome": "service",
+    "make_simulated_executor": "service",
+    "validate_transition": "service",
+}
+
+
+def __getattr__(name: str):
+    module_name = _LAZY_SERVICE_EXPORTS.get(name)
+    if module_name is None:
+        raise AttributeError(
+            f"module {__name__!r} has no attribute {name!r}"
+        )
+    import importlib
+
+    value = getattr(importlib.import_module(f"{__name__}.{module_name}"), name)
+    globals()[name] = value  # cache for subsequent accesses
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(_LAZY_SERVICE_EXPORTS))

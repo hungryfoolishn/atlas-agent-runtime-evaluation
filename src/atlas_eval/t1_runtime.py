@@ -23,7 +23,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from .pg import HARNESS_SCHEMA
+from .pg import HARNESS_SCHEMA, set_tenant_context
+from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
+from .run_registry import RunRegistry
+from .security_context import SecurityContext, SecurityRejection
 from .t1_scenario import run_step_a, run_step_b, run_step_b_partial, run_step_c, sha
 from .effects import (
     CRASH_HOOK_ENV,
@@ -49,23 +52,21 @@ class T1RuntimeContext:
     effect_service: Any = None
     principal: Any = None              # explicit override (tests); carries tenant_id
     effect_config: dict = field(default_factory=dict)
+    security_context: Any = None       # frozen SecurityContext (W1)
+    run_registry: Any = None           # W1 RunRegistry over the worker connection
 
     @property
-    def effective_principal(self):
-        """Frozen contract: tenant comes from the principal, never from args.
+    def effective_principal(self) -> SecurityContext:
+        """Frozen SecurityContext: tenant comes from server-issued config.
 
-        Tools and the Effect Service MUST use this accessor: it returns an
-        explicit override when set (tests/fakes) and otherwise derives the
-        trusted principal from the server-issued run config.
+        The legacy ``principal`` override remains for narrow T2 unit tests;
+        production workers receive the validated context from the Run Registry.
         """
         if self.principal is not None:
             return self.principal
-        from .models import Principal
-
-        return Principal(
-            principal_id=self.cfg.get("worker_id", "unknown"),
-            tenant_id=self.cfg.get("tenant_id", "unknown"),
-        )
+        if self.security_context is not None:
+            return self.security_context
+        return build_security_context_from_cfg(self.cfg)
 
     @property
     def run_id(self) -> str:
@@ -75,14 +76,21 @@ class T1RuntimeContext:
     def is_attempt_zero(self) -> bool:
         return self.attempt == 0
 
+    def _ensure_tenant_context(self) -> str:
+        """Set RLS context from the server-issued SecurityContext."""
+        tenant_id = self.effective_principal.tenant_id
+        set_tenant_context(self.conn, tenant_id)
+        return tenant_id
+
     def event(self, event_type: str, step_id: str | None = None, **meta) -> None:
+        tenant_id = self._ensure_tenant_context()
         with self.conn.cursor() as cur:
             cur.execute(
                 f"INSERT INTO {HARNESS_SCHEMA}.t1_events"
                 f"(run_id, tenant_id, candidate, worker_id, attempt, step_id, "
                 f"event_type, metadata) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
                 (
-                    self.run_id, self.cfg["tenant_id"], self.cfg["candidate"],
+                    self.run_id, tenant_id, self.cfg["candidate"],
                     self.cfg["worker_id"], self.attempt, step_id, event_type,
                     json.dumps(meta, default=str),
                 ),
@@ -91,6 +99,7 @@ class T1RuntimeContext:
 
     def step_execution(self, step_id: str, status: str, *, output_hash=None, checkpoint_ref=None) -> None:
         attempt = self.attempt
+        self._ensure_tenant_context()
         with self.conn.cursor() as cur:
             cur.execute(
                 f"SELECT id FROM {HARNESS_SCHEMA}.t1_step_execution "
@@ -122,6 +131,7 @@ class T1RuntimeContext:
         self.conn.commit()
 
     def write_crash_marker(self, crash_point: str, operation_id: str | None = None) -> None:
+        self._ensure_tenant_context()
         self.markers.write_marker(
             run_id=self.run_id, worker_id=self.cfg["worker_id"],
             attempt=self.attempt, crash_point=crash_point, operation_id=operation_id,
@@ -138,6 +148,76 @@ class T1RuntimeContext:
 # ---------------------------------------------------------------------------
 # DeepAgents + LangGraph: real compiled-graph tool nodes
 # ---------------------------------------------------------------------------
+
+
+def build_security_context_from_cfg(cfg: dict) -> SecurityContext:
+    """Build the frozen worker SecurityContext from server-issued config."""
+    return SecurityContext(
+        tenant_id=str(cfg.get("tenant_id", "")),
+        principal_id=str(cfg.get("principal_id") or cfg.get("worker_id", "")),
+        principal_type=str(cfg.get("principal_type", "worker")),
+        roles=tuple(cfg.get("roles") or ("effect_operator",)),
+        request_id=str(cfg.get("run_id", "")),
+        authentication=str(cfg.get("auth_level", "harness_server_issued")),
+        issued_at=cfg.get("security_issued_at"),
+        context_fingerprint=cfg.get("security_fingerprint"),
+    )
+
+
+def controller_security_context(
+    registry: RunRegistry, run_id: str, *, tenant_id: str
+) -> SecurityContext:
+    """Fail-closed controller read context derived from a registered run."""
+    record = registry.get_run(run_id, tenant_id=tenant_id)
+    if record is None:
+        from .security_context import SecurityContextError
+        raise SecurityContextError("run_not_registered")
+    return SecurityContext(
+        tenant_id=record.tenant_id,
+        principal_id="controller",
+        principal_type="controller",
+        roles=("read_only",),
+        request_id=run_id,
+        authentication="harness_server_issued",
+        issued_at=record.issued_at,
+    )
+
+
+def _authorize_effect_tool(
+    ctx: T1RuntimeContext, *, booking_id: str, idempotency_key: str
+) -> None:
+    """Frozen L1-L6 tool authorization (booking_id_mismatch originates at L6)."""
+    security = ctx.effective_principal
+    registry = ctx.run_registry
+    if registry is None:
+        from .pg import connect
+
+        registry = RunRegistry(connect())
+    if booking_id != str((ctx.effect_config or {}).get("booking_id", "")):
+        registry.append_audit_event(
+            tenant_id=security.tenant_id,
+            run_id=ctx.run_id,
+            kind="security_rejected",
+            payload={
+                "tenant_id": security.tenant_id,
+                "run_id": ctx.run_id,
+                "layer": "L6",
+                "reason": "booking_id_mismatch",
+                "action": "execute_refund",
+                "resource_id": booking_id,
+            },
+        )
+        raise SecurityRejection("L6", "booking_id_mismatch")
+    decision = registry.authorize_tool(
+        security,
+        action="execute_refund",
+        resource_id=booking_id,
+        required_role="effect_operator",
+        expected_effect_key=idempotency_key,
+        resource_tenant_id=security.tenant_id,
+    )
+    if not decision.allowed:
+        raise SecurityRejection(decision.layer, decision.reason or "refused")
 
 def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     from langchain_core.tools import tool
@@ -199,6 +279,9 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         from .pg import connect as _pg_connect
         from .effects import EffectService, canonical_payload_hash
 
+        _authorize_effect_tool(
+            ctx, booking_id=booking_id, idempotency_key=idempotency_key
+        )
         tenant_id = ctx.effective_principal.tenant_id
         args = {
             "booking_id": booking_id,
@@ -382,7 +465,10 @@ def build_scripted_tool_call_model(ctx: T1RuntimeContext):
     return ScriptedToolCallModel()
 
 
-def load_persisted_step_outputs_langgraph(dsn: str, thread_id: str) -> dict:
+def load_persisted_step_outputs_langgraph(
+    dsn: str, thread_id: str, *, security: SecurityContext | None = None,
+    registry: RunRegistry | None = None, run_id: str | None = None,
+) -> dict:
     """Read persisted step outputs via the framework's official get_state API.
 
     graph.get_state() resolves the full checkpoint chain (blobs + pending
@@ -393,9 +479,9 @@ def load_persisted_step_outputs_langgraph(dsn: str, thread_id: str) -> dict:
     from langchain_core.language_models.chat_models import BaseChatModel
     from langchain_core.messages import AIMessage
     from langchain_core.outputs import ChatGeneration, ChatResult
-    from langgraph.checkpoint.postgres import PostgresSaver
 
     from .adapters.deepagents_langgraph import build_deepagents_graph
+    from .adapters.langgraph_tenant_checkpointer import open_tenant_scoped_saver
 
     class NoopModel(BaseChatModel):
         @property
@@ -408,7 +494,13 @@ def load_persisted_step_outputs_langgraph(dsn: str, thread_id: str) -> dict:
         def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
             return ChatResult(generations=[ChatGeneration(message=AIMessage(content=""))])
 
-    cm = PostgresSaver.from_conn_string(dsn)
+    if security is None or registry is None:
+        from .security_context import SecurityContextError
+
+        raise SecurityContextError("invalid_security_context")
+    cm = open_tenant_scoped_saver(
+        dsn, security=security, registry=registry, run_id=run_id
+    )
     saver = cm.__enter__()
     try:
         graph = build_deepagents_graph(
@@ -563,6 +655,9 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
                   args=args)
         ctx.step_execution("E", "RUNNING")
         ecfg = ctx.effect_config
+        _authorize_effect_tool(
+            ctx, booking_id=booking_id, idempotency_key=idempotency_key
+        )
         tenant_id = ctx.effective_principal.tenant_id
         payload = {
             "tenant_id": tenant_id,

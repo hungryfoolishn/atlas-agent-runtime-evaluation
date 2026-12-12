@@ -22,7 +22,26 @@ from __future__ import annotations
 import json
 import uuid
 
-from .pg import HARNESS_SCHEMA
+from .pg import RLS_TENANT_GUC, HARNESS_SCHEMA
+from .security_context import validate_tenant_id
+
+
+class TenantMismatch(RuntimeError):
+    """A connection already scoped to another tenant refused a re-scope.
+
+    EffectLedger connections are single-tenant by design (sticky RLS
+    connection default); a different explicit tenant on the same connection
+    must reconnect or explicitly RESET the tenant context first.
+    """
+
+
+class TenantContextMissing(RuntimeError):
+    """A tenant-less EffectLedger call ran without any RLS tenant context.
+
+    Fail-closed: pass an explicit tenant_id parameter or set the context via
+    atlas_eval.pg.set_tenant_context before calling tenant-less methods.
+    """
+
 
 _EFFECT_COLUMNS = (
     "effect_id, tenant_id, run_id, operation_id, idempotency_key, action, "
@@ -36,8 +55,72 @@ class PayloadConflict(RuntimeError):
 
 
 class EffectLedger:
+    """Harness Effect Ledger storage layer (FORCE-RLS aware).
+
+    Tenant context (sticky connection default): every tenant-parameterized
+    method validates its tenant and installs the RLS context
+    (``atlas_eval.tenant_id`` session default, committed immediately) on the
+    first call; tenant-less methods (fenced_transition, unfenced_transition,
+    find_simulated_effect, insert_audit without a payload tenant) use the
+    sticky default and fail closed when none exists. A DIFFERENT explicit
+    tenant on an already-scoped connection is refused (TenantMismatch):
+    EffectLedger connections are single-tenant.
+
+    POOL-HYGIENE DUTY: the sticky default survives COMMIT and must be
+    cleared before a connection returns to a pool:
+    ``atlas_eval.pg.reset_tenant_context(conn)`` (EffectService.close
+    already does this for service-owned connections).
+    """
+
     def __init__(self, conn) -> None:
         self.conn = conn
+
+    # ------------------------------------------------------------------
+    # RLS tenant context (FORCE RLS: every statement is scoped by
+    # tenant_id = current_setting('atlas_eval.tenant_id', true))
+    # ------------------------------------------------------------------
+
+    def _current_tenant_setting(self):
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT current_setting(%s, true)", (RLS_TENANT_GUC,))
+            value = cur.fetchone()[0]
+        return value or None
+
+    def _ensure_tenant(self, tenant_id) -> str:
+        """Validate an explicit tenant param and set the RLS context.
+
+        First tenant-parameterized call on a connection also installs the
+        STICKY session default (committed immediately) so subsequent
+        tenant-less calls (fenced_transition, find_simulated_effect,
+        insert_audit, ...) stay scoped. A DIFFERENT explicit tenant on an
+        already-scoped connection is refused (tenant_mismatch): EffectLedger
+        connections are single-tenant; RESET the context first to re-scope.
+        """
+        tenant_id = validate_tenant_id(tenant_id)
+        current = self._current_tenant_setting()
+        if current is not None and current != tenant_id:
+            raise TenantMismatch(
+                f"tenant_mismatch: connection is already scoped to "
+                f"{current!r}; refusing {tenant_id!r} "
+                "(EffectLedger connections are single-tenant; "
+                f"RESET {RLS_TENANT_GUC} to re-scope)"
+            )
+        if current is None:
+            from .pg import set_tenant_context
+
+            set_tenant_context(self.conn, tenant_id, local=False)
+        return tenant_id
+
+    def _require_tenant_context(self) -> str:
+        """Sticky default for tenant-less calls (fail-closed when unset)."""
+        current = self._current_tenant_setting()
+        if current is None:
+            raise TenantContextMissing(
+                "no RLS tenant context on this connection: pass an explicit "
+                "tenant_id parameter or set it via "
+                "atlas_eval.pg.set_tenant_context"
+            )
+        return current
 
     # ------------------------------------------------------------------
     # Legacy single-phase API (signature-compatible; storage-only now)
@@ -61,6 +144,7 @@ class EffectLedger:
         Raises PayloadConflict on a payload mismatch for the same key.
         NON-COMMITTING: the caller owns the transaction.
         """
+        tenant_id = self._ensure_tenant(tenant_id)
         existing = self._find(tenant_id, idempotency_key)
         if existing is not None:
             self._assert_compatible(existing, action, payload_hash)
@@ -118,6 +202,7 @@ class EffectLedger:
         return "replayed", winner
 
     def lookup_by_operation(self, tenant_id: str, operation_id: str) -> dict | None:
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
             cur.execute(
                 f"SELECT effect_id, operation_id, idempotency_key, action, "
@@ -129,36 +214,41 @@ class EffectLedger:
         return self._row(row)
 
     def lookup_by_key(self, tenant_id: str, idempotency_key: str) -> dict | None:
+        tenant_id = self._ensure_tenant(tenant_id)
         return self._find(tenant_id, idempotency_key)
 
     def effects(self, tenant_id: str | None = None) -> list[dict]:
+        # Tenant-mandatory (T3-R-009): an unscoped listing is refused.
+        if tenant_id is None:
+            raise TenantContextMissing(
+                "effects() requires an explicit tenant_id "
+                "(unscoped effect listings are refused)"
+            )
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
-            if tenant_id is None:
-                cur.execute(
-                    f"SELECT effect_id, tenant_id, run_id, operation_id, "
-                    f"idempotency_key, action, payload_hash, status, result_json "
-                    f"FROM {HARNESS_SCHEMA}.effect_ledger ORDER BY created_at"
-                )
-            else:
-                cur.execute(
-                    f"SELECT effect_id, tenant_id, run_id, operation_id, "
-                    f"idempotency_key, action, payload_hash, status, result_json "
-                    f"FROM {HARNESS_SCHEMA}.effect_ledger WHERE tenant_id=%s "
-                    f"ORDER BY created_at",
-                    (tenant_id,),
-                )
+            cur.execute(
+                f"SELECT effect_id, tenant_id, run_id, operation_id, "
+                f"idempotency_key, action, payload_hash, status, result_json "
+                f"FROM {HARNESS_SCHEMA}.effect_ledger WHERE tenant_id=%s "
+                f"ORDER BY created_at",
+                (tenant_id,),
+            )
             return [self._row(r) for r in cur.fetchall()]
 
     def effect_count(self, tenant_id: str | None = None) -> int:
+        # Tenant-mandatory (T3-R-009): an unscoped count is refused.
+        if tenant_id is None:
+            raise TenantContextMissing(
+                "effect_count() requires an explicit tenant_id "
+                "(unscoped effect counts are refused)"
+            )
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
-            if tenant_id is None:
-                cur.execute(f"SELECT COUNT(*) FROM {HARNESS_SCHEMA}.effect_ledger")
-            else:
-                cur.execute(
-                    f"SELECT COUNT(*) FROM {HARNESS_SCHEMA}.effect_ledger "
-                    f"WHERE tenant_id=%s",
-                    (tenant_id,),
-                )
+            cur.execute(
+                f"SELECT COUNT(*) FROM {HARNESS_SCHEMA}.effect_ledger "
+                f"WHERE tenant_id=%s",
+                (tenant_id,),
+            )
             return int(cur.fetchone()[0])
 
     # ------------------------------------------------------------------
@@ -166,6 +256,7 @@ class EffectLedger:
     # ------------------------------------------------------------------
 
     def find_full(self, tenant_id: str, idempotency_key: str) -> dict | None:
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
             cur.execute(
                 f"SELECT {_EFFECT_COLUMNS} FROM {HARNESS_SCHEMA}.effect_ledger "
@@ -190,6 +281,7 @@ class EffectLedger:
         ttl_seconds: float,
     ) -> bool:
         """Fresh PENDING claim. Returns True when this caller won the key."""
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
             cur.execute(
                 f"""
@@ -219,6 +311,7 @@ class EffectLedger:
         ttl_seconds: float,
     ) -> int | None:
         """Steal an EXPIRED PENDING claim. Returns the new claim_epoch."""
+        self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
             cur.execute(
                 f"""
@@ -249,6 +342,7 @@ class EffectLedger:
         result: dict | None = None,
     ) -> int | None:
         """Fenced PENDING -> terminal transition; returns new epoch or None."""
+        self._require_tenant_context()
         result_json = json.dumps(result, allow_nan=False) if result is not None else None
         with self.conn.cursor() as cur:
             cur.execute(
@@ -281,6 +375,7 @@ class EffectLedger:
         No fencing: UNKNOWN rows have no live claim. When targeting PENDING
         a fresh claim (token + TTL) is installed and the epoch advances.
         """
+        self._require_tenant_context()
         result_json = json.dumps(result, allow_nan=False) if result is not None else None
         if to_status == "PENDING":
             if new_owner_token is None or ttl_seconds is None:
@@ -309,14 +404,31 @@ class EffectLedger:
         return int(row[0]) if row else None
 
     def insert_audit(self, kind: str, payload: dict) -> None:
+        # M5 dual-write: tenant_id/run_id columns + payload keys. The tenant
+        # comes from the payload (in scope of the audited effect) or from the
+        # sticky connection default; an audit row is never written without a
+        # tenant (the M5 trigger refuses as fail-closed backstop).
+        payload_tenant = payload.get("tenant_id")
+        if payload_tenant is not None:
+            tenant_id = self._ensure_tenant(payload_tenant)
+        else:
+            tenant_id = self._require_tenant_context()
+        run_id = payload.get("run_id")
+        merged = dict(payload)
+        merged["tenant_id"] = tenant_id
+        if run_id is not None:
+            merged.setdefault("run_id", run_id)
         with self.conn.cursor() as cur:
             cur.execute(
-                f"INSERT INTO {HARNESS_SCHEMA}.audit_events(kind, payload_json) "
-                f"VALUES (%s,%s)",
-                (kind, json.dumps(payload, default=str)),
+                f"INSERT INTO {HARNESS_SCHEMA}.audit_events"
+                f"(kind, payload_json, tenant_id, run_id) VALUES (%s,%s,%s,%s)",
+                (
+                    kind, json.dumps(merged, default=str), tenant_id, run_id,
+                ),
             )
 
     def audit_events(self, tenant_id: str) -> list[dict]:
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
             cur.execute(
                 f"SELECT kind, payload_json FROM {HARNESS_SCHEMA}.audit_events "
@@ -344,6 +456,7 @@ class EffectLedger:
         effect and the ledger COMMITTED state share one commit — the outbox
         pattern for the simulated executor.
         """
+        tenant_id = self._ensure_tenant(tenant_id)
         with self.conn.cursor() as cur:
             cur.execute(
                 f"""
@@ -361,6 +474,7 @@ class EffectLedger:
             )
 
     def find_simulated_effect(self, effect_id: str) -> list[dict]:
+        self._require_tenant_context()
         with self.conn.cursor() as cur:
             cur.execute(
                 f"SELECT effect_id, tenant_id, idempotency_key, action, "

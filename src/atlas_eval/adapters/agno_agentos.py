@@ -13,10 +13,16 @@ def build_agno_agent(
     """Build an Agno Agent with explicitly supplied evaluation tools."""
     try:
         from agno.agent import Agent
+        from agno.db.postgres import PostgresDb
     except ImportError as exc:
         raise RuntimeError(
             "Install the agno optional dependency group to use this adapter"
         ) from exc
+
+    if type(db).__name__ == "PostgresDb":
+        raise RuntimeError(
+            "raw PostgresDb is forbidden: use TenantAwarePostgresDb"
+        )
 
     return Agent(
         name="atlas-order-exception-evaluation",

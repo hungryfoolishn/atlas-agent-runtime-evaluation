@@ -23,9 +23,14 @@ import time
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
+from .pg import HARNESS_SCHEMA, connect, set_tenant_context
 from .adapters.deepagents_langgraph import build_deepagents_graph
+from .adapters.langgraph_tenant_checkpointer import open_tenant_scoped_saver
+from .adapters.agno_tenant_db import build_tenant_aware_postgres_db
+from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
+from .run_registry import RunRegistry
 from .t1_runtime import (
+    build_security_context_from_cfg,
     T1RuntimeContext,
     agno_session_id,
     build_agno_scripted_model,
@@ -99,12 +104,16 @@ def _claim_own_job(db, worker_id: str, job_id: str, ctx: T1RuntimeContext,
 
 
 def run_langgraph_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
-    from langgraph.checkpoint.postgres import PostgresSaver
 
     dsn = os.environ["ATLAS_EVAL_PG_DSN"]
-    cm = PostgresSaver.from_conn_string(dsn)
+    cm = open_tenant_scoped_saver(
+        dsn,
+        security=ctx.security_context,
+        registry=ctx.run_registry,
+        run_id=cfg["run_id"],
+        setup=True,
+    )
     saver = cm.__enter__()
-    saver.setup()
     thread_id = f"t1-{cfg['run_id']}"
     config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}}
 
@@ -125,7 +134,11 @@ def run_langgraph_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
     else:
         # Recovery: verify persisted state CROSS-PROCESS before resuming.
         persisted = load_persisted_step_outputs_langgraph(
-            os.environ["ATLAS_EVAL_PG_DSN"], thread_id
+            os.environ["ATLAS_EVAL_PG_DSN"],
+            thread_id,
+            security=ctx.security_context,
+            registry=ctx.run_registry,
+            run_id=cfg["run_id"],
         )
         persisted_steps = [k for k in ("A", "B", "C") if k in persisted]
         if "A" not in persisted:
@@ -167,14 +180,15 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
     from uuid import uuid4
 
     from agno.agent import Agent
-    from agno.db.postgres import PostgresDb
 
     from .effects import EffectService
 
-    dsn = os.environ["ATLAS_EVAL_PG_DSN"].replace(
-        "postgresql://", "postgresql+psycopg://"
+    db = build_tenant_aware_postgres_db(
+        os.environ["ATLAS_EVAL_PG_DSN"],
+        security=ctx.security_context,
+        registry=ctx.run_registry,
+        run_id=cfg["run_id"],
     )
-    db = PostgresDb(db_url=dsn, db_schema="agno_eval")
     # T2 runs use the independent t2- session namespace; T1 keeps its
     # frozen t1- namespace (see t1_runtime.agno_session_id).
     session_id = agno_session_id(cfg)
@@ -189,7 +203,9 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
         ctx.effect_config = effect_cfg
         # Frozen contract: EffectService owns an EXCLUSIVE connection; the
         # harness event connection (ctx.conn) never carries service work.
-        ctx.effect_service = EffectService(connect())
+        svc_conn = connect()
+        set_tenant_context(svc_conn, security.tenant_id)
+        ctx.effect_service = EffectService(svc_conn)
 
     def run_step(step_id: str) -> None:
         """REAL Agno runtime execution: Agent.run() executes the step tool."""
@@ -389,7 +405,6 @@ def main() -> int:
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
 
     conn = connect()
-    ensure_harness_schema(conn)
     markers = CrashMarkerStore(conn)
     crash_point = (cfg.get("crash_points") or [""])[0]
     ctx = T1RuntimeContext(
@@ -398,6 +413,31 @@ def main() -> int:
     )
 
     try:
+        security = build_security_context_from_cfg(cfg)
+        set_tenant_context(conn, security.tenant_id)
+        registry = RunRegistry(conn)
+        registry.validate_recovery(security)
+        ctx.security_context = security
+        ctx.run_registry = registry
+        if cfg["candidate"] == "deepagents_langgraph":
+            registry.create_binding(
+                run_id=cfg["run_id"],
+                tenant_id=security.tenant_id,
+                resource_type="langgraph_thread",
+                external_id=f"t1-{cfg['run_id']}",
+                created_by="worker",
+            )
+        elif cfg["candidate"] == "agno":
+            registry.create_binding(
+                run_id=cfg["run_id"],
+                tenant_id=security.tenant_id,
+                resource_type="agno_session",
+                external_id=agno_session_id(cfg),
+                created_by="worker",
+            )
+        # Binding creation may ride the recovery-read outer transaction; commit
+        # BEFORE any framework access or queue work.
+        conn.commit()
         ctx.event("worker_started")
         if cfg["candidate"] == "deepagents_langgraph":
             run_langgraph_worker(cfg, ctx)

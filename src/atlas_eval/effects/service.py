@@ -7,6 +7,7 @@ Split from __init__ for readability; the public API remains
 from __future__ import annotations
 
 import functools
+import json
 import os
 import uuid
 from dataclasses import dataclass, replace
@@ -15,6 +16,7 @@ from enum import StrEnum
 from typing import Any, Callable, Protocol
 
 from ..effect_ledger import EffectLedger
+from ..pg import RLS_TENANT_GUC, HARNESS_SCHEMA
 from .canonical import canonical_json, canonical_payload_hash
 
 try:  # psycopg is a runtime dependency; keep import failures diagnosable
@@ -143,11 +145,40 @@ class SimulatedJournalVerifier:
         self.conn = conn
 
     def verify(self, effect_row: dict) -> VerificationOutcome:
-        rows = EffectLedger(self.conn).find_simulated_effect(effect_row["effect_id"])
-        current = [r for r in rows if r["claim_epoch"] == effect_row["claim_epoch"]]
+        # Tenant-mandatory reconcile read (T3-R-010): journal rows are
+        # filtered by the effect row's OWN tenant, never by effect_id alone.
+        tenant_id = effect_row.get("tenant_id")
+        if (
+            not isinstance(tenant_id, str)
+            or not tenant_id.strip()
+            or tenant_id.strip().lower() == "unknown"
+        ):
+            raise EffectProtocolError(
+                "effect_row must carry a non-empty tenant_id (tenant-mandatory "
+                "reconcile read)"
+            )
+        # Verified resource tenant (the row came from a tenant-scoped ledger
+        # read): set the RLS context transaction-scoped for this read.
+        with self.conn.transaction():
+            self.conn.execute(
+                "SELECT set_config(%s, %s, true)",
+                (RLS_TENANT_GUC, tenant_id),
+            )
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    f"SELECT claim_epoch, result_json "
+                    f"FROM {HARNESS_SCHEMA}.simulated_effect_journal "
+                    f"WHERE effect_id=%s AND tenant_id=%s ORDER BY id",
+                    (effect_row["effect_id"], tenant_id),
+                )
+                rows = cur.fetchall()
+        current = [r for r in rows if int(r[0]) == effect_row["claim_epoch"]]
         if current:
+            result = current[-1][1]
+            if not isinstance(result, dict):
+                result = json.loads(result)
             return VerificationOutcome(
-                VerificationOutcome.CONFIRMED_COMMITTED, result=current[-1]["result"]
+                VerificationOutcome.CONFIRMED_COMMITTED, result=result
             )
         return VerificationOutcome(VerificationOutcome.CONFIRMED_NOT_COMMITTED)
 
@@ -225,6 +256,128 @@ def _public_exit(fn):
     return wrapper
 
 
+class _TenantScopedLedger(EffectLedger):
+    """T3 Phase 1 hardening of the storage layer used BY EffectService (FC-7).
+
+    Same non-committing storage discipline as EffectLedger; the differences:
+
+    - Every UPDATE (fenced transition / reconciliation transition) filters
+      ``AND tenant_id=%s`` in addition to effect_id (T3-R-007).
+    - Audit writes carry the tenant_id/run_id COLUMNS as well as the payload
+      keys (M5 dual-write) and refuse a missing tenant (fail-closed).
+    - Simulated-journal reads can be tenant-filtered (T3-R-010).
+
+    The legacy EffectLedger class is untouched for preflight/legacy callers;
+    audit_events is additionally protected by the M5 write-time trigger in
+    pg.py.
+    """
+
+    def insert_audit(self, kind: str, payload: dict) -> None:
+        tenant_id = payload.get("tenant_id")
+        if (
+            not isinstance(tenant_id, str)
+            or not tenant_id.strip()
+            or tenant_id.strip().lower() == "unknown"
+        ):
+            raise EffectProtocolError(
+                "audit payload must carry a non-empty tenant_id (fail-closed)"
+            )
+        run_id = payload.get("run_id")
+        merged = dict(payload)
+        merged["tenant_id"] = tenant_id
+        if run_id is not None:
+            merged.setdefault("run_id", run_id)
+        with self.conn.cursor() as cur:
+            cur.execute(
+                f"INSERT INTO {HARNESS_SCHEMA}.audit_events"
+                f"(kind, payload_json, tenant_id, run_id) VALUES (%s,%s,%s,%s)",
+                (kind, json.dumps(merged, default=str), tenant_id, run_id),
+            )
+
+    def fenced_transition(
+        self,
+        *,
+        effect_id: str,
+        from_status: str,
+        to_status: str,
+        owner_token: str,
+        claim_epoch: int,
+        result: dict | None = None,
+        tenant_id: str | None = None,
+    ) -> int | None:
+        """Fenced PENDING -> terminal transition, tenant-scoped."""
+        if not isinstance(tenant_id, str) or not tenant_id:
+            raise EffectProtocolError(
+                "fenced_transition requires tenant_id (fail-closed scoping)"
+            )
+        result_json = json.dumps(result, allow_nan=False) if result is not None else None
+        with self.conn.cursor() as cur:
+            cur.execute(
+                f"""
+                UPDATE {HARNESS_SCHEMA}.effect_ledger
+                SET status=%s, result_json=%s, owner_token=NULL,
+                    owner_expires_at=NULL, updated_at=now()
+                WHERE effect_id=%s AND tenant_id=%s AND status=%s
+                  AND owner_token=%s AND claim_epoch=%s
+                RETURNING claim_epoch
+                """,
+                (
+                    to_status, result_json, effect_id, tenant_id, from_status,
+                    owner_token, int(claim_epoch),
+                ),
+            )
+            row = cur.fetchone()
+        return int(row[0]) if row else None
+
+    def unfenced_transition(
+        self,
+        *,
+        effect_id: str,
+        from_status: str,
+        to_status: str,
+        result: dict | None = None,
+        new_owner_token: str | None = None,
+        ttl_seconds: float | None = None,
+        tenant_id: str | None = None,
+    ) -> int | None:
+        """Reconciliation transition, tenant-scoped."""
+        if not isinstance(tenant_id, str) or not tenant_id:
+            raise EffectProtocolError(
+                "unfenced_transition requires tenant_id (fail-closed scoping)"
+            )
+        result_json = json.dumps(result, allow_nan=False) if result is not None else None
+        if to_status == "PENDING":
+            if new_owner_token is None or ttl_seconds is None:
+                raise ValueError(
+                    "PENDING target requires new_owner_token and ttl_seconds"
+                )
+            query = f"""
+                UPDATE {HARNESS_SCHEMA}.effect_ledger
+                SET status='PENDING', result_json=NULL, owner_token=%s,
+                    owner_expires_at=now() + (%s * interval '1 second'),
+                    claim_epoch=claim_epoch + 1, updated_at=now()
+                WHERE effect_id=%s AND tenant_id=%s AND status=%s
+                RETURNING claim_epoch
+            """
+            params = (
+                new_owner_token, float(ttl_seconds), effect_id, tenant_id,
+                from_status,
+            )
+        else:
+            query = f"""
+                UPDATE {HARNESS_SCHEMA}.effect_ledger
+                SET status=%s, result_json=%s, owner_token=NULL,
+                    owner_expires_at=NULL, updated_at=now()
+                WHERE effect_id=%s AND tenant_id=%s AND status=%s
+                RETURNING claim_epoch
+            """
+            params = (to_status, result_json, effect_id, tenant_id, from_status)
+        with self.conn.cursor() as cur:
+            cur.execute(query, params)
+            row = cur.fetchone()
+        return int(row[0]) if row else None
+
+
 class EffectService:
     """Unified effect entry point for both runtime candidates.
 
@@ -254,7 +407,7 @@ class EffectService:
         lock_timeout_seconds: float = 5.0,
     ) -> None:
         self.conn = conn
-        self.ledger = EffectLedger(conn)
+        self.ledger = _TenantScopedLedger(conn)
         self.claim_ttl_seconds = float(claim_ttl_seconds)
         self.lock_timeout_seconds = float(lock_timeout_seconds)
         # Ownership flags: only connections created BY the service
@@ -328,6 +481,10 @@ class EffectService:
         try:
             if self._in_transaction(self.conn):
                 self.conn.rollback()
+            try:
+                self.conn.execute(f"RESET {RLS_TENANT_GUC}")
+            except Exception:  # noqa: BLE001 - connection may be broken
+                pass
             self.conn.close()
         finally:
             self._closed = True
@@ -361,6 +518,7 @@ class EffectService:
         """Execute or replay one business effect (frozen semantics)."""
         self._guard_exclusive_connection()
         tenant_id = self._tenant_of(principal)
+        self._set_session_tenant(tenant_id)
         self._validate_ids(run_id=run_id, action=action, resource_id=resource_id)
         hash_ = canonical_payload_hash(payload)
         key = self._resolve_key(tenant_id, action, resource_id, idempotency_key)
@@ -454,6 +612,7 @@ class EffectService:
         """Resolve an UNKNOWN effect through read-only verification."""
         self._guard_exclusive_connection()
         tenant_id = self._tenant_of(principal)
+        self._set_session_tenant(tenant_id)
         if not isinstance(idempotency_key, str) or not idempotency_key:
             raise EffectProtocolError("idempotency_key must be a non-empty string")
         row = self.ledger.find_full(tenant_id, idempotency_key)
@@ -485,6 +644,7 @@ class EffectService:
                     from_status=EffectStatus.UNKNOWN,
                     to_status=EffectStatus.COMMITTED,
                     result=result,
+                    tenant_id=row["tenant_id"],
                 )
                 self._audit(
                     "effect_reconciled",
@@ -533,6 +693,7 @@ class EffectService:
                     to_status=EffectStatus.PENDING,
                     new_owner_token=fresh_token,
                     ttl_seconds=self.claim_ttl_seconds,
+                    tenant_id=row["tenant_id"],
                 )
                 self._audit(
                     "effect_reconciled",
@@ -578,6 +739,7 @@ class EffectService:
         """Read-only lookup; None for unknown keys."""
         self._guard_exclusive_connection()
         tenant_id = self._tenant_of(principal)
+        self._set_session_tenant(tenant_id)
         if not isinstance(idempotency_key, str) or not idempotency_key:
             raise EffectProtocolError("idempotency_key must be a non-empty string")
         row = self.ledger.find_full(tenant_id, idempotency_key)
@@ -728,6 +890,7 @@ class EffectService:
                 effect_id=row["effect_id"], from_status=EffectStatus.PENDING,
                 to_status=to_status, owner_token=row["owner_token"],
                 claim_epoch=row["claim_epoch"], result=result,
+                tenant_id=row["tenant_id"],
             )
             if new_epoch is None:
                 self._audit(
@@ -757,6 +920,7 @@ class EffectService:
                 effect_id=row["effect_id"], from_status=EffectStatus.PENDING,
                 to_status=EffectStatus.UNKNOWN, owner_token=row["owner_token"],
                 claim_epoch=row["claim_epoch"], result=None,
+                tenant_id=row["tenant_id"],
             )
             if new_epoch is not None:
                 self._audit(
@@ -842,6 +1006,14 @@ class EffectService:
             return f"{tenant_id}:{action}:{resource_id}"
         if not isinstance(idempotency_key, str) or not idempotency_key:
             raise EffectProtocolError("idempotency_key must be a non-empty string")
+        # Server-side key-format validation (T3-R-013): a caller-supplied key
+        # whose tenant segment differs from the principal tenant is refused
+        # BEFORE any row is touched.
+        if idempotency_key.split(":", 1)[0] != tenant_id:
+            raise EffectProtocolError(
+                "idempotency_key tenant segment does not match the principal "
+                "tenant (cross-tenant key spoofing refused)"
+            )
         return idempotency_key
 
     def _validate_ids(self, *, run_id: str, action: str, resource_id: str) -> None:
@@ -853,8 +1025,15 @@ class EffectService:
 
     def _tenant_of(self, principal: Any) -> str:
         tenant_id = getattr(principal, "tenant_id", None)
-        if not isinstance(tenant_id, str) or not tenant_id:
-            raise EffectProtocolError("principal must carry a non-empty tenant_id")
+        if (
+            not isinstance(tenant_id, str)
+            or not tenant_id.strip()
+            or tenant_id.strip().lower() == "unknown"
+        ):
+            raise EffectProtocolError(
+                "principal must carry a non-empty, valid tenant_id "
+                "(never blank or 'unknown')"
+            )
         return tenant_id
 
     def _claim_is_live(self, row: dict) -> bool:
@@ -884,6 +1063,22 @@ class EffectService:
                 "EffectService requires an exclusive connection without an "
                 "open transaction"
             )
+
+    def _set_session_tenant(self, tenant_id: str) -> None:
+        """RLS tenant context for this EXCLUSIVE connection (session-scoped).
+
+        Session scope (not LOCAL) is required because the service owns
+        multiple phase transactions (T1/T2/T3 each commit); the context is
+        set from the principal-derived tenant (server-issued), validated
+        fail-closed, and RESET when the service closes its connection.
+        """
+        from ..security_context import validate_tenant_id
+
+        tenant_id = validate_tenant_id(tenant_id)
+        self.conn.execute(
+            "SELECT set_config(%s, %s, false)",
+            (RLS_TENANT_GUC, tenant_id),
+        )
 
     def _settle(self) -> None:
         """End any implicit READ transaction on the exclusive connection.

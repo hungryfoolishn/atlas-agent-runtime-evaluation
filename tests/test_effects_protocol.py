@@ -765,6 +765,12 @@ def test_scenario_13_storage_layer_never_commits_outer_transaction():
     conn, svc, ledger, pr, tenant = _new_env()
     try:
         conn.commit()
+        # T3 Phase 1 RLS adaptation (master, addendum V1.2-F): storage-layer
+        # unit tests run under FORCED RLS; this single-tenant test connection
+        # installs the sticky session context up front. Assertions unchanged.
+        from atlas_eval.pg import set_tenant_context
+
+        set_tenant_context(conn, tenant, local=False)
         # caller opens an outer transaction with a sentinel row
         cur = conn.cursor()
         cur.execute(
@@ -1116,6 +1122,11 @@ def test_service_connection_separated_from_event_connection():
         from atlas_eval.pg import connect
 
         event_conn = connect(DSN)  # harness ctx.conn analogue
+        # T3 Phase 1 RLS adaptation (master, addendum V1.2-F): the dedicated
+        # event connection is single-tenant; set its session context.
+        from atlas_eval.pg import set_tenant_context
+
+        set_tenant_context(event_conn, tenant, local=False)
         try:
             def executor_with_event_write(payload, ctx):
                 cur = event_conn.cursor()

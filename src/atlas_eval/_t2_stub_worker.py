@@ -36,7 +36,7 @@ from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
 from .effects import EffectService, canonical_payload_hash, make_simulated_executor
-from .pg import HARNESS_SCHEMA, connect, ensure_harness_schema
+from .pg import HARNESS_SCHEMA, connect, set_tenant_context
 from .t1_runtime import T1RuntimeContext
 
 SCRIPT_TOOL_NAMES = ("step_a_tool", "step_b_tool", "execute_refund")
@@ -187,7 +187,6 @@ def main() -> int:
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
 
     conn = connect()
-    ensure_harness_schema(conn)
     markers = CrashMarkerStore(conn)
     crash_point = (cfg.get("crash_points") or [""])[0]
     ctx = T1RuntimeContext(
@@ -197,17 +196,43 @@ def main() -> int:
     eff = dict(cfg["effect"])
     # Contract §5: EffectService owns an EXCLUSIVE connection, never ctx.conn.
     svc_conn = connect()
+    # Context is set after SecurityContext construction below and before the
+    # service's first effect-path statement.
     service = EffectService(svc_conn)
 
-    from langgraph.checkpoint.postgres import PostgresSaver
 
     from .adapters.deepagents_langgraph import build_deepagents_graph
+    from .adapters.langgraph_tenant_checkpointer import open_tenant_scoped_saver
+    from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
+    from .run_registry import RunRegistry
 
     try:
+        security = build_security_context_from_cfg(cfg)
+        set_tenant_context(conn, security.tenant_id)
+        registry = RunRegistry(conn)
+        registry.validate_recovery(security)
+        ctx.security_context = security
+        ctx.run_registry = registry
+        registry.create_binding(
+            run_id=cfg["run_id"],
+            tenant_id=security.tenant_id,
+            resource_type="langgraph_thread",
+            external_id=f"t1-{cfg['run_id']}",
+            created_by="worker",
+        )
+        # Explicit commit before framework access / effect work.
+        conn.commit()
+        set_tenant_context(svc_conn, security.tenant_id)
         ctx.event("worker_started")
         thread_id = f"t1-{cfg['run_id']}"
         config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}}
-        cm = PostgresSaver.from_conn_string(os.environ["ATLAS_EVAL_PG_DSN"])
+        cm = open_tenant_scoped_saver(
+            os.environ["ATLAS_EVAL_PG_DSN"],
+            security=ctx.security_context,
+            registry=ctx.run_registry,
+            run_id=cfg["run_id"],
+            setup=True,
+        )
         saver = cm.__enter__()
         try:
             saver.setup()

@@ -64,6 +64,11 @@ def build_deepagents_graph(
             "Install the deepagents optional dependency group to use this adapter"
         ) from exc
 
+    if type(checkpointer).__name__ == "PostgresSaver":
+        raise RuntimeError(
+            "raw PostgresSaver is forbidden: use TenantScopedSaver"
+        )
+
     _disable_default_general_purpose_subagent(model)
 
     middleware = [FilesystemMiddleware(tools=["read_file"])]

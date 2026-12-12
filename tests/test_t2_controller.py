@@ -247,6 +247,11 @@ def test_concurrent_same_key_single_effect():
         t.join()
 
     conn = connect()
+    # T3 Phase 1 RLS adaptation (master, addendum V1.2-F): final verification
+    # read on a fresh bare connection installs its session context first.
+    from atlas_eval.pg import set_tenant_context
+
+    set_tenant_context(conn, tenant, local=False)
     try:
         with conn.cursor() as cur:
             cur.execute(
