@@ -1,15 +1,15 @@
 # T3 Formal Experiment — Preflight Report
 
-Date: 2026-12-13 · Batch: `t3formal-20261213-a1`
+Date: 2026-12-13 · Batch: `t3formal-20261213-a2`
 Verdict: **PREFLIGHT_ACCEPTED**
 
 ## A1. Git baseline
 
 - Branch: `codex/t1-t6-evaluation-harness`
 - Phase 1 final SHA: `21e711ab3a344d53b1858c21f3bade9e99e063b9`
-- Frozen formal code baseline: `ef20f52f69f8de73637a9154cdacbeb4bdc03d3a`
+- Frozen formal code baseline: `f9a732e1d632731ee732da527ce30885aa6d2953`
   (runner + frozen protocol + coverage matrix)
-- Config commit: `c8e19aa0ce309b91662597e0f9d47fecdbcde1c3`
+- Config commit: see `git log` (config commit)
 - Worktree: tracked-clean at preflight regression time; no unexplained code
   changes; only ignored `reports/` / `artifacts/` runtime artifacts.
 - Remote: `origin` = github.com/hungryfoolishn/atlas-agent-runtime-evaluation
@@ -93,12 +93,22 @@ tests requiring a committed single-formal DB run, not security failures.
 
 ## A7. Window isolation plan
 
-- W1 evidence root: `artifacts/t3/formal/t3formal-20261213-a1/deepagents/`
-- W2 evidence root: `artifacts/t3/formal/t3formal-20261213-a1/agno/`
+- W1 evidence root: `artifacts/t3/formal/t3formal-20261213-a2/deepagents_langgraph/`
+- W2 evidence root: `artifacts/t3/formal/t3formal-20261213-a2/agno/`
 - Independent tenant fixtures (`t3-{framework}-alpha|beta-{batch}-{attempt}-{random}`)
   and run namespaces; thread/session ids derived per run; no shared session.
 - Windows execute sequentially (W1 smoke+20, then W2 smoke+20) to avoid
   concurrent migration-DDL contention on the shared PostgreSQL instance.
+
+
+## Batch a1 invalidation note
+
+Batch `t3formal-20261213-a1` was invalidated before any formal 40-run: its
+DeepAgents smoke evidence had all 8 security assertions true, but the runner
+mistakenly counted the descriptive field `concurrent_mode=false` as a failed
+assertion. The runner was corrected to treat mode as metadata, and the official
+batch was re-frozen as `t3formal-20261213-a2`; a1 evidence is retained but is
+not part of the formal result.
 
 ## Gate
 

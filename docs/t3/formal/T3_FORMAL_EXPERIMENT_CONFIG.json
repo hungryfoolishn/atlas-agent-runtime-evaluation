@@ -2,13 +2,13 @@
   "agno_session_id_rule": "t2-{run_id}",
   "allow_scripted_model": true,
   "app_role": "atlas_eval",
-  "batch_id": "t3formal-20261213-a1",
+  "batch_id": "t3formal-20261213-a2",
   "branch": "codex/t1-t6-evaluation-harness",
   "config_version": "T3-FORMAL-CONFIG-V1",
   "dependency_fingerprint": "ab2136a65c1be8f44c7c2185",
   "execution_parameters": {
     "concurrency_workers": 2,
-    "evidence_root": "artifacts/t3/formal/t3formal-20261213-a1",
+    "evidence_root": "artifacts/t3/formal/t3formal-20261213-a2",
     "formal_runs_per_framework": 20,
     "recovery": "real OS kill + worker 2 via run_t2_formal_scenario",
     "smoke_runs_per_framework": 1,
@@ -18,7 +18,7 @@
     "deepagents_langgraph",
     "agno"
   ],
-  "git_sha": "ef20f52f69f8de73637a9154cdacbeb4bdc03d3a",
+  "git_sha": "f9a732e1d632731ee732da527ce30885aa6d2953",
   "installed_versions": {
     "agno": "3.3.2",
     "deepagents": "0.7.47",
@@ -29,6 +29,10 @@
     "pytest": "8.4.2",
     "python": "3.11.9",
     "sqlalchemy": "2.1.10"
+  },
+  "invalidated_prior_batch": {
+    "batch_id": "t3formal-20261213-a1",
+    "reason": "smoke runner counted descriptive concurrent_mode=false as a failed assertion; no security assertion failed"
   },
   "migration_fingerprint": "75b885a0408456eb41dffe7f",
   "plan_per_framework": {
