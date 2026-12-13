@@ -1,13 +1,13 @@
 # T3 Formal Experiment — Preflight Report
 
-Date: 2026-12-13 · Batch: `t3formal-20261213-a3`
+Date: 2026-12-13 · Batch: `t3formal-20261213-a4`
 Verdict: **PREFLIGHT_ACCEPTED**
 
 ## A1. Git baseline
 
 - Branch: `codex/t1-t6-evaluation-harness`
 - Phase 1 final SHA: `21e711ab3a344d53b1858c21f3bade9e99e063b9`
-- Frozen formal code baseline: `bdf252320f74a68027506fa6f927abfa72ef3d17`
+- Frozen formal code baseline: `f42fdb420ef78349474e1f663c6a5acb29afccaf`
   (runner + frozen protocol + coverage matrix)
 - Config commit: see `git log` (config commit)
 - Worktree: tracked-clean at preflight regression time; no unexplained code
@@ -83,7 +83,7 @@ Command (DSN + PYTHONPATH set, clean tracked tree):
 Result:
 
 ```
-199 passed, 4 skipped, 0 failed in 157.30s
+199 passed, 4 skipped, 0 failed in 145.92s
 ```
 
 Coverage includes T2 R1–R8, the 8-run concurrent T2 batch, T1 worker recovery,
@@ -93,21 +93,28 @@ tests requiring a committed single-formal DB run, not security failures.
 
 ## A7. Window isolation plan
 
-- W1 evidence root: `artifacts/t3/formal/t3formal-20261213-a3/deepagents_langgraph/`
-- W2 evidence root: `artifacts/t3/formal/t3formal-20261213-a3/agno/`
+- W1 evidence root: `artifacts/t3/formal/t3formal-20261213-a4/deepagents_langgraph/`
+- W2 evidence root: `artifacts/t3/formal/t3formal-20261213-a4/agno/`
 - Independent tenant fixtures (`t3-{framework}-alpha|beta-{batch}-{attempt}-{random}`)
   and run namespaces; thread/session ids derived per run; no shared session.
 - Windows execute sequentially (W1 smoke+20, then W2 smoke+20) to avoid
   concurrent migration-DDL contention on the shared PostgreSQL instance.
 
 
-## Batch a1 invalidation note
+## Invalidated prior batches
 
-Batch `t3formal-20261213-a1` was invalidated before any formal 40-run: its
-DeepAgents smoke evidence had all 8 security assertions true, but the runner
-mistakenly counted the descriptive field `concurrent_mode=false` as a failed
-assertion. The runner was corrected to treat mode as metadata, and the official
-batch was re-frozen as `t3formal-20261213-a3`; a1 evidence is retained but is
+- `t3formal-20261213-a1`: invalidated before any formal run; smoke counted the
+  descriptive field `concurrent_mode=false` as a failed assertion while all
+  security assertions passed. Fixed: mode is metadata.
+- `t3formal-20261213-a2`: 18 DeepAgents runs PASS, both T3-G records INVALID
+  because T3-G attempts reused tenant/evidence fixtures (idempotency replay
+  against the first attempt). Fixed with unique per-invocation fixtures.
+- `t3formal-20261213-a3`: T3-G evidence paths exceeded Windows MAX_PATH and
+  caused 2 INVALID records. Fixed by shortening T3-G tenant/evidence paths;
+  verified by two independent T3-G invocations (4 real OS-kill/recovery runs,
+  all PASS).
+
+Official batch: `t3formal-20261213-a4`. a1/a2/a3 evidence is retained but is
 not part of the formal result.
 
 ## Gate
