@@ -1364,7 +1364,7 @@ def freeze_config() -> dict:
         "plan": PLAN,
         "real_components": {
             "database": "PostgreSQL via atlas_eval.pg.connect",
-            "approval_service": "atlas_eval.approvals.ApprovalService",
+            "approval_service": "atlas_eval.approval.ApprovalService",
             "authorization_service": "atlas_eval.authorization.AuthorizationService",
             "effect_service": "atlas_eval.effects.service.EffectService",
             "deepagents": "compiled LangGraph runtime for positive paths",
@@ -1497,6 +1497,7 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 
 
 
