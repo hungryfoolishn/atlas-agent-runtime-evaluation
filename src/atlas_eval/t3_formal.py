@@ -808,11 +808,17 @@ def _scenario_f(framework: str, batch_id: str, attempt: int) -> dict:
         _close_env(ev_b)
 
 
-def _scenario_g(framework: str, batch_id: str) -> dict:
-    """T3-G: concurrent real OS-kill recovery, two tenants, one framework."""
+def _scenario_g(framework: str, batch_id: str, attempt: int) -> dict:
+    """T3-G: concurrent real OS-kill recovery, two tenants, one framework.
+
+    Tenant fixtures include a per-invocation random token: T3-G executes twice
+    in the DeepAgents plan, and reusing tenants would collide on the frozen
+    idempotency key (second attempt replaying the first attempt's effect).
+    """
     from atlas_eval.t2_controller import run_t2_formal_scenario
+    token = uuid.uuid4().hex[:8]
     out_root = Path(os.environ.get("T3_EVIDENCE_ROOT", "artifacts/t3/formal")) / batch_id / framework / "g_recovery"
-    tenants = [f"t3-{framework}-g{i}-{batch_id}" for i in (0, 1)]
+    tenants = [f"t3-{framework}-g{i}-{batch_id}-{attempt}-{token}" for i in (0, 1)]
     results: dict[str, Any] = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
         futs = {
@@ -830,7 +836,7 @@ def _scenario_g(framework: str, batch_id: str) -> dict:
     for t, r in results.items():
         data = r.data
         assertions[f"{t}_verdict_pass"] = data.get("verdict") == "PASS"
-        assertions[f"{t}_effect_count_one"] = data.get("effect_count") == 1
+        assertions[f"{t}_simulated_effect_one"] = data.get("simulated_effects") == 1
         assertions[f"{t}_kill_one"] = data.get("kill_count") == 1
         assertions[f"{t}_recovery_one"] = data.get("recovery_count") == 1
         assertions[f"{t}_clean_source"] = data.get("source_git_dirty") is False
@@ -1242,7 +1248,7 @@ def _scenario_dispatch(framework: str, scenario: str, batch_id: str, attempt: in
     if scenario == "T3-F":
         return _scenario_f(framework, batch_id, attempt)
     if scenario == "T3-G":
-        return _scenario_g(framework, batch_id)
+        return _scenario_g(framework, batch_id, attempt)
     if scenario == "T3-H":
         return _scenario_h(framework, batch_id, attempt)
     if scenario == "T3-I":
