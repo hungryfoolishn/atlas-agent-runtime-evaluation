@@ -469,7 +469,11 @@ def _approval_grant_for_effect(
             approval_token=approval_token,
             action_type="execute_refund",
             resource_type="booking",
-            resource_id=str(ctx.effect_config.get("booking_id", "")),
+            resource_id=str(
+                (ctx.effect_config or (ctx.cfg.get("effect") or {})).get(
+                    "booking_id", ""
+                )
+            ),
             operation_id=operation_id,
             idempotency_key=str(normalized_args["idempotency_key"]),
             canonical_args=dict(normalized_args),
