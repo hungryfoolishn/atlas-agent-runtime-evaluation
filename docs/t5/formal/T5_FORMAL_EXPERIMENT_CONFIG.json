@@ -11,7 +11,7 @@
     "pytest": "8.4.2",
     "python": "3.11.9"
   },
-  "git_sha": "c589a09474b3c231f91b46b7ead65473e6a89311",
+  "git_sha": "6896099b5ed76f4a8f24382025616021d80703bb",
   "notes": [
     "Formal evidence records scripted-model outcomes only; they do not establish LLM prompt-injection robustness.",
     "Approval decisions and effects use the real services and PostgreSQL; no approval or effect mocks are permitted.",
