@@ -432,6 +432,7 @@ def ensure_harness_schema(
     # FORCE RLS, so row-touching migrations run inside the sanctioned
     # owner-privilege window: NO FORCE now, re-FORCE after R1-Rn below.
     _rls_unforce_all(conn, stats)
+    _m_t5_approval_requests(conn, stats)
 
     _m1_runs_registry_columns(conn, stats)
     _m2_runs_composite_anchor(conn, stats)
@@ -1818,3 +1819,174 @@ def _write_migration_report(conn, stats: dict) -> None:
             """,
             (report_json, MIGRATION_REPORT_TENANT),
         )
+def _m_t5_approval_requests(conn, stats: dict) -> None:
+    """T5: approval_requests schema, immutable-binding trigger, and indexes.
+
+    Called before RLS re-application. The table carries tenant_id, so the
+    existing frozen RLS sweep makes it a tenant table automatically.
+    """
+    with conn.cursor() as cur:
+        changed = _table_oid(cur, "approval_requests") is None
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS atlas_eval.approval_requests(
+                approval_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                requester_principal_id TEXT NOT NULL,
+                approver_policy_id TEXT NOT NULL,
+                policy_version TEXT NOT NULL,
+                resource_type TEXT NOT NULL,
+                resource_id TEXT NOT NULL,
+                action_type TEXT NOT NULL,
+                operation_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                canonical_args_json JSONB NOT NULL,
+                payload_hash TEXT NOT NULL,
+                args_digest TEXT NOT NULL,
+                status TEXT NOT NULL,
+                reason TEXT,
+                token_digest TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ NOT NULL,
+                decided_at TIMESTAMPTZ,
+                approver_principal_id TEXT,
+                decision_reason TEXT,
+                version BIGINT NOT NULL DEFAULT 1,
+                correlation_id TEXT,
+                consumed_effect_id TEXT,
+                consumed_operation_id TEXT,
+                consumed_at TIMESTAMPTZ,
+                UNIQUE (tenant_id, operation_id)
+            )
+            """
+        )
+        cur.execute(
+            """
+            DO $do$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname='approval_requests_status_check'
+                ) THEN
+                    ALTER TABLE atlas_eval.approval_requests
+                        ADD CONSTRAINT approval_requests_status_check
+                        CHECK (status IN
+                            ('PENDING','APPROVED','REJECTED','EXPIRED',
+                             'REVOKED','CONSUMED'));
+                END IF;
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname='approval_requests_token_digest_check'
+                ) THEN
+                    ALTER TABLE atlas_eval.approval_requests
+                        ADD CONSTRAINT approval_requests_token_digest_check
+                        CHECK (token_digest ~ '^[0-9a-f]{64}$');
+                END IF;
+            END
+            $do$;
+            """
+        )
+        cur.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_approval_requests_tenant_status
+                ON atlas_eval.approval_requests(tenant_id, status)
+            """
+        )
+        cur.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_approval_requests_effect
+                ON atlas_eval.approval_requests(consumed_effect_id)
+            """
+        )
+        _apply_pg_function(
+            cur,
+            "atlas_eval.enforce_approval_requests_update()",
+            """
+            CREATE OR REPLACE FUNCTION
+                atlas_eval.enforce_approval_requests_update()
+            RETURNS trigger AS $fn$
+            BEGIN
+                IF NEW.approval_id IS DISTINCT FROM OLD.approval_id THEN
+                    RAISE EXCEPTION 'approval binding is immutable';
+                END IF;
+                IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id THEN
+                    RAISE EXCEPTION 'approval tenant is immutable';
+                END IF;
+                IF NEW.requester_principal_id
+                   IS DISTINCT FROM OLD.requester_principal_id
+                OR NEW.approver_policy_id
+                   IS DISTINCT FROM OLD.approver_policy_id
+                OR NEW.policy_version IS DISTINCT FROM OLD.policy_version
+                OR NEW.resource_type IS DISTINCT FROM OLD.resource_type
+                OR NEW.resource_id IS DISTINCT FROM OLD.resource_id
+                OR NEW.action_type IS DISTINCT FROM OLD.action_type
+                OR NEW.operation_id IS DISTINCT FROM OLD.operation_id
+                OR NEW.idempotency_key IS DISTINCT FROM OLD.idempotency_key
+                OR NEW.canonical_args_json
+                   IS DISTINCT FROM OLD.canonical_args_json
+                OR NEW.payload_hash IS DISTINCT FROM OLD.payload_hash
+                OR NEW.args_digest IS DISTINCT FROM OLD.args_digest
+                OR NEW.token_digest IS DISTINCT FROM OLD.token_digest
+                OR NEW.created_at IS DISTINCT FROM OLD.created_at
+                OR NEW.expires_at IS DISTINCT FROM OLD.expires_at THEN
+                    RAISE EXCEPTION 'approval binding is immutable';
+                END IF;
+                IF NEW.version IS DISTINCT FROM OLD.version + 1 THEN
+                    RAISE EXCEPTION 'approval version must increment';
+                END IF;
+                IF OLD.status IN
+                    ('REJECTED','EXPIRED','REVOKED','CONSUMED')
+                THEN
+                    RAISE EXCEPTION 'approval state % is terminal', OLD.status;
+                END IF;
+                IF NOT (
+                    (OLD.status='PENDING' AND NEW.status IN
+                        ('APPROVED','REJECTED','EXPIRED','REVOKED'))
+                 OR (OLD.status='APPROVED' AND NEW.status IN
+                        ('EXPIRED','REVOKED','CONSUMED'))
+                ) THEN
+                    RAISE EXCEPTION 'illegal approval transition % -> %',
+                        OLD.status, NEW.status;
+                END IF;
+                IF NEW.status IN
+                    ('APPROVED','REJECTED','REVOKED','CONSUMED')
+                THEN
+                    IF NEW.decision_reason IS NULL
+                       OR NEW.approver_principal_id IS NULL THEN
+                        RAISE EXCEPTION 'approval decision lacks actor/reason';
+                    END IF;
+                END IF;
+                IF NEW.status='EXPIRED' AND NEW.decision_reason IS NULL THEN
+                    RAISE EXCEPTION 'approval expiration lacks reason';
+                END IF;
+                IF OLD.status='PENDING' AND NEW.status='APPROVED'
+                   AND NEW.decided_at IS NULL THEN
+                    RAISE EXCEPTION 'approval decision lacks decided_at';
+                END IF;
+                IF NEW.status='CONSUMED' AND (
+                    NEW.consumed_effect_id IS NULL
+                    OR NEW.consumed_operation_id IS NULL
+                    OR NEW.consumed_at IS NULL
+                ) THEN
+                    RAISE EXCEPTION 'consumed approval lacks effect binding';
+                END IF;
+                RETURN NEW;
+            END
+            $fn$ LANGUAGE plpgsql
+            """,
+        )
+        if not _trigger_exists(
+            cur, "approval_requests", "approval_requests_lifecycle_immutable"
+        ):
+            cur.execute(
+                """
+                CREATE TRIGGER approval_requests_lifecycle_immutable
+                BEFORE UPDATE ON atlas_eval.approval_requests
+                FOR EACH ROW
+                EXECUTE FUNCTION
+                    atlas_eval.enforce_approval_requests_update()
+                """
+            )
+            changed = True
+        if changed:
+            _ddl(stats, "T5: approval_requests schema, trigger, indexes")
