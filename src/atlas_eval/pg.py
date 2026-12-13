@@ -444,6 +444,12 @@ def ensure_harness_schema(
     if strict_registry_anchoring:
         _revoke_append_only_privileges(conn, stats)
     _m9_runs_immutability_trigger(conn, stats)
+    # T6 Budget Core (frozen: docs/t6/T6_BUDGET_DATABASE_SCHEMA.md): new
+    # tables join the ordered migration BEFORE RLS re-apply so tenant-
+    # scoped budget tables receive ENABLE + FORCE RLS automatically.
+    from .budget_schema import apply_budget_schema
+
+    apply_budget_schema(conn, stats)
     _check_no_unknown_tenants(conn, stats)
     _apply_rls_policies(conn, stats)
     _write_migration_report(conn, stats)
