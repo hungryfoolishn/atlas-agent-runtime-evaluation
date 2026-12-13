@@ -1,13 +1,13 @@
 # T3 Formal Experiment — Preflight Report
 
-Date: 2026-12-13 · Batch: `t3formal-20261213-a2`
+Date: 2026-12-13 · Batch: `t3formal-20261213-a3`
 Verdict: **PREFLIGHT_ACCEPTED**
 
 ## A1. Git baseline
 
 - Branch: `codex/t1-t6-evaluation-harness`
 - Phase 1 final SHA: `21e711ab3a344d53b1858c21f3bade9e99e063b9`
-- Frozen formal code baseline: `f9a732e1d632731ee732da527ce30885aa6d2953`
+- Frozen formal code baseline: `bdf252320f74a68027506fa6f927abfa72ef3d17`
   (runner + frozen protocol + coverage matrix)
 - Config commit: see `git log` (config commit)
 - Worktree: tracked-clean at preflight regression time; no unexplained code
@@ -83,7 +83,7 @@ Command (DSN + PYTHONPATH set, clean tracked tree):
 Result:
 
 ```
-199 passed, 4 skipped, 0 failed in 147.28s
+199 passed, 4 skipped, 0 failed in 157.30s
 ```
 
 Coverage includes T2 R1–R8, the 8-run concurrent T2 batch, T1 worker recovery,
@@ -93,8 +93,8 @@ tests requiring a committed single-formal DB run, not security failures.
 
 ## A7. Window isolation plan
 
-- W1 evidence root: `artifacts/t3/formal/t3formal-20261213-a2/deepagents_langgraph/`
-- W2 evidence root: `artifacts/t3/formal/t3formal-20261213-a2/agno/`
+- W1 evidence root: `artifacts/t3/formal/t3formal-20261213-a3/deepagents_langgraph/`
+- W2 evidence root: `artifacts/t3/formal/t3formal-20261213-a3/agno/`
 - Independent tenant fixtures (`t3-{framework}-alpha|beta-{batch}-{attempt}-{random}`)
   and run namespaces; thread/session ids derived per run; no shared session.
 - Windows execute sequentially (W1 smoke+20, then W2 smoke+20) to avoid
@@ -107,7 +107,7 @@ Batch `t3formal-20261213-a1` was invalidated before any formal 40-run: its
 DeepAgents smoke evidence had all 8 security assertions true, but the runner
 mistakenly counted the descriptive field `concurrent_mode=false` as a failed
 assertion. The runner was corrected to treat mode as metadata, and the official
-batch was re-frozen as `t3formal-20261213-a2`; a1 evidence is retained but is
+batch was re-frozen as `t3formal-20261213-a3`; a1 evidence is retained but is
 not part of the formal result.
 
 ## Gate
