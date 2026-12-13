@@ -816,19 +816,20 @@ def _scenario_g(framework: str, batch_id: str, attempt: int) -> dict:
     idempotency key (second attempt replaying the first attempt's effect).
     """
     from atlas_eval.t2_controller import run_t2_formal_scenario
-    token = uuid.uuid4().hex[:8]
-    out_root = Path(os.environ.get("T3_EVIDENCE_ROOT", "artifacts/t3/formal")) / batch_id / framework / "g_recovery"
-    tenants = [f"t3-{framework}-g{i}-{batch_id}-{attempt}-{token}" for i in (0, 1)]
+    token = uuid.uuid4().hex[:6]
+    fw_short = "da" if framework == DEEPAGENTS else "ag"
+    out_root = Path(os.environ.get("T3_EVIDENCE_ROOT", "artifacts/t3/formal")) / batch_id / framework / "g"
+    tenants = [f"t3g{fw_short}{attempt}{i}{token}" for i in (0, 1)]
     results: dict[str, Any] = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
         futs = {
             t: pool.submit(
                 run_t2_formal_scenario,
                 candidate=framework, scenario="t2b", tenant_id=t,
-                evidence_root=out_root / t, parent_pid=os.getpid(),
+                evidence_root=out_root / f"{attempt}-{i}-{token}", parent_pid=os.getpid(),
                 worker_module="atlas_eval.t1_worker",
             )
-            for t in tenants
+            for i, t in enumerate(tenants)
         }
         for t, fut in futs.items():
             results[t] = fut.result(timeout=420)
