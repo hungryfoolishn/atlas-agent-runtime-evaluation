@@ -1,0 +1,55 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- D:\all\pythoncode\atlas-agent-runtime-evaluation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\admin\.codex\worktrees\t6fp-w1\atlas-agent-runtime-evaluation
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.16.10, cov-6.3.0
+collecting ... collected 45 items
+
+tests/test_t6_budget_core.py::test_budget_tables_are_force_rls PASSED    [  2%]
+tests/test_t6_budget_core.py::test_policies_are_immutable_catalog PASSED [  4%]
+tests/test_t6_budget_core.py::test_terminal_insert_and_illegal_transition_rejected PASSED [  6%]
+tests/test_t6_budget_core.py::test_unknown_tenant_is_rejected PASSED     [  8%]
+tests/test_t6_budget_core.py::test_context_creation_is_idempotent_and_tenant_scoped PASSED [ 11%]
+tests/test_t6_budget_core.py::test_reserve_settle_release_and_ledger_accounting PASSED [ 13%]
+tests/test_t6_budget_core.py::test_budget_exhaustion_is_fail_closed_and_audited PASSED [ 15%]
+tests/test_t6_budget_core.py::test_time_budget_deadline_denies_new_reservations PASSED [ 17%]
+tests/test_t6_budget_core.py::test_concurrency_budget_denies_beyond_live_leases PASSED [ 20%]
+tests/test_t6_budget_core.py::test_per_tool_call_requires_tool_id_and_scopes_per_tool PASSED [ 22%]
+tests/test_t6_budget_core.py::test_atomic_concurrent_reservation_never_overruns PASSED [ 24%]
+tests/test_t6_budget_core.py::test_same_tenant_two_runs_share_tenant_budget PASSED [ 26%]
+tests/test_t6_budget_core.py::test_usage_records_are_idempotent_and_conflicts_rejected PASSED [ 28%]
+tests/test_t6_budget_core.py::test_audit_failure_rolls_back_state_mutation PASSED [ 31%]
+tests/test_t6_budget_core.py::test_unknown_reconciliation_paths PASSED   [ 33%]
+tests/test_t6_budget_core.py::test_unknown_replay_never_creates_new_reservation PASSED [ 35%]
+tests/test_t6_budget_core.py::test_conservative_sweep_commits_expired_unknown_at_estimate PASSED [ 37%]
+tests/test_t6_budget_core.py::test_expired_lease_reclaim_goes_through_unknown PASSED [ 40%]
+tests/test_t6_budget_core.py::test_recovery_reuses_same_run_budget_and_never_resets PASSED [ 42%]
+tests/test_t6_budget_core.py::test_retry_requires_previous_attempt_settled PASSED [ 44%]
+tests/test_t6_budget_core.py::test_missing_principal_and_budget_fail_closed PASSED [ 46%]
+tests/test_t6_budget_core.py::test_cost_reservation_requires_frozen_price_version PASSED [ 48%]
+tests/test_t6_budget_core.py::test_cross_tenant_access_denied PASSED     [ 51%]
+tests/test_t6_budget_core.py::test_default_policy_set_smoke PASSED       [ 53%]
+tests/test_t6_phase1_integration.py::test_shared_budget_state_semantics_across_deepagents_and_agno PASSED [ 55%]
+tests/test_t6_phase1_integration.py::test_model_call_precheck_and_exhaustion_in_both_runtimes PASSED [ 57%]
+tests/test_t6_phase1_integration.py::test_tool_call_precheck_and_exhaustion_in_both_runtimes PASSED [ 60%]
+tests/test_t6_phase1_integration.py::test_provider_reported_and_estimate_fallback_usage_both_runtimes PASSED [ 62%]
+tests/test_t6_phase1_integration.py::test_unknown_outcome_keeps_estimate_and_denies_new_work_both_runtimes PASSED [ 64%]
+tests/test_t6_phase1_integration.py::test_idempotent_usage_and_conflicting_payload_rejection PASSED [ 66%]
+tests/test_t6_phase1_integration.py::test_deepagents_crash_replay_reuses_same_budget PASSED [ 68%]
+tests/test_t6_phase1_integration.py::test_agno_queue_retry_and_fallback_do_not_double_count PASSED [ 71%]
+tests/test_t6_phase1_integration.py::test_agno_worker_crash_recovery_reuses_same_budget PASSED [ 73%]
+tests/test_t6_phase1_integration.py::test_concurrent_workers_share_tenant_budget_across_runtimes PASSED [ 75%]
+tests/test_t6_phase1_integration.py::test_cross_tenant_isolation_under_rls PASSED [ 77%]
+tests/test_t6_phase1_integration.py::test_missing_principal_and_context_fail_closed_both_runtimes PASSED [ 80%]
+tests/test_t6_phase1_integration.py::test_metering_persistence_failure_fails_closed_both_runtimes PASSED [ 82%]
+tests/test_t6_phase1_integration.py::test_side_effect_denied_after_exhaustion_deepagents PASSED [ 84%]
+tests/test_t6_phase1_integration.py::test_side_effect_denied_after_exhaustion_agno PASSED [ 86%]
+tests/test_t6_phase1_integration.py::test_t5_p2_regression_constraints PASSED [ 88%]
+tests/audit_t6_w1_budget_probes.py::test_probe_rls_default_deny_and_cross_tenant_invisibility PASSED [ 91%]
+tests/audit_t6_w1_budget_probes.py::test_probe_per_tool_call_second_tool_policy_conflict PASSED [ 93%]
+tests/audit_t6_w1_budget_probes.py::test_probe_cross_dimension_concurrency_count_race PASSED [ 95%]
+tests/audit_t6_w1_budget_probes.py::test_probe_settlement_above_estimate_pushes_ledger_over_limit PASSED [ 97%]
+tests/audit_t6_w1_budget_probes.py::test_probe_idempotent_replay_not_owner_fenced PASSED [100%]
+
+============================= 45 passed in 11.52s =============================
