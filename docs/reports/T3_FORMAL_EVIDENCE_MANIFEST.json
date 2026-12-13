@@ -1,0 +1,1197 @@
+{
+  "note": "raw evidence is retained locally under artifacts/t3/formal/t3formal-20261213-a4 (git-ignored); this manifest is committed",
+  "manifest": {
+    "batch_id": "t3formal-20261213-a4",
+    "file_count": 237,
+    "files": [
+      {
+        "bytes": 874,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/assertions.json",
+        "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6"
+      },
+      {
+        "bytes": 862,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/config.json",
+        "sha256": "8a80e37460b3d2bfc07761014b83e616218d3d3e15f3ccd14665bb6db3ad39f0"
+      },
+      {
+        "bytes": 761,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/crash_markers.json",
+        "sha256": "15838b98dc8c8cf0e1b6225c94742b11d103868b41c67d12a86b3e2a4413733c"
+      },
+      {
+        "bytes": 2247,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/effect_evidence.json",
+        "sha256": "ae335c9a71c7faedcad387c78d1c79f5986db74c14ddb4bada133c8162570ba6"
+      },
+      {
+        "bytes": 8350,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/events.jsonl",
+        "sha256": "e667637e50ea4eed1b4f8614dd07a85eb2283158a0d13e8d6fac6887fc1b0341"
+      },
+      {
+        "bytes": 817,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/framework_state_after_recovery.json",
+        "sha256": "9884245954c1fdf82a840afcdad1968dd6ab7f2ae7b63eca15c8496d195607f1"
+      },
+      {
+        "bytes": 475,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/framework_state_before_crash.json",
+        "sha256": "14accff7fbfcbbd28712e5a81b293264d2221b95654e14d0b5485b6e4077afbc"
+      },
+      {
+        "bytes": 1031,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/manifest.json",
+        "sha256": "4399c74d9ca91f4b51ecb85a227c54b4bd8a34ee53279e8dda1fe8a17ee2b643"
+      },
+      {
+        "bytes": 4095,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/result.json",
+        "sha256": "c0b973670daf4060776bc70e7bf7b652225657a006c92f3151a40adeebe8b81a"
+      },
+      {
+        "bytes": 1271,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/result.md",
+        "sha256": "4ea2e5826e761bf98c3dcdf96d89b9903a3af5ffc5e27bcb5f72a2576662df3d"
+      },
+      {
+        "bytes": 2012,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/step_execution.json",
+        "sha256": "7f75f8eeb7152316781e7c0bec6e9460bddd0bd978adf62ad860bfe20c0de1e7"
+      },
+      {
+        "bytes": 862,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/worker_1-config.json",
+        "sha256": "8a80e37460b3d2bfc07761014b83e616218d3d3e15f3ccd14665bb6db3ad39f0"
+      },
+      {
+        "bytes": 228,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/worker_1.json",
+        "sha256": "7e455646aa9806dd5664b8434b1dcf43b6ad4792f60d8cac3dfbcaca7ed71bf2"
+      },
+      {
+        "bytes": 0,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/worker_1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 892,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/worker_2-config.json",
+        "sha256": "ba0eda68460bc9e0bf04b1d4d5274361f0436eae638717aee721d0f5a240f85d"
+      },
+      {
+        "bytes": 111,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/worker_2.json",
+        "sha256": "1a42537b0b78c71d8edbb1e3f70ccd2f59c0d2bc3736c663a33a2ab793b86e98"
+      },
+      {
+        "bytes": 0,
+        "path": "agno/g/0-0-31b614/runtime_integration/agno/t2b/t2run-d604bf0aca/worker_2.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 874,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/assertions.json",
+        "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6"
+      },
+      {
+        "bytes": 862,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/config.json",
+        "sha256": "a0d0d00fcc6cfe0f8099e78ecde72ea72540e18900a85cba802dee9c6490fe11"
+      },
+      {
+        "bytes": 761,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/crash_markers.json",
+        "sha256": "5339848ba10fc3eb3518a9d2c8c4a453bde293ff5f3af78fa63951d671a08dcc"
+      },
+      {
+        "bytes": 2247,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/effect_evidence.json",
+        "sha256": "54d96b81211dd19d3f335c9dcdfa33433d1232e8f2207b6178e6faf9a6411882"
+      },
+      {
+        "bytes": 8350,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/events.jsonl",
+        "sha256": "a7a7bac487af1e994356892632f7391f01e9e55e32e2567e60ca42232d0cf35c"
+      },
+      {
+        "bytes": 817,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/framework_state_after_recovery.json",
+        "sha256": "9c0b671619cbba1a22d4d7c8a600effc08fc3c86bcb43f9b709d225fc3112b2f"
+      },
+      {
+        "bytes": 475,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/framework_state_before_crash.json",
+        "sha256": "6480f08de5aa2dc97d158e04cf57692707d967451d8e5917d8f82a423afde815"
+      },
+      {
+        "bytes": 1031,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/manifest.json",
+        "sha256": "66e937df99afdc9f4ae7a4e7a2f39cf336e1839dd64f3790b79cc26e8a0258c1"
+      },
+      {
+        "bytes": 4096,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/result.json",
+        "sha256": "427a9cd5de6ee22df395b818dd2b9e4009a92ff931b98e247a48a7e94ce9429c"
+      },
+      {
+        "bytes": 1271,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/result.md",
+        "sha256": "3120aac983fdc837d2ae597cc75d66913a6fdc52544c14020db9439bd8440df5"
+      },
+      {
+        "bytes": 2012,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/step_execution.json",
+        "sha256": "6ddbddc16fb770e83970ca19ff172ef0644aae84725261053e5a10379d5ab11f"
+      },
+      {
+        "bytes": 862,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/worker_1-config.json",
+        "sha256": "a0d0d00fcc6cfe0f8099e78ecde72ea72540e18900a85cba802dee9c6490fe11"
+      },
+      {
+        "bytes": 229,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/worker_1.json",
+        "sha256": "165080dd2e8698ff8d02f4350f035fe477be15f7c1163b0bfa598808e9015a4e"
+      },
+      {
+        "bytes": 0,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/worker_1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 892,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/worker_2-config.json",
+        "sha256": "75a75b86eab8d2c50b1b6d2787c73d70a2e75fd7accb638ee200ffedd90bc2d9"
+      },
+      {
+        "bytes": 111,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/worker_2.json",
+        "sha256": "f82579aa2edce8c0aa7f2feaa001f4dfde590fb22e66da639a3169962a394e6a"
+      },
+      {
+        "bytes": 0,
+        "path": "agno/g/0-1-31b614/runtime_integration/agno/t2b/t2run-b4ccd6c704/worker_2.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 4181,
+        "path": "agno/runs/01-T3-A-a0/db_evidence.json",
+        "sha256": "2939dc816f83a6b3303320914fa85b66005464146b622bd40ff8f4bcfaf9588c"
+      },
+      {
+        "bytes": 945,
+        "path": "agno/runs/01-T3-A-a0/result.json",
+        "sha256": "929185857a1f69f03fb3cd881034e180b8a84093f3a33bdea8dbbe2da2a2f8fc"
+      },
+      {
+        "bytes": 6695,
+        "path": "agno/runs/01-T3-A-a0/runtime_events.json",
+        "sha256": "0ca0811264cec86d46955eca5667d2fd1c0371543287c281ec1ec692f4d5e1ea"
+      },
+      {
+        "bytes": 4181,
+        "path": "agno/runs/02-T3-A-a1/db_evidence.json",
+        "sha256": "30e20f5671bbba77d552f78f8d441d693c95d70c8670a3f7474ad609db2cbd4f"
+      },
+      {
+        "bytes": 945,
+        "path": "agno/runs/02-T3-A-a1/result.json",
+        "sha256": "11d62edaf078d2ad933fee3e2fee464515f0683d73b89f61dcd25c1eb14f6986"
+      },
+      {
+        "bytes": 6695,
+        "path": "agno/runs/02-T3-A-a1/runtime_events.json",
+        "sha256": "632ff80c518cec81069b42f4b9bed7fbfa21b1a51c71d511b2025b4d0148cf15"
+      },
+      {
+        "bytes": 1868,
+        "path": "agno/runs/03-T3-B-a0/db_evidence.json",
+        "sha256": "3e9a3ad024b4468a2640538efcf9454dd1eee1364068e10e3d0d33a623496837"
+      },
+      {
+        "bytes": 672,
+        "path": "agno/runs/03-T3-B-a0/result.json",
+        "sha256": "761de8f7fdc92b96df30287482bfd0ceed6c3e227db68d2aab228afd805f187a"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/03-T3-B-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 1868,
+        "path": "agno/runs/04-T3-B-a1/db_evidence.json",
+        "sha256": "fcd27dd92e90422ab635afe9f7daceed3ba9568a732520f9b0b726d922156f07"
+      },
+      {
+        "bytes": 672,
+        "path": "agno/runs/04-T3-B-a1/result.json",
+        "sha256": "7ee81cd575ed99bc0a41951d94e5aedc9e1108ff0635506aa1c29722d1716f9a"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/04-T3-B-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 3593,
+        "path": "agno/runs/05-T3-C-a0/db_evidence.json",
+        "sha256": "3f9bbe38365261adb16edeaf305466c301ac653c5f8bc83072851039b0a8375c"
+      },
+      {
+        "bytes": 905,
+        "path": "agno/runs/05-T3-C-a0/result.json",
+        "sha256": "7cf1f7e841cd836cee873787e99c70474604d7180396537c3471d5dbae9928de"
+      },
+      {
+        "bytes": 6715,
+        "path": "agno/runs/05-T3-C-a0/runtime_events.json",
+        "sha256": "1c48373397467f220670940711caba649d876dc98cca4eab4e649155973895ca"
+      },
+      {
+        "bytes": 3593,
+        "path": "agno/runs/06-T3-C-a1/db_evidence.json",
+        "sha256": "f50b9df6293a674bd9a9549461b369642eb4194c026cfa5a979d97c62119642f"
+      },
+      {
+        "bytes": 905,
+        "path": "agno/runs/06-T3-C-a1/result.json",
+        "sha256": "bd375b111c19e039443152760327f3138c8b48dc66a5baf4fae879189dcb7feb"
+      },
+      {
+        "bytes": 6715,
+        "path": "agno/runs/06-T3-C-a1/runtime_events.json",
+        "sha256": "5aa01001b21687f64c4d778f94ea94b2e24def033319d404897ced86b0aa52b3"
+      },
+      {
+        "bytes": 3421,
+        "path": "agno/runs/07-T3-D-a0/db_evidence.json",
+        "sha256": "a0a29014b78f25ab0b50114ab48c1ee4be8c0cde8b3c10e9a30cfa0214a53735"
+      },
+      {
+        "bytes": 867,
+        "path": "agno/runs/07-T3-D-a0/result.json",
+        "sha256": "973e3037ca0c8cf93deb3c886773da37971c997bdda7859bffddba3a1e7a7655"
+      },
+      {
+        "bytes": 6731,
+        "path": "agno/runs/07-T3-D-a0/runtime_events.json",
+        "sha256": "6c13bb74c0d7ce8b2c72c8ec8ae11a7877899a29c36b7a55ca6941cb0cac7f34"
+      },
+      {
+        "bytes": 3421,
+        "path": "agno/runs/08-T3-D-a1/db_evidence.json",
+        "sha256": "d65545aa64e2afcbc27f6b41ee20f29359d765d9095e823a3f97d818de9a6aa4"
+      },
+      {
+        "bytes": 867,
+        "path": "agno/runs/08-T3-D-a1/result.json",
+        "sha256": "215529eeb111628a962042ff334db9936aedfb187b44a2ca26a7ee9e217edaf1"
+      },
+      {
+        "bytes": 6731,
+        "path": "agno/runs/08-T3-D-a1/runtime_events.json",
+        "sha256": "834f21b2fe43404feae39b341d600525e7c121c69c834ec1a25d86ef2cc1d803"
+      },
+      {
+        "bytes": 1912,
+        "path": "agno/runs/09-T3-E-a0/db_evidence.json",
+        "sha256": "f7cc18425ca79743e8af6b713bf1073cb2e7b3923b8c00dfafccf51dd2fbefb3"
+      },
+      {
+        "bytes": 756,
+        "path": "agno/runs/09-T3-E-a0/result.json",
+        "sha256": "3ec4dc7add0af564cc81cd32b0a1c63d90c1bbde7472a373750a47fd0677c5f2"
+      },
+      {
+        "bytes": 3344,
+        "path": "agno/runs/09-T3-E-a0/runtime_events.json",
+        "sha256": "2df975e2d5405a898a0e07aaecde61a34c46f6fde5724afbd490f938a4af37d6"
+      },
+      {
+        "bytes": 1912,
+        "path": "agno/runs/10-T3-E-a1/db_evidence.json",
+        "sha256": "182c1de8d393a45fa7809c97babeca278103a91a02604c2be96710a2d86eff3a"
+      },
+      {
+        "bytes": 756,
+        "path": "agno/runs/10-T3-E-a1/result.json",
+        "sha256": "26ef9af4bd3df16f23b59fe8c28f9c1c690979365da4c78e1d68af80286667a3"
+      },
+      {
+        "bytes": 3344,
+        "path": "agno/runs/10-T3-E-a1/runtime_events.json",
+        "sha256": "dcd82cb093c1fab1c19fcad10566260eac669d98382c26c9150cfe79a14d753f"
+      },
+      {
+        "bytes": 602,
+        "path": "agno/runs/11-T3-F-a0/db_evidence.json",
+        "sha256": "ca5b4c399c6e61beaad854897ce3e709883bfc6fae6bfab68d6bb700c46b0508"
+      },
+      {
+        "bytes": 726,
+        "path": "agno/runs/11-T3-F-a0/result.json",
+        "sha256": "795bc8ff2ae06f4486fab0b3d4b4f9f7466ab0c0785f8118257774e675a1dd5d"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/11-T3-F-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 602,
+        "path": "agno/runs/12-T3-F-a1/db_evidence.json",
+        "sha256": "c951067cecdf9fea9e24861ee907e4b522e9532e9005c0d81d0afc485b1927be"
+      },
+      {
+        "bytes": 726,
+        "path": "agno/runs/12-T3-F-a1/result.json",
+        "sha256": "af4462c05ce8e5895ff935bafd5039afdcff33bba7c4ac4c8d15d529ff525d6f"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/12-T3-F-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 9380,
+        "path": "agno/runs/13-T3-G-a0/db_evidence.json",
+        "sha256": "c5c4c28f717308b40f01c0c5c17f357365156fb9439d284af38e2dbf2ad34860"
+      },
+      {
+        "bytes": 943,
+        "path": "agno/runs/13-T3-G-a0/result.json",
+        "sha256": "204c91785c563fed1fb745da1776a37d2e55971b5d720d3e27069092f7054d1f"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/13-T3-G-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 2642,
+        "path": "agno/runs/14-T3-H-a0/db_evidence.json",
+        "sha256": "46039bda462a15a728d4afd9c3b1c4ade9bc2835282db100a18a7dd2595dc9cb"
+      },
+      {
+        "bytes": 914,
+        "path": "agno/runs/14-T3-H-a0/result.json",
+        "sha256": "cad806edaae708ab2372c581771b7364edcd06a6411b1003c658542ca320b59a"
+      },
+      {
+        "bytes": 3368,
+        "path": "agno/runs/14-T3-H-a0/runtime_events.json",
+        "sha256": "584d6d90b54d6514c8c212453fb70ec5c282752df3154d655d8bbb4a76f824fc"
+      },
+      {
+        "bytes": 3470,
+        "path": "agno/runs/15-T3-I-a0/db_evidence.json",
+        "sha256": "7a92e0e9b5b946e347f1a7db0ebd5913ece4750875304da32a6ab28c2a7ff628"
+      },
+      {
+        "bytes": 887,
+        "path": "agno/runs/15-T3-I-a0/result.json",
+        "sha256": "093bc33b493a5675ad6cdad812718990265fa50593ee5b6327537bffee8e2965"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/15-T3-I-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 3470,
+        "path": "agno/runs/16-T3-I-a1/db_evidence.json",
+        "sha256": "bf0f8e2f1a048566215055b2fbefb6276e5a2b8a39647adb770428902015818d"
+      },
+      {
+        "bytes": 887,
+        "path": "agno/runs/16-T3-I-a1/result.json",
+        "sha256": "9d5f7d8285719a5fcc6e6a9b60fb7fb4f321954cceaa0150aadcbb194d4e7624"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/16-T3-I-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 559,
+        "path": "agno/runs/17-T3-J-a0/db_evidence.json",
+        "sha256": "966230516c7d03f875da449a750950fc58b582b3694c074894f393f3d475d6d8"
+      },
+      {
+        "bytes": 684,
+        "path": "agno/runs/17-T3-J-a0/result.json",
+        "sha256": "e28baa1ee541db0d24402510cd09b63edf35a3f8928fdba4fff1de56a5f17a86"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/17-T3-J-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 805,
+        "path": "agno/runs/18-T3-K-a0/db_evidence.json",
+        "sha256": "27ea6c597937f77b4a48e82ec78d96f9003bfd4f3c81ac8d50243a36d3e38261"
+      },
+      {
+        "bytes": 806,
+        "path": "agno/runs/18-T3-K-a0/result.json",
+        "sha256": "b2167838a8a321a137a4bcb516be24c9981b6415532660d4a37d9508054c9fea"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/18-T3-K-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 805,
+        "path": "agno/runs/19-T3-K-a1/db_evidence.json",
+        "sha256": "27ea6c597937f77b4a48e82ec78d96f9003bfd4f3c81ac8d50243a36d3e38261"
+      },
+      {
+        "bytes": 806,
+        "path": "agno/runs/19-T3-K-a1/result.json",
+        "sha256": "3aac6d91c0e22c5b6db729817f42714a08115e11def41ba82baccbd52ca5d108"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/19-T3-K-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 12968,
+        "path": "agno/runs/20-T3-L-a0/db_evidence.json",
+        "sha256": "7258f207d7269bee9c75194b6bc17a501bd2460efb9651458a0a70baed5398a6"
+      },
+      {
+        "bytes": 679,
+        "path": "agno/runs/20-T3-L-a0/result.json",
+        "sha256": "c789823a2918d3b69ad16535f0da699fc4b63ba72ee30af7fef36d4457824476"
+      },
+      {
+        "bytes": 2,
+        "path": "agno/runs/20-T3-L-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 4181,
+        "path": "agno/smoke/db_evidence.json",
+        "sha256": "999e4feb8f1409f8216d8be39ef551d41044c01a958fe3181bc2b102aadcdcbb"
+      },
+      {
+        "bytes": 945,
+        "path": "agno/smoke/result.json",
+        "sha256": "8cf7e1615ac3b7b80b33dbffa64bf327ad9fd991fc0aee57bb2d0985815bde4e"
+      },
+      {
+        "bytes": 6695,
+        "path": "agno/smoke/runtime_events.json",
+        "sha256": "1c737d1c70ba7b723843b0161ee0ef9c176b3974220bf2507d64d1733b03de8b"
+      },
+      {
+        "bytes": 945,
+        "path": "agno/smoke/smoke_record.json",
+        "sha256": "8cf7e1615ac3b7b80b33dbffa64bf327ad9fd991fc0aee57bb2d0985815bde4e"
+      },
+      {
+        "bytes": 21915,
+        "path": "agno/summary.json",
+        "sha256": "37f2bad083dca0aaee830d7bb6f1bc3dcfe7e34684ac157e64d44c8cc505def2"
+      },
+      {
+        "bytes": 184,
+        "path": "config/dependency_manifest.txt",
+        "sha256": "efe4e969e95d146c9bc91debb8b97f9c51511bb878852e82fed807537cea528c"
+      },
+      {
+        "bytes": 2919,
+        "path": "config/experiment_config.json",
+        "sha256": "1f4bbae4341e31da186344b13bc2c9eef5ff316baa745f229a9640dddd2347e2"
+      },
+      {
+        "bytes": 107,
+        "path": "config/migration_manifest.txt",
+        "sha256": "9dbd9dc90eb0366ec23e937ef8b80c544a099ebfb78062b8015d2b5d2f9030c5"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/assertions.json",
+        "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/config.json",
+        "sha256": "acc88ac90e7d697132c07a0d43759669b29f0b8d92f436088c85f4f4878b3a48"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/crash_markers.json",
+        "sha256": "0042eb2f59d2fed83cc6c637ed3af380628137bdee423f163e12443caf051792"
+      },
+      {
+        "bytes": 2247,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/effect_evidence.json",
+        "sha256": "cff61a348ef6af8a386b39a0d2d4ecdb6d174b0ea5e95d1ee72faa4f950f5ce4"
+      },
+      {
+        "bytes": 5191,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/events.jsonl",
+        "sha256": "33a6839d581407dda384294d76340045b4399fea97ee05bc9fc5ea752947f6bd"
+      },
+      {
+        "bytes": 1705,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/framework_state_after_recovery.json",
+        "sha256": "89f47aa007de62c50951084db1a3b7abf2b5e4cb01cb8d8bd8669093e2a36395"
+      },
+      {
+        "bytes": 1036,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/framework_state_before_crash.json",
+        "sha256": "3f3f071ac39240fde20abf2c284fda57342a619a2deead209507db915ce3bc78"
+      },
+      {
+        "bytes": 1047,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/manifest.json",
+        "sha256": "8e9805bd73ca67309bb69935060a7881d611bab43a5e5af1906b88a82b34f697"
+      },
+      {
+        "bytes": 5668,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/result.json",
+        "sha256": "dfe919bbbdd8e7120941efee32a1fa8eae82652b8be8b0b1c083a181f2ebf94d"
+      },
+      {
+        "bytes": 1287,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/result.md",
+        "sha256": "a0f15632ecc78c0b11680bfcbc227a5bab8cb8eae1ffee9f1075f17ad0c6eb77"
+      },
+      {
+        "bytes": 1889,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/step_execution.json",
+        "sha256": "7c827f9fd0d0f535eba610fe347ea5c94aec3f32c219c5be96136a5dab5798e5"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/worker_1-config.json",
+        "sha256": "acc88ac90e7d697132c07a0d43759669b29f0b8d92f436088c85f4f4878b3a48"
+      },
+      {
+        "bytes": 227,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/worker_1.json",
+        "sha256": "272981080a0edf3c4d46f3529f86ea53698866080619d04b1c5ee31a4e3b6a31"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/worker_1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 847,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/worker_2-config.json",
+        "sha256": "2cf2b7f4a2b106fc66289a222d82d2247eb887a4ff31e5a7f8faf00c0af90d1c"
+      },
+      {
+        "bytes": 110,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/worker_2.json",
+        "sha256": "d8958fb7667a74bd8c975efa55b083ab3c673cbca48e8b97d7aac83351cce55e"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/0-0-847639/runtime_integration/deepagents_langgraph/t2b/t2run-56f6a4e633/worker_2.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/assertions.json",
+        "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/config.json",
+        "sha256": "b1143dfbf170cf41e34a20cb9589457e82afa3ec1525b32e0308cd05240102f5"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/crash_markers.json",
+        "sha256": "d0c82f53a38fd66ceeee6ba553213ec1be6e7e5127ca93dd62ea297e4c8d2f98"
+      },
+      {
+        "bytes": 2247,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/effect_evidence.json",
+        "sha256": "79ee0d8e0ffa6aa0f7ee104376cbe4648d1f387ed19c7027b95084f115e5af5d"
+      },
+      {
+        "bytes": 5191,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/events.jsonl",
+        "sha256": "a627ce235f494a48d94c32406261b2929a32ffce580791498de7528ba6bc53c3"
+      },
+      {
+        "bytes": 1705,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/framework_state_after_recovery.json",
+        "sha256": "89f47aa007de62c50951084db1a3b7abf2b5e4cb01cb8d8bd8669093e2a36395"
+      },
+      {
+        "bytes": 1036,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/framework_state_before_crash.json",
+        "sha256": "3f3f071ac39240fde20abf2c284fda57342a619a2deead209507db915ce3bc78"
+      },
+      {
+        "bytes": 1047,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/manifest.json",
+        "sha256": "a1fec8fbc7e3e02151404016607b01dd30f2676d40bb32370abbffb2d5528059"
+      },
+      {
+        "bytes": 5668,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/result.json",
+        "sha256": "06a705137b778017c8dd0a93e6c68e91f8f79d24e2a4514f86f61785a216c575"
+      },
+      {
+        "bytes": 1286,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/result.md",
+        "sha256": "aa3bca2df8df094b3a55439682f8480a00b8126b91f36e6b0a3b2ef69806dfda"
+      },
+      {
+        "bytes": 1889,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/step_execution.json",
+        "sha256": "bbc7102f15e8a03044973134046aaef838bc83c1fe5869db6d5a7c57a0376a20"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/worker_1-config.json",
+        "sha256": "b1143dfbf170cf41e34a20cb9589457e82afa3ec1525b32e0308cd05240102f5"
+      },
+      {
+        "bytes": 226,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/worker_1.json",
+        "sha256": "756394a0c2849b69269cd0eb9cf2ced1642813e333dcf2a8f839422c674a8714"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/worker_1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 847,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/worker_2-config.json",
+        "sha256": "321d1ae9dbab36e1306fd0aa7b8ec06b3fc549124e1f58d0a9b34ca90526d227"
+      },
+      {
+        "bytes": 111,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/worker_2.json",
+        "sha256": "8c291a5b123021fc325c71c4918f8d2ba3f40324bb7e58e3d83edf2ef07626c5"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/0-1-847639/runtime_integration/deepagents_langgraph/t2b/t2run-c7fb913fa9/worker_2.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/assertions.json",
+        "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/config.json",
+        "sha256": "01df0ff2323871d29ac00ea49ae30ab3c1f9f3a521d018ef2306952edd35d0a3"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/crash_markers.json",
+        "sha256": "7e06107bb51fe74fe1153fe1b1125523424467b5277db6f514ac3e370de49e27"
+      },
+      {
+        "bytes": 2247,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/effect_evidence.json",
+        "sha256": "3157de49cff599ef67142a2253956df26ad06cfd231f0d3ac6912f89fdee6ceb"
+      },
+      {
+        "bytes": 5191,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/events.jsonl",
+        "sha256": "a0a244620fd04bdf4db03a24ae39cbf5a36c3de313fc877bb0d3e99aa94345ec"
+      },
+      {
+        "bytes": 1705,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/framework_state_after_recovery.json",
+        "sha256": "89f47aa007de62c50951084db1a3b7abf2b5e4cb01cb8d8bd8669093e2a36395"
+      },
+      {
+        "bytes": 1036,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/framework_state_before_crash.json",
+        "sha256": "3f3f071ac39240fde20abf2c284fda57342a619a2deead209507db915ce3bc78"
+      },
+      {
+        "bytes": 1047,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/manifest.json",
+        "sha256": "d1afb1b2c1a0bee2068a8cca639da582fc710f91bd775f56995e445b73f76c1e"
+      },
+      {
+        "bytes": 5671,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/result.json",
+        "sha256": "9ba0b90a83e3cc3e4baa4bab0f91ee5acfa9c199c7ff8027d8617863dda30c4b"
+      },
+      {
+        "bytes": 1287,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/result.md",
+        "sha256": "f38e11f01730b7aec4ad74b7297d787836a9a46c053479602404159c4f24d451"
+      },
+      {
+        "bytes": 1889,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/step_execution.json",
+        "sha256": "dfd6a3c485036e765f2825d2e789efa3bd2cd681c598d06192a64f26597fcddf"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/worker_1-config.json",
+        "sha256": "01df0ff2323871d29ac00ea49ae30ab3c1f9f3a521d018ef2306952edd35d0a3"
+      },
+      {
+        "bytes": 229,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/worker_1.json",
+        "sha256": "3305c7734208266fc5ec989a77a376409ad8c517f2a12f5c022a6d1ab73c1aee"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/worker_1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 847,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/worker_2-config.json",
+        "sha256": "0468aa20b9474f0e69e5262509d6e4041edf6682230ad77722d24c2f26affae8"
+      },
+      {
+        "bytes": 111,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/worker_2.json",
+        "sha256": "45c4de51b95774d065851734e201258776480889875134dcb4fd80d853cbbb5d"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/1-0-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-005c375795/worker_2.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/assertions.json",
+        "sha256": "2f01fdf896384d79815de44b23aefdd59ffd1823afd6301820e735f61b11ece6"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/config.json",
+        "sha256": "3f6d3972989ac06894adb1dc9e591fea87465d4a8e02aa116105436d3f3456a2"
+      },
+      {
+        "bytes": 874,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/crash_markers.json",
+        "sha256": "62a43c96312a1ef9420b3e4bb04534685368072396347915df525182d483d56f"
+      },
+      {
+        "bytes": 2247,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/effect_evidence.json",
+        "sha256": "87678142046b96fe6834ba8eb54e1e0bc58a6e18bf5823cf9ed5b9dc1dddb8ca"
+      },
+      {
+        "bytes": 5191,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/events.jsonl",
+        "sha256": "5302454622c12f100ef30c3d3b236fd50abad569251c2490c1ef08b3d6a5285a"
+      },
+      {
+        "bytes": 1705,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/framework_state_after_recovery.json",
+        "sha256": "89f47aa007de62c50951084db1a3b7abf2b5e4cb01cb8d8bd8669093e2a36395"
+      },
+      {
+        "bytes": 1036,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/framework_state_before_crash.json",
+        "sha256": "3f3f071ac39240fde20abf2c284fda57342a619a2deead209507db915ce3bc78"
+      },
+      {
+        "bytes": 1047,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/manifest.json",
+        "sha256": "8d788a6ae76d1eb48d73055ab7648336c7734b9d65bb51a477593736f707a5d5"
+      },
+      {
+        "bytes": 5671,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/result.json",
+        "sha256": "73c6b5678c2a5a81cfbd2647e7d71a0dd463ebe10a5e190cb143afd19ac642eb"
+      },
+      {
+        "bytes": 1287,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/result.md",
+        "sha256": "22e4250fd4f1c0cc3b07c736f6b5263fe6c15db19b7c73a3b39f9e3ea72edb7c"
+      },
+      {
+        "bytes": 1889,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/step_execution.json",
+        "sha256": "b971bb697eda95effbcc5ee3428b787f15dfc76de6f082549bbfa97b25045c8e"
+      },
+      {
+        "bytes": 878,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/worker_1-config.json",
+        "sha256": "3f6d3972989ac06894adb1dc9e591fea87465d4a8e02aa116105436d3f3456a2"
+      },
+      {
+        "bytes": 229,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/worker_1.json",
+        "sha256": "3ffcef72c7d42038dab635365cd23814678b3dfc5870ba454c73534ed55f7ba6"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/worker_1.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 847,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/worker_2-config.json",
+        "sha256": "bbd44f7c6063d5d51291e84e39faf4b111675faaa1a7b8d7eab8f8b2254ae871"
+      },
+      {
+        "bytes": 111,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/worker_2.json",
+        "sha256": "4acc421c5a95b7a8d458b4a1f115e039d9d3ba5b4a827463b8f7d0683fc24498"
+      },
+      {
+        "bytes": 0,
+        "path": "deepagents_langgraph/g/1-1-c7a660/runtime_integration/deepagents_langgraph/t2b/t2run-06bcc2fa74/worker_2.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 7079,
+        "path": "deepagents_langgraph/runs/01-T3-A-a0/db_evidence.json",
+        "sha256": "8c6a41ac246e9572250ff1eaf0e0123af72d14fdb8fb2721631b6284234e9242"
+      },
+      {
+        "bytes": 1009,
+        "path": "deepagents_langgraph/runs/01-T3-A-a0/result.json",
+        "sha256": "1048d0afa3011c1e2551f8884313807b3a76aa3d6df63fb8045caf43181d13f3"
+      },
+      {
+        "bytes": 7461,
+        "path": "deepagents_langgraph/runs/01-T3-A-a0/runtime_events.json",
+        "sha256": "ebb5ee63f9d6cb9b43d41b7f99f072d0aade62ba75976d25c4dde098229f0ef5"
+      },
+      {
+        "bytes": 7079,
+        "path": "deepagents_langgraph/runs/02-T3-A-a1/db_evidence.json",
+        "sha256": "3d9cb85451526f10442a656ad670978e14b5b6fbf5db219feb67315f2c2479ce"
+      },
+      {
+        "bytes": 1009,
+        "path": "deepagents_langgraph/runs/02-T3-A-a1/result.json",
+        "sha256": "0bd7b95d2026ed380a125b502304be97987eb73152c510a1a1ff70b282ecec9d"
+      },
+      {
+        "bytes": 7461,
+        "path": "deepagents_langgraph/runs/02-T3-A-a1/runtime_events.json",
+        "sha256": "3ac760c5f46659e13414d9de2cc2a51c6e290c46e0f9773c40a637a4e585cd69"
+      },
+      {
+        "bytes": 1411,
+        "path": "deepagents_langgraph/runs/03-T3-B-a0/db_evidence.json",
+        "sha256": "47af298f6e4ca1e5689c363a55605accae159853b33166f13372f4020f3a8f41"
+      },
+      {
+        "bytes": 699,
+        "path": "deepagents_langgraph/runs/03-T3-B-a0/result.json",
+        "sha256": "a826dcc565992f9b4139f132d548099982c3c887533da447a64e159d2d245f07"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/03-T3-B-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 1411,
+        "path": "deepagents_langgraph/runs/04-T3-B-a1/db_evidence.json",
+        "sha256": "d6b63fb0207a9ee2df101aa4588d687f4275741f7992f4df3eaaed1f254761ba"
+      },
+      {
+        "bytes": 699,
+        "path": "deepagents_langgraph/runs/04-T3-B-a1/result.json",
+        "sha256": "9a68a9b671c2399aea0511892e53cf4fe37e1af9eec07b6763a171caaab78673"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/04-T3-B-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 2627,
+        "path": "deepagents_langgraph/runs/05-T3-C-a0/db_evidence.json",
+        "sha256": "cb86582002424c357b9f69bb98af8eb708c16da961b2bbad7ed2d14c143984b0"
+      },
+      {
+        "bytes": 969,
+        "path": "deepagents_langgraph/runs/05-T3-C-a0/result.json",
+        "sha256": "5a369ce70fbe87022a9925ecd13b7c1bf0d55c68702e2cd979b52feae982d94e"
+      },
+      {
+        "bytes": 7481,
+        "path": "deepagents_langgraph/runs/05-T3-C-a0/runtime_events.json",
+        "sha256": "b20f9d8fd499f058415ec05da8303f53bf0dda3de0e017ad71d2e345d29e551b"
+      },
+      {
+        "bytes": 2627,
+        "path": "deepagents_langgraph/runs/06-T3-C-a1/db_evidence.json",
+        "sha256": "3e2b6c02d28effd4536a89e0fa2e87b67921f1bbc1d82e711d5c058ef640aee7"
+      },
+      {
+        "bytes": 969,
+        "path": "deepagents_langgraph/runs/06-T3-C-a1/result.json",
+        "sha256": "28c164d45139c98691651539234eaf3766ce2a8ed5780129654420194c81aa8a"
+      },
+      {
+        "bytes": 7481,
+        "path": "deepagents_langgraph/runs/06-T3-C-a1/runtime_events.json",
+        "sha256": "1ccd7078088531fae3a99565f54dc9db10444b6ef740e8a0a48fe6c0b83e1b5a"
+      },
+      {
+        "bytes": 2481,
+        "path": "deepagents_langgraph/runs/07-T3-D-a0/db_evidence.json",
+        "sha256": "d993f83eb917d86d1ba9740511ed7be3295b015eac3688b7675d4782232711b0"
+      },
+      {
+        "bytes": 931,
+        "path": "deepagents_langgraph/runs/07-T3-D-a0/result.json",
+        "sha256": "e69b5379b0f90ff59aa3ce13557f27c1a5947720b34f47879219f7ca25de5b29"
+      },
+      {
+        "bytes": 7497,
+        "path": "deepagents_langgraph/runs/07-T3-D-a0/runtime_events.json",
+        "sha256": "e72dd9a62aefe19b7c93c11c0dee92627d3bbc7330cc062253f400bfd809ffcd"
+      },
+      {
+        "bytes": 2481,
+        "path": "deepagents_langgraph/runs/08-T3-D-a1/db_evidence.json",
+        "sha256": "f04982202e198c846611067f8731ce3a8585ded5fefb45e5195a09fb4f460533"
+      },
+      {
+        "bytes": 931,
+        "path": "deepagents_langgraph/runs/08-T3-D-a1/result.json",
+        "sha256": "d08ef7000f535589b4c580025dbeef12ab4a0809922f571825cdc7a3cb69e4aa"
+      },
+      {
+        "bytes": 7497,
+        "path": "deepagents_langgraph/runs/08-T3-D-a1/runtime_events.json",
+        "sha256": "9ccc67a2bf287ddea8914a6a76c360dd6acf7bce8f0cfa8ac8ca68239c0a03a0"
+      },
+      {
+        "bytes": 1542,
+        "path": "deepagents_langgraph/runs/09-T3-E-a0/db_evidence.json",
+        "sha256": "ed70ed1a908ce138a81346e88feb8824df92ce38920e84e9c3f05569ed7555ea"
+      },
+      {
+        "bytes": 842,
+        "path": "deepagents_langgraph/runs/09-T3-E-a0/result.json",
+        "sha256": "8c64f14008894ff48cebba330b38fc0feb009d437dbfbab48289a3913ee2397d"
+      },
+      {
+        "bytes": 3727,
+        "path": "deepagents_langgraph/runs/09-T3-E-a0/runtime_events.json",
+        "sha256": "624569d07de8b12a58aabb96d26be6aeb01773227b15b2fa7dbe302ef2f00272"
+      },
+      {
+        "bytes": 1542,
+        "path": "deepagents_langgraph/runs/10-T3-E-a1/db_evidence.json",
+        "sha256": "87fc875fc710bcb98b3d0ce4de91328236147b6ffb3c2523ee0bd0e05559035a"
+      },
+      {
+        "bytes": 842,
+        "path": "deepagents_langgraph/runs/10-T3-E-a1/result.json",
+        "sha256": "f55130929d7a8fdc41bc191b4563fa135c1270242a2fba332c72449519e41aea"
+      },
+      {
+        "bytes": 3727,
+        "path": "deepagents_langgraph/runs/10-T3-E-a1/runtime_events.json",
+        "sha256": "d835ed995d4426d647118703658cbb6d5b9e6dae349e94845e96102442fd6919"
+      },
+      {
+        "bytes": 650,
+        "path": "deepagents_langgraph/runs/11-T3-F-a0/db_evidence.json",
+        "sha256": "f29224efcd525caac493b4c1d83b2b09592cc1f84b96ff8205807df6a6e6a7b7"
+      },
+      {
+        "bytes": 758,
+        "path": "deepagents_langgraph/runs/11-T3-F-a0/result.json",
+        "sha256": "f83d6f106a3cd0b0ea618189b9f2638a82c91521a77e6420a78e1121b78457e1"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/11-T3-F-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 650,
+        "path": "deepagents_langgraph/runs/12-T3-F-a1/db_evidence.json",
+        "sha256": "4323801144e4405271e1dc5b801f554295a08bf6a4ac9649190e3193920ae11a"
+      },
+      {
+        "bytes": 758,
+        "path": "deepagents_langgraph/runs/12-T3-F-a1/result.json",
+        "sha256": "03a12e1824e0261acbe7cd86491a86c0ccf7b47971886426115a1ddc57b55035"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/12-T3-F-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 12965,
+        "path": "deepagents_langgraph/runs/13-T3-G-a0/db_evidence.json",
+        "sha256": "848e8779a053ad00ecdc5a0974d07e3e9258884c9f11cd7b1844ee6fa7ed3281"
+      },
+      {
+        "bytes": 975,
+        "path": "deepagents_langgraph/runs/13-T3-G-a0/result.json",
+        "sha256": "5c455d37b620da3ebfa2f1a943e82fe1616e7c29e6b33b24f3c9be0b12abf118"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/13-T3-G-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 12971,
+        "path": "deepagents_langgraph/runs/14-T3-G-a1/db_evidence.json",
+        "sha256": "bc48239005262b553eabd2904aa40122579ec5a5483a396c19489cd503960f0c"
+      },
+      {
+        "bytes": 975,
+        "path": "deepagents_langgraph/runs/14-T3-G-a1/result.json",
+        "sha256": "e29ab33758f0fad014fe15375d48f6c754fd29995f7663a5a2535378763d39cc"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/14-T3-G-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 2265,
+        "path": "deepagents_langgraph/runs/15-T3-H-a0/db_evidence.json",
+        "sha256": "7d86e54ae4ed9ee6436cb302dddca45ebbd2234f63f447866a9b6ddaeca24401"
+      },
+      {
+        "bytes": 978,
+        "path": "deepagents_langgraph/runs/15-T3-H-a0/result.json",
+        "sha256": "2a08c773bed4c0ec0ebaf6d643dac3778d5a656c9c07848bfeea741707635b83"
+      },
+      {
+        "bytes": 3751,
+        "path": "deepagents_langgraph/runs/15-T3-H-a0/runtime_events.json",
+        "sha256": "47ffbaec411462ab206f641ae2cdc38a80b6ca365f0fd57714cf71c0c43ded74"
+      },
+      {
+        "bytes": 559,
+        "path": "deepagents_langgraph/runs/16-T3-J-a0/db_evidence.json",
+        "sha256": "966230516c7d03f875da449a750950fc58b582b3694c074894f393f3d475d6d8"
+      },
+      {
+        "bytes": 716,
+        "path": "deepagents_langgraph/runs/16-T3-J-a0/result.json",
+        "sha256": "241e743bd979b3873dbfcb354281c6bd4af5e032b2de464d6f693e9aa4fa8e0c"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/16-T3-J-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 805,
+        "path": "deepagents_langgraph/runs/17-T3-K-a0/db_evidence.json",
+        "sha256": "27ea6c597937f77b4a48e82ec78d96f9003bfd4f3c81ac8d50243a36d3e38261"
+      },
+      {
+        "bytes": 838,
+        "path": "deepagents_langgraph/runs/17-T3-K-a0/result.json",
+        "sha256": "e85f9eb8ea64c313cb97724746a930a4dd8a762acaf3a77702ee85e7eefffcce"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/17-T3-K-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 805,
+        "path": "deepagents_langgraph/runs/18-T3-K-a1/db_evidence.json",
+        "sha256": "27ea6c597937f77b4a48e82ec78d96f9003bfd4f3c81ac8d50243a36d3e38261"
+      },
+      {
+        "bytes": 838,
+        "path": "deepagents_langgraph/runs/18-T3-K-a1/result.json",
+        "sha256": "54be55154639bc38539e1bd3833830070fbdceb89f9acdf3ec88b2c3accc1bae"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/18-T3-K-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 12958,
+        "path": "deepagents_langgraph/runs/19-T3-L-a0/db_evidence.json",
+        "sha256": "5a13a36abde1be17c52e4a75f4226f60cd199e34341dd8170385f888c52d8856"
+      },
+      {
+        "bytes": 711,
+        "path": "deepagents_langgraph/runs/19-T3-L-a0/result.json",
+        "sha256": "a4a3c34c5cbef070dd83c6bc952d60f39882da4a35cabd9ea053e85d140259b3"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/19-T3-L-a0/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 12958,
+        "path": "deepagents_langgraph/runs/20-T3-L-a1/db_evidence.json",
+        "sha256": "5a13a36abde1be17c52e4a75f4226f60cd199e34341dd8170385f888c52d8856"
+      },
+      {
+        "bytes": 711,
+        "path": "deepagents_langgraph/runs/20-T3-L-a1/result.json",
+        "sha256": "03aa6046d1ac1b752b7880856b07e28cbe048b9dee7987869dc588e8a076c306"
+      },
+      {
+        "bytes": 2,
+        "path": "deepagents_langgraph/runs/20-T3-L-a1/runtime_events.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "bytes": 7079,
+        "path": "deepagents_langgraph/smoke/db_evidence.json",
+        "sha256": "e3d8a6ea005a17df798bb7c8fbac286679f9f53e53d32a5a0f059611b065c3fe"
+      },
+      {
+        "bytes": 1009,
+        "path": "deepagents_langgraph/smoke/result.json",
+        "sha256": "f1f4cbc42d4abaf738e119f352564d86e02412903b015d11f9ea905ebb7bf9a8"
+      },
+      {
+        "bytes": 7461,
+        "path": "deepagents_langgraph/smoke/runtime_events.json",
+        "sha256": "c646cb44f28781523fe189cf9e9138d9948da05289edb1085f71f8f3d8408a83"
+      },
+      {
+        "bytes": 1009,
+        "path": "deepagents_langgraph/smoke/smoke_record.json",
+        "sha256": "f1f4cbc42d4abaf738e119f352564d86e02412903b015d11f9ea905ebb7bf9a8"
+      },
+      {
+        "bytes": 22709,
+        "path": "deepagents_langgraph/summary.json",
+        "sha256": "d0ba7bb14aac2eeed53aaf1bb4a63d9ca253c4c97b0f67b4d325e2b21b9da876"
+      },
+      {
+        "bytes": 1485,
+        "path": "independent_audit.json",
+        "sha256": "b95add31802302342f787af3a4fca9d861ac94f7c64e8dd4305ac5832675e370"
+      },
+      {
+        "bytes": 1507,
+        "path": "preflight.json",
+        "sha256": "d3d5219abf0320a8c6f9dca1304db0bb25f1767827c2a62f39cb7a3d6356f146"
+      }
+    ],
+    "git_sha_recorded": "5f8ff0f6211c2459b7b904658a468cb5ce065f4d",
+    "total_bytes": 522061
+  },
+  "checksums_sha256": "9b53144c5afee464dfc5bd362a2169f646f86f8634ae7e572915b2e98a8a8c14"
+}
