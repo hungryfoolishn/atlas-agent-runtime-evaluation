@@ -65,5 +65,5 @@ This is not `T5_FINAL_ACCEPTED` because the P2 findings remain open and formal r
 
 ## 7. Integration record
 
-- Final integration SHA: recorded after merge to `codex/t1-t6-evaluation-harness` in the integration history entry immediately following this report.
-- Git state before report commit: clean apart from the reports/configuration committed by this phase.
+- Final implementation merge SHA: `2cc7bba622388c8b1e952590291697eb1b802fbc` (`2cc7bba`), the merge of `codex/t5-approval-core` into `codex/t1-t6-evaluation-harness`.
+- The report-update commit follows that merge; its exact SHA is available from the integration branch history after push.
