@@ -1,0 +1,102 @@
+{
+  "file_count": 19,
+  "files": [
+    {
+      "bytes": 741,
+      "path": "BASELINE.md",
+      "sha256": "7c2d340fce15da26e6b7c7ffed5b0b09d9795fda715a29af1db1b142001f69c8"
+    },
+    {
+      "bytes": 8580,
+      "path": "evidence/design_grounding.md",
+      "sha256": "c5a9ce814eecc8e8a086e0e49091d8394c6fbd26fad3843285904e75741cf064"
+    },
+    {
+      "bytes": 6073,
+      "path": "evidence/INDEPENDENT_GATE_AUDIT_evidence.json",
+      "sha256": "5b7c1218e14e397fef855dcc602d70a5149ab31d156c49df1ed0f7e7548cf761"
+    },
+    {
+      "bytes": 4025,
+      "path": "evidence/T6FP-W1_evidence.json",
+      "sha256": "5a08e603b447b97c2299edc48019614240033e9034725a57993eebb5e0f81e63"
+    },
+    {
+      "bytes": 4966,
+      "path": "evidence/T6FP-W1_pytest_output.txt",
+      "sha256": "e2effda35a55f303a35bb6482c5d69d369ff1c60cc62ebdd9775d6937c9e978f"
+    },
+    {
+      "bytes": 11591,
+      "path": "evidence/W2_deepagents_audit_evidence.json",
+      "sha256": "cfaf3c0f0a9b3b88e8403661d15310f69d97377b42cee09dd569a1a3ac3605f3"
+    },
+    {
+      "bytes": 4400,
+      "path": "evidence/W2_deepagents_audit_pytest.log",
+      "sha256": "95fa53766183c67d6f33252a1228b9efefa49cf55619c2c951d66d9843ed88ce"
+    },
+    {
+      "bytes": 21616,
+      "path": "evidence/W3_audit_evidence.json",
+      "sha256": "b1ed3cbf0ae4864d8b4207d14eadba3bff3c420cb11f165236a0e50252ab2c6b"
+    },
+    {
+      "bytes": 13383,
+      "path": "INDEPENDENT_GATE_AUDIT.md",
+      "sha256": "7b8e9eee495fd18ea36e4d66c387367f374cbd3778932d231ff18c4d79d3e9bd"
+    },
+    {
+      "bytes": 2613,
+      "path": "INTEGRATION_REVIEW.md",
+      "sha256": "7157e02668355888256cbe049fa6576d404ec04e79561791162f8ffef6df8040"
+    },
+    {
+      "bytes": 3938,
+      "path": "T6_CAPABILITY_OWNERSHIP_MATRIX.md",
+      "sha256": "20ed7f3272d246d507c344bf5c63cf544b2ac45a046eee0fb5068503c63e61f7"
+    },
+    {
+      "bytes": 5287,
+      "path": "T6_FINDINGS_REGISTER.md",
+      "sha256": "be08bed63d0eee4d3caeb79f085569833b8174b6b5e54c35574aab443eecc932"
+    },
+    {
+      "bytes": 16445,
+      "path": "T6_FORMAL_EXPERIMENT_DESIGN_V1.md",
+      "sha256": "cb6b8d5d46c7d27986a3d486989b56ccc7e91d767c75f9fda01dbf6ff57037bd"
+    },
+    {
+      "bytes": 6789,
+      "path": "T6_FORMAL_EXPERIMENT_PREFLIGHT_FINAL_REPORT.md",
+      "sha256": "93b37e9448f2421942e42040fc6355a9039a4179c7cc8643a1c684135781d45f"
+    },
+    {
+      "bytes": 30690,
+      "path": "T6_FORMAL_EXPERIMENT_TEST_MATRIX_V1.md",
+      "sha256": "b33e6354415144fcf4d66f29ccd74794b0208d66a0ff63cc0cdebce9fc863310"
+    },
+    {
+      "bytes": 3317,
+      "path": "T6_METERING_MEASUREMENT_PROTOCOL_V1.md",
+      "sha256": "e550b48df9f83fc5ec6c934cdcae36884e9ca22343467597fd025b24bba9c24f"
+    },
+    {
+      "bytes": 12974,
+      "path": "W1_BUDGET_CORE_INDEPENDENT_AUDIT.md",
+      "sha256": "16a0084f4738db4fa38a19bc96168f77babb6f8be0d3a42a41856447a8782d32"
+    },
+    {
+      "bytes": 16566,
+      "path": "W2_DEEPAGENTS_INDEPENDENT_AUDIT.md",
+      "sha256": "8c6901ad29dcf770b0e66720d18c142e31f851150df802a964c842e08aac0736"
+    },
+    {
+      "bytes": 19286,
+      "path": "W3_AGNO_AND_METERING_INDEPENDENT_AUDIT.md",
+      "sha256": "07553f60b305dda1d02fd24ffe3f11be483dffcaf202935bf52edb5829a9e0c7"
+    }
+  ],
+  "generated_at": "2026-12-13T21:49:04.263353+00:00",
+  "root": "docs/t6/formal-preflight"
+}

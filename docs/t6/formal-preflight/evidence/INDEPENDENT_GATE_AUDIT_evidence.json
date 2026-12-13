@@ -1,0 +1,145 @@
+{
+  "audit_id": "T6FP-GATE-INDEPENDENT",
+  "date": "2026-12-14",
+  "branch": "codex/t6-formal-preflight",
+  "head": "e3d6da4",
+  "environment": {
+    "python": "3.11.9",
+    "pytest": "8.4.2",
+    "pytest_path": "D:\\all\\pythoncode\\atlas-agent-runtime-evaluation\\.venv\\Scripts\\pytest.exe",
+    "pg_dsn": "postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test",
+    "pythonpath": "D:\\all\\pythoncode\\atlas-agent-runtime-evaluation-t6-formal-preflight\\src"
+  },
+  "test_runs": [
+    {
+      "scope": "W1 PostgreSQL atomicity",
+      "tests": [
+        "tests/test_t6_budget_core.py::test_atomic_concurrent_reservation_never_overruns",
+        "tests/test_t6_budget_core.py::test_audit_failure_rolls_back_state_mutation"
+      ],
+      "result": "2 passed"
+    },
+    {
+      "scope": "W1 tenant isolation",
+      "tests": [
+        "tests/test_t6_budget_core.py::test_budget_tables_are_force_rls",
+        "tests/test_t6_budget_core.py::test_cross_tenant_access_denied",
+        "tests/test_t6_phase1_integration.py::test_cross_tenant_isolation_under_rls"
+      ],
+      "result": "3 passed"
+    },
+    {
+      "scope": "W1 UNKNOWN handling",
+      "tests": [
+        "tests/test_t6_budget_core.py::test_unknown_reconciliation_paths"
+      ],
+      "result": "1 passed"
+    },
+    {
+      "scope": "W2 sub-agent coverage",
+      "tests": [
+        "tests/test_t6_deepagents_budget.py::test_builder_completeness_subagent_middleware"
+      ],
+      "result": "1 passed"
+    },
+    {
+      "scope": "W2 tool side-effect pre-interception",
+      "tests": [
+        "tests/test_t6_deepagents_budget.py::test_tool_budget_exhaustion_returns_structured_refusal_never_executes",
+        "tests/test_t6_phase1_integration.py::test_side_effect_denied_after_exhaustion_deepagents"
+      ],
+      "result": "2 passed"
+    },
+    {
+      "scope": "W2-001 contrast evidence",
+      "tests": [
+        "tests/test_t6_agno_budget.py::test_tool_call_guard_reserves_settles_and_orders_t4_before_budget",
+        "tests/test_t6_phase1_integration.py::test_side_effect_denied_after_exhaustion_agno"
+      ],
+      "result": "2 passed"
+    },
+    {
+      "scope": "W2-001/P1 reproduction",
+      "tests": [
+        "tests/audit_t6_w2_deepagents_probes.py::test_audit_distinct_invocation_identical_messages_reuses_reservation"
+      ],
+      "result": "1 passed (reproduces W2-002; W2-001 verified by source inspection, see source_evidence)"
+    },
+    {
+      "scope": "W3 Agno fallback",
+      "tests": [
+        "tests/test_t6_agno_budget.py::test_fallback_models_are_wrapped_metered_and_primary_unknown"
+      ],
+      "result": "1 passed"
+    },
+    {
+      "scope": "W3-001 same-count distinct invocation reproduction",
+      "tests": [
+        "tests/audit_t6_w3_identity_usage_edges.py::test_audit_same_count_identical_usage_silent_replay_undercounts"
+      ],
+      "result": "1 passed (finding reproduces)"
+    },
+    {
+      "scope": "W3-004 streaming double-count reproduction",
+      "tests": [
+        "tests/audit_t6_w3_streaming.py::test_audit_sync_stream_usage_delta_double_counts"
+      ],
+      "result": "1 passed (finding reproduces)"
+    },
+    {
+      "scope": "W4 G16 executability - interrupted stream UNKNOWN path",
+      "tests": [
+        "tests/audit_t6_w3_streaming.py::test_audit_sync_stream_interrupted_keeps_unknown_never_zero"
+      ],
+      "result": "1 passed"
+    }
+  ],
+  "total_tests_run": 16,
+  "total_passed": 16,
+  "total_failed": 0,
+  "source_evidence": {
+    "T6FP-W2-001": {
+      "src/atlas_eval/budget_integration.py": "grep 'authorize' -> 0 hits in file; wrap_tool_call (lines 613-648) reserves via self._reserve(...) before handler(request); no T4 hook exists on the DeepAgents tool seam. Contrast: agno_budget.py:803-832 authorize() invoked before reservation.",
+      "docs/t6/T6_RUNTIME_INTEGRATION_CONTRACT_V1.md": "Section 5 requires T4 -> T6 -> T5/T2 for effect-class tools."
+    },
+    "T6FP-W3-001": {
+      "src/atlas_eval/agno_budget.py": "_step_identity (lines 73-81) returns only 'step-<message count>'; _call_identity (lines 636-645) = (run_id, message count); idempotency keys (lines 293-318) derived from that identity."
+    },
+    "T6FP-W3-004": {
+      "src/atlas_eval/agno_budget.py": "response_stream (lines 705-734) accumulates _event_usage over every streamed event and settles the summed total as provider usage; async seam lines 763-792 identical."
+    },
+    "BudgetGuardMiddleware": "constructor signature has no authorize parameter (model/tool dimensions, estimates only)."
+  },
+  "w4_scenario_executability": [
+    {
+      "scenario": "G8-DA (T4 -> T6 -> T5/T2 ordering)",
+      "verdict": "NOT EXECUTABLE as specified against current code",
+      "reason": "DeepAgents tool seam has no T4 hook; budget reservation precedes the tool handler, so the scenario PASS criterion 'frozen ordering respected' cannot be demonstrated for Candidate A."
+    },
+    {
+      "scenario": "G16-AG (streaming failure + streaming control)",
+      "verdict": "MECHANICALLY EXECUTABLE but PASS criteria unachievable",
+      "reason": "Interruption path settles UNKNOWN keep-estimate correctly (test passed), but a usage-bearing control stream settles 2x provider_report (double-count), invalidating the 'exact reported usage' PASS criterion."
+    },
+    {
+      "scenario": "G20-AG (same-count distinct invocation)",
+      "verdict": "MECHANICALLY EXECUTABLE but FAIL as designed",
+      "reason": "Step identity is message count only; distinct same-count invocations merge into one reservation (silent replay undercount with identical usage; budget_usage_conflict with different usage), violating the 'four distinct reservations' expected outcome."
+    }
+  ],
+  "p1_findings_verification": {
+    "T6FP-W2-001": {
+      "real": true,
+      "blocks_formal_authorization": true
+    },
+    "T6FP-W3-001": {
+      "real": true,
+      "blocks_formal_authorization": true
+    },
+    "T6FP-W3-004": {
+      "real": true,
+      "blocks_formal_authorization": true
+    }
+  },
+  "gate": "T6_FORMAL_EXPERIMENT_PREFLIGHT_REJECTED"
+}
