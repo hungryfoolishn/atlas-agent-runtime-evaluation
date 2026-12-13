@@ -1472,11 +1472,11 @@ def main(argv=None) -> int:
         q.add_argument("--batch-id", required=True)
         q.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    out = Path(args.out)
     if args.cmd == "freeze-config":
         cfg = freeze_config()
         print(json.dumps(cfg, indent=2, default=str))
         return 0
+    out = Path(args.out)
     if args.cmd == "preflight":
         checks = preflight(out=out)
         print(json.dumps(checks, indent=2, default=str))
@@ -1497,6 +1497,7 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 
 
 
