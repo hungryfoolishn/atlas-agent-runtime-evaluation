@@ -97,6 +97,7 @@ WORKER_CONTRACT_STUB = "T2_WORKER_CONTRACT_V1"
 WORKER_CONTRACT_FORMAL = "T2_RUNTIME_CONTRACT_V1"
 
 CRASH_HOOK_ENV = "ATLAS_EVAL_ALLOW_CRASH_HOOKS"
+T2_APPROVAL_TOKEN_ENV = "ATLAS_EVAL_T2_APPROVAL_TOKEN"
 
 
 class T2RunResult:
@@ -595,7 +596,6 @@ def _run_t2_scenario_core(
         "idempotency_key": idempotency_key,
         "operation_id": operation_id,
         "approval_id": approval_record.approval_id,
-        "approval_token": approval_token,
     }
 
     base_cfg = {
@@ -650,6 +650,9 @@ def _run_t2_scenario_core(
         env["PYTHONPATH"] = src_root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         # Service crash hooks (test-only injection point) are env-gated.
         env[CRASH_HOOK_ENV] = "1"
+        # The one-time bearer token is passed only through the child process
+        # environment; it is never serialized into worker config artifacts.
+        env[T2_APPROVAL_TOKEN_ENV] = approval_token
         proc = subprocess.Popen(
             [sys.executable, "-m", worker_module, "--config", str(config_path)],
             cwd=str(workdir),

@@ -35,6 +35,7 @@ import os
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
+from .t2_controller import T2_APPROVAL_TOKEN_ENV
 from .effects import EffectService, canonical_payload_hash, make_simulated_executor
 from .pg import HARNESS_SCHEMA, connect, set_tenant_context
 from .t1_runtime import (
@@ -217,6 +218,9 @@ def main() -> int:
         crash_point=crash_point, attempt=int(cfg["attempt"]),
     )
     eff = dict(cfg["effect"])
+    # The controller passes the one-time bearer token through process-local
+    # memory (environment) rather than serializing it into config artifacts.
+    eff["approval_token"] = os.environ.pop(T2_APPROVAL_TOKEN_ENV, None)
     # Contract §5: EffectService owns an EXCLUSIVE connection, never ctx.conn.
     svc_conn = connect()
     # Context is set after SecurityContext construction below and before the
