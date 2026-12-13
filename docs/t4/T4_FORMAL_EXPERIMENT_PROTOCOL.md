@@ -1,6 +1,6 @@
 # T4 Formal Experiment Protocol (FROZEN — master, 2026-12-13)
 
-Batch: `t4formal-20261213-b1` · Baseline: recorded in the config JSON.
+Batch: `t4formal-20261213-b2` · Baseline: recorded in the config JSON.
 
 ## 1. Scale
 

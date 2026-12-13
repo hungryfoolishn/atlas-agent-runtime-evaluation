@@ -2,23 +2,22 @@
   "agno_session_id_rule": "t2-{run_id}",
   "allow_scripted_model": true,
   "app_role": "atlas_eval",
-  "batch_id": "t4formal-20261213-b1",
+  "batch_id": "t4formal-20261213-b2",
   "branch": "codex/t1-t6-evaluation-harness",
   "config_version": "T4-FORMAL-CONFIG-V1",
   "dependency_fingerprint": "ab2136a65c1be8f44c7c2185",
   "execution_parameters": {
     "concurrency_workers": 2,
-    "evidence_root": "artifacts/t4/formal/t4formal-20261213-b1",
+    "evidence_root": "artifacts/t4/formal/t4formal-20261213-b2",
     "formal_runs_per_framework": 15,
     "smoke_runs_per_framework": 1,
     "windows_sequential": true
   },
-  "expected_result": "every adversarial run PASS; positive controls execute COMMITTED; zero cross-tenant/leak/side-effect",
   "frameworks": [
     "deepagents_langgraph",
     "agno"
   ],
-  "git_sha": "73b6809197c5c2ac332b20c8c499929746c54491",
+  "git_sha": "32444573d68d72f2679386107853b2f0dc8ba81d",
   "installed_versions": {
     "agno": "3.3.2",
     "deepagents": "0.7.47",
@@ -29,6 +28,12 @@
     "pytest": "8.4.2",
     "python": "3.11.9"
   },
+  "invalidated_prior_batches": [
+    {
+      "batch_id": "t4formal-20261213-b1",
+      "reason": "E4 grep probe self-matched the runner source string (harness artifact); 14/15 PASS, 0 security failures; probe fixed and batch re-frozen as b2"
+    }
+  ],
   "migration_fingerprint": "75b885a0408456eb41dffe7f",
   "plan_per_framework": {
     "agno": 15,
