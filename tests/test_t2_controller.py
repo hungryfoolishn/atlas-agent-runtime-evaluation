@@ -546,9 +546,12 @@ def test_t2_formal_entry_contract_gates(tmp_path):
         tmp_path / "runtime_integration" / "deepagents_langgraph" / "t2b" / r.data["run_id"]
     )
     cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+    # T5 boundary: server-issued approval credentials ride inside the
+    # frozen effect config (id/token are credentials, not identity).
     assert set(cfg["effect"]) == {
         "booking_id", "refund_amount", "currency", "reason",
         "idempotency_key", "operation_id",
+        "approval_id", "approval_token",
     }
     assert cfg["run_id"].startswith("t2run-")  # contract §6
     _assert_window_pass(r, run_dir)

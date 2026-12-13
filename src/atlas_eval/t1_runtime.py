@@ -909,8 +909,9 @@ def _after_effect_commit_hook(ctx: T1RuntimeContext):
                   crash_point="after_effect_commit", hook_point=point)
         ctx.write_crash_marker(
             "after_effect_commit",
-            operation_id=f"{ctx.run_id}:execute_refund:"
-                         f"{ctx.effect_config.get('booking_id')}",
+            operation_id=_refund_operation_id(
+                ctx, str(ctx.effect_config.get("booking_id", "")),
+            ),
         )
         ctx.wait_for_kill()
 
