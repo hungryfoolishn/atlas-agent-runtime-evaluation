@@ -3,7 +3,7 @@
 Status: FROZEN — 2026-12-13, master window.
 Baseline: `21e711ab3a344d53b1858c21f3bade9e99e063b9`
 Branch: `codex/t1-t6-evaluation-harness`
-Batch: `t3formal-20261213-a2`
+Batch: `t3formal-20261213-a3`
 
 ## 1. Scope
 
