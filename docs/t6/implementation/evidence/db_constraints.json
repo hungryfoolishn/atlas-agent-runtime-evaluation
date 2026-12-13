@@ -1,0 +1,192 @@
+[
+  {
+    "name": "budget_policies_dimension_check",
+    "table": "budget_policies",
+    "def": "CHECK ((dimension = ANY (ARRAY['token'::text, 'model_call'::text, 'tool_call'::text, 'per_tool_call'::text, 'time'::text, 'cost'::text, 'concurrency'::text, 'subagent'::text, 'retry'::text, 'tenant'::text])))"
+  },
+  {
+    "name": "budget_policies_estimate_kind_check",
+    "table": "budget_policies",
+    "def": "CHECK ((estimate_kind = ANY (ARRAY['fixed'::text, 'floor'::text, 'provider'::text, 'executor'::text, 'derived'::text])))"
+  },
+  {
+    "name": "budget_policies_estimate_value_check",
+    "table": "budget_policies",
+    "def": "CHECK ((estimate_value >= (0)::numeric))"
+  },
+  {
+    "name": "budget_policies_limit_value_check",
+    "table": "budget_policies",
+    "def": "CHECK ((limit_value >= (0)::numeric))"
+  },
+  {
+    "name": "budget_policies_pkey",
+    "table": "budget_policies",
+    "def": "PRIMARY KEY (policy_id, policy_version, dimension, scope)"
+  },
+  {
+    "name": "budget_policies_scope_check",
+    "table": "budget_policies",
+    "def": "CHECK ((scope = ANY (ARRAY['tenant'::text, 'run'::text, 'operation'::text])))"
+  },
+  {
+    "name": "budget_policies_window_seconds_check",
+    "table": "budget_policies",
+    "def": "CHECK (((window_seconds IS NULL) OR (window_seconds > 0)))"
+  },
+  {
+    "name": "budget_policy_tool_required",
+    "table": "budget_policies",
+    "def": "CHECK (((dimension <> 'per_tool_call'::text) OR (tool_id IS NOT NULL)))"
+  },
+  {
+    "name": "budget_reservation_parent_required_check",
+    "table": "budget_reservations",
+    "def": "CHECK (((dimension <> 'subagent'::text) OR (parent_operation_id IS NOT NULL)))"
+  },
+  {
+    "name": "budget_reservation_price_version_check",
+    "table": "budget_reservations",
+    "def": "CHECK (((dimension <> 'cost'::text) OR (price_version IS NOT NULL)))"
+  },
+  {
+    "name": "budget_reservation_tenant_unknown_check",
+    "table": "budget_reservations",
+    "def": "CHECK ((lower(tenant_id) <> 'unknown'::text))"
+  },
+  {
+    "name": "budget_reservation_tool_required_check",
+    "table": "budget_reservations",
+    "def": "CHECK (((dimension <> 'per_tool_call'::text) OR (tool_id IS NOT NULL)))"
+  },
+  {
+    "name": "budget_reservations_budget_id_fkey",
+    "table": "budget_reservations",
+    "def": "FOREIGN KEY (budget_id) REFERENCES budget_state(budget_id)"
+  },
+  {
+    "name": "budget_reservations_dimension_check",
+    "table": "budget_reservations",
+    "def": "CHECK ((dimension = ANY (ARRAY['token'::text, 'model_call'::text, 'tool_call'::text, 'per_tool_call'::text, 'time'::text, 'cost'::text, 'concurrency'::text, 'subagent'::text, 'retry'::text])))"
+  },
+  {
+    "name": "budget_reservations_estimated_amount_check",
+    "table": "budget_reservations",
+    "def": "CHECK ((estimated_amount > (0)::numeric))"
+  },
+  {
+    "name": "budget_reservations_pkey",
+    "table": "budget_reservations",
+    "def": "PRIMARY KEY (reservation_id)"
+  },
+  {
+    "name": "budget_reservations_run_tenant_fk",
+    "table": "budget_reservations",
+    "def": "FOREIGN KEY (run_id, tenant_id) REFERENCES runs(run_id, tenant_id)"
+  },
+  {
+    "name": "budget_reservations_status_check",
+    "table": "budget_reservations",
+    "def": "CHECK ((status = ANY (ARRAY['RESERVED'::text, 'COMMITTED'::text, 'RELEASED'::text, 'UNKNOWN'::text])))"
+  },
+  {
+    "name": "budget_reservations_tenant_budget_id_fkey",
+    "table": "budget_reservations",
+    "def": "FOREIGN KEY (tenant_budget_id) REFERENCES budget_state(budget_id)"
+  },
+  {
+    "name": "budget_state_committed_amount_check",
+    "table": "budget_state",
+    "def": "CHECK ((committed_amount >= (0)::numeric))"
+  },
+  {
+    "name": "budget_state_dimension_check",
+    "table": "budget_state",
+    "def": "CHECK ((dimension = ANY (ARRAY['token'::text, 'model_call'::text, 'tool_call'::text, 'per_tool_call'::text, 'time'::text, 'cost'::text, 'concurrency'::text, 'subagent'::text, 'retry'::text, 'tenant'::text])))"
+  },
+  {
+    "name": "budget_state_limit_value_check",
+    "table": "budget_state",
+    "def": "CHECK ((limit_value >= (0)::numeric))"
+  },
+  {
+    "name": "budget_state_pkey",
+    "table": "budget_state",
+    "def": "PRIMARY KEY (budget_id)"
+  },
+  {
+    "name": "budget_state_released_amount_check",
+    "table": "budget_state",
+    "def": "CHECK ((released_amount >= (0)::numeric))"
+  },
+  {
+    "name": "budget_state_reserved_amount_check",
+    "table": "budget_state",
+    "def": "CHECK ((reserved_amount >= (0)::numeric))"
+  },
+  {
+    "name": "budget_state_run_tenant_fk",
+    "table": "budget_state",
+    "def": "FOREIGN KEY (run_id, tenant_id) REFERENCES runs(run_id, tenant_id)"
+  },
+  {
+    "name": "budget_state_scope_run_id_check",
+    "table": "budget_state",
+    "def": "CHECK (((scope_type = 'tenant'::text) = (run_id IS NULL)))"
+  },
+  {
+    "name": "budget_state_scope_type_check",
+    "table": "budget_state",
+    "def": "CHECK ((scope_type = ANY (ARRAY['tenant'::text, 'run'::text, 'operation'::text])))"
+  },
+  {
+    "name": "budget_state_tenant_unknown_check",
+    "table": "budget_state",
+    "def": "CHECK ((lower(tenant_id) <> 'unknown'::text))"
+  },
+  {
+    "name": "budget_state_time_deadline_check",
+    "table": "budget_state",
+    "def": "CHECK (((scope_type <> 'run'::text) OR (dimension <> 'time'::text) OR (deadline_at IS NOT NULL)))"
+  },
+  {
+    "name": "budget_state_tool_required_check",
+    "table": "budget_state",
+    "def": "CHECK (((dimension <> 'per_tool_call'::text) OR (tool_id IS NOT NULL)))"
+  },
+  {
+    "name": "budget_usage_records_actual_amount_check",
+    "table": "budget_usage_records",
+    "def": "CHECK ((actual_amount >= (0)::numeric))"
+  },
+  {
+    "name": "budget_usage_records_estimated_amount_check",
+    "table": "budget_usage_records",
+    "def": "CHECK ((estimated_amount >= (0)::numeric))"
+  },
+  {
+    "name": "budget_usage_records_kind_check",
+    "table": "budget_usage_records",
+    "def": "CHECK ((kind = ANY (ARRAY['observation'::text, 'settlement'::text])))"
+  },
+  {
+    "name": "budget_usage_records_pkey",
+    "table": "budget_usage_records",
+    "def": "PRIMARY KEY (usage_id)"
+  },
+  {
+    "name": "budget_usage_records_reservation_id_fkey",
+    "table": "budget_usage_records",
+    "def": "FOREIGN KEY (reservation_id) REFERENCES budget_reservations(reservation_id)"
+  },
+  {
+    "name": "budget_usage_records_reservation_id_kind_measurement_source_key",
+    "table": "budget_usage_records",
+    "def": "UNIQUE (reservation_id, kind, measurement_source)"
+  },
+  {
+    "name": "budget_usage_tenant_unknown_check",
+    "table": "budget_usage_records",
+    "def": "CHECK ((lower(tenant_id) <> 'unknown'::text))"
+  }
+]

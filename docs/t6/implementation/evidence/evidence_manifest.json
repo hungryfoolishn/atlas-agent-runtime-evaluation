@@ -1,0 +1,62 @@
+{
+  "file_count": 11,
+  "files": [
+    {
+      "bytes": 6845,
+      "path": "evidence/db_constraints.json",
+      "sha256": "4d78a9b67f7803b37a0cb8140273b5fdcf61afdda7300b02a8f796212ef656fc"
+    },
+    {
+      "bytes": 5509,
+      "path": "evidence/db_schema_evidence.json",
+      "sha256": "828e0a53e5f5062a703d8c631a2131d3ff6d19cb65916a9f017db3530bc4b8f1"
+    },
+    {
+      "bytes": 800,
+      "path": "T6_PHASE1_BASELINE.md",
+      "sha256": "3e38c84f75da8b1da279288d8a0a605e52f45d9f4d4df7690b6cc5e295c386a3"
+    },
+    {
+      "bytes": 4035,
+      "path": "T6_PHASE1_FINAL_REPORT.md",
+      "sha256": "2dcfc19a42cae285684a36476d04ad86259d03643c32309320a19d26ce047078"
+    },
+    {
+      "bytes": 979,
+      "path": "T6_PHASE1_GATE.md",
+      "sha256": "1759d28f2a06d4afb8410527aacd659d31d903c5a06573e1ee3d873554cef9d5"
+    },
+    {
+      "bytes": 1331,
+      "path": "T6_PHASE1_IMPLEMENTATION_PLAN.md",
+      "sha256": "f6347933f999a059443f5940eebf537a17e6e75b41b51a5c9f2a135bff0075aa"
+    },
+    {
+      "bytes": 25438,
+      "path": "T6_PHASE1_INDEPENDENT_AUDIT.md",
+      "sha256": "a8d76522c53e38dd7503543a8bb8a699432ea891936f441786b02406b4bbf27c"
+    },
+    {
+      "bytes": 12672,
+      "path": "W1_BUDGET_CORE_IMPLEMENTATION.md",
+      "sha256": "9d219dd1129f023026ec56efa6af0d4ad6a4410868b2e3ddd91f4869c3d25bd5"
+    },
+    {
+      "bytes": 10590,
+      "path": "W2_DEEPAGENTS_IMPLEMENTATION.md",
+      "sha256": "ed6b0a0b3c19079d0320ca79adcb3d593cb29649941ddb9eddea6f2c7094cc61"
+    },
+    {
+      "bytes": 10417,
+      "path": "W3_AGNO_IMPLEMENTATION.md",
+      "sha256": "b7020f14e3f24e9986c609c1abfe5f23197db239960a78e6425c51130519e40d"
+    },
+    {
+      "bytes": 9242,
+      "path": "W4_INTEGRATION_VALIDATION.md",
+      "sha256": "6c2b5764346b85d74e56070d5c49d1558394c12361aeac95538aabe96f8af10f"
+    }
+  ],
+  "generated_at": "2026-12-13T13:18:50.675488+00:00",
+  "root": "docs/t6/implementation"
+}

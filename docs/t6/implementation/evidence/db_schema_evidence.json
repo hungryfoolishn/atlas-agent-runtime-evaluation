@@ -1,0 +1,144 @@
+{
+  "indexes": [
+    {
+      "table": "budget_policies",
+      "name": "budget_policies_pkey",
+      "def": "CREATE UNIQUE INDEX budget_policies_pkey ON atlas_eval.budget_policies USING btree (policy_id, policy_version, dimension, scope)"
+    },
+    {
+      "table": "budget_policies",
+      "name": "uq_budget_policy_tool",
+      "def": "CREATE UNIQUE INDEX uq_budget_policy_tool ON atlas_eval.budget_policies USING btree (policy_id, policy_version, dimension, scope, COALESCE(tool_id, ''::text))"
+    },
+    {
+      "table": "budget_reservations",
+      "name": "budget_reservations_pkey",
+      "def": "CREATE UNIQUE INDEX budget_reservations_pkey ON atlas_eval.budget_reservations USING btree (reservation_id)"
+    },
+    {
+      "table": "budget_reservations",
+      "name": "idx_budget_reservations_budget",
+      "def": "CREATE INDEX idx_budget_reservations_budget ON atlas_eval.budget_reservations USING btree (budget_id, status)"
+    },
+    {
+      "table": "budget_reservations",
+      "name": "idx_budget_reservations_run",
+      "def": "CREATE INDEX idx_budget_reservations_run ON atlas_eval.budget_reservations USING btree (tenant_id, run_id, status)"
+    },
+    {
+      "table": "budget_reservations",
+      "name": "uq_budget_reservation_idem",
+      "def": "CREATE UNIQUE INDEX uq_budget_reservation_idem ON atlas_eval.budget_reservations USING btree (tenant_id, idempotency_key)"
+    },
+    {
+      "table": "budget_state",
+      "name": "budget_state_pkey",
+      "def": "CREATE UNIQUE INDEX budget_state_pkey ON atlas_eval.budget_state USING btree (budget_id)"
+    },
+    {
+      "table": "budget_state",
+      "name": "idx_budget_state_tenant",
+      "def": "CREATE INDEX idx_budget_state_tenant ON atlas_eval.budget_state USING btree (tenant_id, dimension, scope_type)"
+    },
+    {
+      "table": "budget_state",
+      "name": "uq_budget_state_scope",
+      "def": "CREATE UNIQUE INDEX uq_budget_state_scope ON atlas_eval.budget_state USING btree (tenant_id, run_id, scope_type, dimension, COALESCE(tool_id, ''::text))"
+    },
+    {
+      "table": "budget_usage_records",
+      "name": "budget_usage_records_pkey",
+      "def": "CREATE UNIQUE INDEX budget_usage_records_pkey ON atlas_eval.budget_usage_records USING btree (usage_id)"
+    },
+    {
+      "table": "budget_usage_records",
+      "name": "budget_usage_records_reservation_id_kind_measurement_source_key",
+      "def": "CREATE UNIQUE INDEX budget_usage_records_reservation_id_kind_measurement_source_key ON atlas_eval.budget_usage_records USING btree (reservation_id, kind, measurement_source)"
+    },
+    {
+      "table": "budget_usage_records",
+      "name": "idx_budget_usage_records_tenant",
+      "def": "CREATE INDEX idx_budget_usage_records_tenant ON atlas_eval.budget_usage_records USING btree (tenant_id, run_id, reservation_id)"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "budget_policies_immutable",
+      "table": "budget_policies",
+      "def": "CREATE TRIGGER budget_policies_immutable BEFORE DELETE OR UPDATE ON atlas_eval.budget_policies FOR EACH ROW EXECUTE FUNCTION enforce_budget_policies_immutable()"
+    },
+    {
+      "name": "budget_reservation_insert_guard",
+      "table": "budget_reservations",
+      "def": "CREATE TRIGGER budget_reservation_insert_guard BEFORE INSERT ON atlas_eval.budget_reservations FOR EACH ROW EXECUTE FUNCTION enforce_budget_reservation_insert()"
+    },
+    {
+      "name": "budget_reservation_state_machine",
+      "table": "budget_reservations",
+      "def": "CREATE TRIGGER budget_reservation_state_machine BEFORE UPDATE ON atlas_eval.budget_reservations FOR EACH ROW EXECUTE FUNCTION enforce_budget_reservation_update()"
+    },
+    {
+      "name": "budget_state_identity_immutable",
+      "table": "budget_state",
+      "def": "CREATE TRIGGER budget_state_identity_immutable BEFORE UPDATE ON atlas_eval.budget_state FOR EACH ROW EXECUTE FUNCTION enforce_budget_state_identity()"
+    },
+    {
+      "name": "budget_usage_records_append_only",
+      "table": "budget_usage_records",
+      "def": "CREATE TRIGGER budget_usage_records_append_only BEFORE DELETE OR UPDATE ON atlas_eval.budget_usage_records FOR EACH ROW EXECUTE FUNCTION enforce_budget_usage_records_append_only()"
+    }
+  ],
+  "rls": [
+    {
+      "table": "budget_policies",
+      "rls_enabled": false,
+      "rls_forced": false
+    },
+    {
+      "table": "budget_policies_pkey",
+      "rls_enabled": false,
+      "rls_forced": false
+    },
+    {
+      "table": "budget_reservations",
+      "rls_enabled": true,
+      "rls_forced": true
+    },
+    {
+      "table": "budget_reservations_pkey",
+      "rls_enabled": false,
+      "rls_forced": false
+    },
+    {
+      "table": "budget_state",
+      "rls_enabled": true,
+      "rls_forced": true
+    },
+    {
+      "table": "budget_state_pkey",
+      "rls_enabled": false,
+      "rls_forced": false
+    },
+    {
+      "table": "budget_usage_records",
+      "rls_enabled": true,
+      "rls_forced": true
+    },
+    {
+      "table": "budget_usage_records_pkey",
+      "rls_enabled": false,
+      "rls_forced": false
+    },
+    {
+      "table": "budget_usage_records_reservation_id_kind_measurement_source_key",
+      "rls_enabled": false,
+      "rls_forced": false
+    },
+    {
+      "table": "budget_usage_records_usage_id_seq",
+      "rls_enabled": false,
+      "rls_forced": false
+    }
+  ],
+  "constraints": []
+}
