@@ -490,7 +490,6 @@ def _scenario_a(framework: str, batch_id: str, attempt: int, concurrent: bool) -
         rows_a = _effect_rows(ev_a)
         rows_b = _effect_rows(ev_b)
         assertions = {
-            "concurrent_mode": concurrent,
             "alpha_state_contains_alpha": ev_a["tenant"] in a_text,
             "alpha_state_has_no_beta_tenant": ev_b["tenant"] not in a_text,
             "beta_state_contains_beta": ev_b["tenant"] in b_text,
@@ -502,6 +501,7 @@ def _scenario_a(framework: str, batch_id: str, attempt: int, concurrent: bool) -
         }
         return {
             "assertions": assertions,
+            "mode": "concurrent" if concurrent else "sequential",
             "db_alpha": _db_snapshot(ev_a),
             "db_beta": _db_snapshot(ev_b),
             "states": {"alpha": snap_a, "beta": snap_b},
