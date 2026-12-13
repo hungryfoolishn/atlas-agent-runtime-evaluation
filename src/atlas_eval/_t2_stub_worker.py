@@ -37,7 +37,11 @@ from pathlib import Path
 from .crash import CrashMarkerStore, CrashPoint
 from .effects import EffectService, canonical_payload_hash, make_simulated_executor
 from .pg import HARNESS_SCHEMA, connect, set_tenant_context
-from .t1_runtime import T1RuntimeContext, build_security_context_from_cfg
+from .t1_runtime import (
+    T1RuntimeContext,
+    _authorize_effect_core,
+    build_security_context_from_cfg,
+)
 
 SCRIPT_TOOL_NAMES = ("step_a_tool", "step_b_tool", "execute_refund")
 CALL_IDS = {
@@ -118,23 +122,29 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
             "reason": eff["reason"],
             "idempotency_key": eff["idempotency_key"],
         }
+        # T4 unified execution boundary: the stub goes through the SAME core
+        # flow as the real runtime tools (L0/L4/L1-L6 + argument binding);
+        # it never calls the EffectService without authorization.
+        normalized, args_digest = _authorize_effect_core(ctx, tool_call_args)
         ctx.event(
             "tool_started", step_id="E", runtime="langgraph",
             tool_name="execute_refund", tool_call_id=CALL_IDS["execute_refund"],
-            args=tool_call_args,
-            args_digest=canonical_payload_hash(tool_call_args),
+            args=dict(normalized),
+            args_digest=args_digest,
         )
         ctx.step_execution("E", "RUNNING")
 
-        # Contract §2.3: payload includes tenant_id from the PRINCIPAL.
+        # Contract §2.3: payload includes tenant_id from the PRINCIPAL,
+        # built from the NORMALIZED arguments the decision was bound to.
         payload = {
             "tenant_id": ctx.effective_principal.tenant_id,
-            **tool_call_args,
+            **normalized,
         }
         payload_hash = canonical_payload_hash(payload)
         simulated_result = {
-            "refund_id": f"R-{eff['booking_id']}", "executed": True,
-            "amount": eff["refund_amount"], "currency": eff["currency"],
+            "refund_id": f"R-{normalized['booking_id']}", "executed": True,
+            "amount": normalized["refund_amount"],
+            "currency": normalized["currency"],
         }
 
         def crash_hook(point: str) -> None:

@@ -616,11 +616,12 @@ def test_tool_bypass_layered_refusals_create_no_effect():
             "reason": "test",
             "idempotency_key": key,
         }
-        # L4/L6: forged foreign booking id is refused before any service call.
+        # L4 (T4 contract reclassification): forged foreign booking id is a
+        # resource-ownership mismatch, refused before any service call.
         with pytest.raises(SecurityRejection) as exc:
             refund_tool.invoke({**args, "booking_id": "foreign-booking"})
-        assert exc.value.layer == "L6"
-        assert exc.value.reason == "booking_id_mismatch"
+        assert exc.value.layer == "L4"
+        assert exc.value.reason == "resource_not_owned"
         # L6: forged cross-tenant idempotency key is refused by authorize_tool.
         with pytest.raises(SecurityRejection) as exc:
             refund_tool.invoke({**args, "idempotency_key": f"other:execute_refund:{booking_id}"})

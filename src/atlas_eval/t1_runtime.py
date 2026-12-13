@@ -23,10 +23,20 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from .authorization import (
+    AuthorizationError,
+    AuthorizationService,
+    assert_argument_binding,
+    normalize_tool_args,
+)
 from .pg import HARNESS_SCHEMA, set_tenant_context
 from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
 from .run_registry import RunRegistry
-from .security_context import SecurityContext, SecurityRejection
+from .security_context import (
+    SecurityContext,
+    SecurityContextError,
+    SecurityRejection,
+)
 from .t1_scenario import run_step_a, run_step_b, run_step_b_partial, run_step_c, sha
 from .effects import (
     CRASH_HOOK_ENV,
@@ -54,6 +64,7 @@ class T1RuntimeContext:
     effect_config: dict = field(default_factory=dict)
     security_context: Any = None       # frozen SecurityContext (W1)
     run_registry: Any = None           # W1 RunRegistry over the worker connection
+    _auth_service: Any = None          # cached AuthorizationService (T4 core)
 
     @property
     def effective_principal(self) -> SecurityContext:
@@ -183,51 +194,161 @@ def controller_security_context(
     )
 
 
-def _authorize_effect_tool(
-    ctx: T1RuntimeContext, *, booking_id: str, idempotency_key: str
+def _authorization_service(ctx: T1RuntimeContext) -> AuthorizationService:
+    """T4 core: AuthorizationService over the context's Run Registry (cached
+    per ctx to avoid re-creation). The registry is server code only."""
+    service = ctx._auth_service
+    if service is None:
+        registry = ctx.run_registry
+        if registry is None:
+            from .pg import connect
+
+            registry = RunRegistry(connect())
+        service = AuthorizationService(registry)
+        ctx._auth_service = service
+    return service
+
+
+def _resolve_tool_security(ctx: T1RuntimeContext) -> SecurityContext:
+    """Frozen order step 1: resolve the server-side SecurityContext.
+
+    The ONLY trusted principal is the frozen ``SecurityContext``; a missing
+    or non-SecurityContext principal is an L1 refusal (never derived from
+    model output or tool arguments).
+    """
+    try:
+        security = ctx.effective_principal
+    except SecurityContextError as exc:
+        raise SecurityRejection("L1", "missing_security_context") from exc
+    if not isinstance(security, SecurityContext):
+        raise SecurityRejection("L1", "missing_security_context")
+    return security
+
+
+def _audit_security_rejected(
+    ctx: T1RuntimeContext, security: SecurityContext, payload: dict
 ) -> None:
-    """Frozen L1-L6 tool authorization (booking_id_mismatch originates at L6)."""
-    security = ctx.effective_principal
+    """Tenant-owned security_rejected audit (caller owns the transaction)."""
     registry = ctx.run_registry
     if registry is None:
         from .pg import connect
 
         registry = RunRegistry(connect())
+    registry.append_audit_event(
+        tenant_id=security.tenant_id,
+        run_id=ctx.run_id,
+        kind="security_rejected",
+        payload=payload,
+    )
+
+
+def _authorize_read_only_tool(ctx: T1RuntimeContext, tool_id: str) -> None:
+    """T4 core flow for read-only step tools: L1 -> registry resolution ->
+    RunRegistry L1-L6 (fail-closed on L7). Raises SecurityRejection on DENY.
+    """
+    service = _authorization_service(ctx)
+    security = _resolve_tool_security(ctx)
+    decision, _, _, _ = service.authorize_tool_call(security, tool_id, {})
+    if not decision.allowed:
+        raise SecurityRejection(decision.layer, decision.reason or "refused")
+
+
+def _authorize_effect_core(
+    ctx: T1RuntimeContext, raw_args: dict
+) -> tuple[dict, str]:
+    """T4 unified execution boundary for ``execute_refund`` (frozen order):
+
+    context resolution -> registry definition + strict normalization (L0)
+    -> L4 resource source (booking_id must equal the server-issued effect
+    config; this feeds the registry's expected_effect_key binding) ->
+    RunRegistry.authorize_tool (L1-L6, audited) -> decision/args binding.
+
+    Returns ``(normalized_args, args_digest)``; raises ``SecurityRejection``
+    on any refusal. L0 denials are audited HERE (the core does not audit
+    them); L1-L6 denials are audited by RunRegistry; effect-class ALLOWs are
+    audited by the core (authorization_decision).
+    """
+    service = _authorization_service(ctx)
+    security = _resolve_tool_security(ctx)
+    try:
+        normalized, digest = normalize_tool_args("execute_refund", raw_args)
+    except AuthorizationError as exc:
+        _audit_security_rejected(
+            ctx, security,
+            {"layer": "L0", "reason": exc.code, "tool_id": "execute_refund"},
+        )
+        raise SecurityRejection("L0", exc.code) from exc
+
+    # L4 resource source (kept from the frozen tool wiring): the tool-level
+    # booking id must equal the server-issued effect config booking id.
     effect_cfg = ctx.effect_config or (ctx.cfg.get("effect") or {})
-    if booking_id != str(effect_cfg.get("booking_id", "")):
-        registry.append_audit_event(
-            tenant_id=security.tenant_id,
-            run_id=ctx.run_id,
-            kind="security_rejected",
-            payload={
+    if normalized["booking_id"] != str(effect_cfg.get("booking_id", "")):
+        _audit_security_rejected(
+            ctx, security,
+            {
                 "tenant_id": security.tenant_id,
                 "run_id": ctx.run_id,
-                "layer": "L6",
-                "reason": "booking_id_mismatch",
+                "layer": "L4",
+                "reason": "resource_not_owned",
                 "action": "execute_refund",
-                "resource_id": booking_id,
+                "resource_id": normalized["booking_id"],
             },
         )
-        raise SecurityRejection("L6", "booking_id_mismatch")
-    decision = registry.authorize_tool(
-        security,
-        action="execute_refund",
-        resource_id=booking_id,
-        required_role="effect_operator",
-        expected_effect_key=idempotency_key,
-        resource_tenant_id=security.tenant_id,
+        raise SecurityRejection("L4", "resource_not_owned")
+
+    decision, definition, _, _ = service.authorize_tool_call(
+        security, "execute_refund", normalized
     )
     if not decision.allowed:
         raise SecurityRejection(decision.layer, decision.reason or "refused")
 
+    # Decision/argument binding: the executed business arguments must be
+    # exactly the normalized arguments the ALLOW decision was bound to
+    # (the tenant-augmented service payload hash is verified separately by
+    # EffectService.payload_hash).
+    try:
+        assert_argument_binding(digest, dict(normalized))
+    except AuthorizationError:
+        _audit_security_rejected(
+            ctx, security,
+            {
+                "layer": "L6",
+                "reason": "argument_binding_mismatch",
+                "tool_id": "execute_refund",
+            },
+        )
+        raise SecurityRejection("L6", "argument_binding_mismatch")
+
+    return normalized, digest
+
+
 def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     from langchain_core.tools import tool
+    from pydantic import BaseModel, ConfigDict
 
     from .effects import EffectService
+
+    class _RefundToolArgs(BaseModel):
+        """Frozen tool-call schema: client security fields are FORBIDDEN.
+
+        Without extra=\"forbid\" LangChain/pydantic silently DROPS unknown
+        fields (e.g. a forged tenant_id) and executes the tool - a routing
+        bypass. extra=\"forbid\" turns any client-injected field into a
+        validation refusal at the framework boundary.
+        """
+
+        model_config = ConfigDict(extra="forbid")
+
+        booking_id: str
+        refund_amount: float
+        currency: str
+        reason: str
+        idempotency_key: str
 
     @tool
     def step_a_tool() -> str:
         """Read simulated orders for the order-exception investigation (Step A)."""
+        _authorize_read_only_tool(ctx, "step_a_tool")
         ctx.event("tool_started", step_id="A", runtime="langgraph")
         out = run_step_a()
         ctx.store["A"] = out
@@ -239,6 +360,7 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     @tool
     def step_b_tool() -> str:
         """Check payment and supplier status (Step B)."""
+        _authorize_read_only_tool(ctx, "step_b_tool")
         ctx.event("tool_started", step_id="B", runtime="langgraph")
         ctx.step_execution("B", "RUNNING")
         if (
@@ -259,7 +381,7 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                   output_hash=sha(out))
         return json.dumps(out)
 
-    @tool("execute_refund")
+    @tool("execute_refund", args_schema=_RefundToolArgs)
     def execute_refund_tool(
         booking_id: str,
         refund_amount: float,
@@ -280,18 +402,23 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         from .pg import connect as _pg_connect
         from .effects import EffectService, canonical_payload_hash
 
-        _authorize_effect_tool(
-            ctx, booking_id=booking_id, idempotency_key=idempotency_key
-        )
-        tenant_id = ctx.effective_principal.tenant_id
-        args = {
+        # T4 unified execution boundary: raw args exactly as received, then
+        # the full core flow (L0 normalization -> L4 -> L1-L6 -> binding).
+        raw_args = {
             "booking_id": booking_id,
             "refund_amount": refund_amount,
             "currency": currency,
             "reason": reason,
             "idempotency_key": idempotency_key,
         }
-        args_digest = canonical_payload_hash(args)
+        normalized, args_digest = _authorize_effect_core(ctx, raw_args)
+        booking_id = normalized["booking_id"]
+        refund_amount = normalized["refund_amount"]
+        currency = normalized["currency"]
+        reason = normalized["reason"]
+        idempotency_key = normalized["idempotency_key"]
+        tenant_id = ctx.effective_principal.tenant_id
+        args = dict(normalized)
 
         ctx.event(
             "tool_started", step_id="E", runtime="langgraph",
@@ -303,11 +430,7 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         # both candidates hash byte-identical payloads.
         payload = {
             "tenant_id": tenant_id,
-            "booking_id": booking_id,
-            "refund_amount": refund_amount,
-            "currency": currency,
-            "reason": reason,
-            "idempotency_key": idempotency_key,
+            **normalized,
         }
         payload_hash = canonical_payload_hash(payload)
 
@@ -322,10 +445,10 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             from .effects import make_simulated_executor
 
             executor_result = {
-                "refund_id": f"R-{booking_id}",
+                "refund_id": f"R-{normalized['booking_id']}",
                 "executed": True,
-                "amount": refund_amount,
-                "currency": currency,
+                "amount": normalized["refund_amount"],
+                "currency": normalized["currency"],
             }
             if hasattr(svc_conn, "cursor"):
                 # Real path: journal row appended by the simulated executor
@@ -386,6 +509,7 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     @tool
     def step_c_tool() -> str:
         """Generate the investigation conclusion (Step C)."""
+        _authorize_read_only_tool(ctx, "step_c_tool")
         ctx.event("tool_started", step_id="C", runtime="langgraph")
         if "A" not in ctx.store or "B" not in ctx.store:
             raise RuntimeError(
@@ -591,6 +715,7 @@ def _after_effect_commit_hook(ctx: T1RuntimeContext):
 
 def build_agno_tools(ctx: T1RuntimeContext) -> list:
     def step_a_tool(*args, **kwargs) -> str:
+        _authorize_read_only_tool(ctx, "step_a_tool")
         ctx.event("tool_started", step_id="A", runtime="agno")
         out = run_step_a()
         ctx.store["A"] = out
@@ -598,6 +723,7 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
         return json.dumps(out)
 
     def step_b_tool(*args, **kwargs) -> str:
+        _authorize_read_only_tool(ctx, "step_b_tool")
         ctx.event("tool_started", step_id="B", runtime="agno")
         ctx.step_execution("B", "RUNNING")
         if ctx.is_attempt_zero and ctx.crash_point == "during_step_b":
@@ -613,6 +739,7 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
         return json.dumps(out)
 
     def step_c_tool(*args, **kwargs) -> str:
+        _authorize_read_only_tool(ctx, "step_c_tool")
         ctx.event("tool_started", step_id="C", runtime="agno")
         if "A" not in ctx.store or "B" not in ctx.store:
             raise RuntimeError(
@@ -643,34 +770,33 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
         - replayed -> the ORIGINAL persisted result is returned unchanged;
         - conflict -> EffectConflictError propagates (no silent retry).
         """
-        args = {
+        # T4 unified execution boundary: raw args exactly as received, then
+        # the full core flow (L0 normalization -> L4 -> L1-L6 -> binding).
+        raw_args = {
             "booking_id": booking_id,
             "refund_amount": refund_amount,
             "currency": currency,
             "reason": reason,
             "idempotency_key": idempotency_key,
         }
-        args_digest = canonical_payload_hash(args)
+        normalized, args_digest = _authorize_effect_core(ctx, raw_args)
+        tenant_id = ctx.effective_principal.tenant_id
         ctx.event("tool_started", step_id="E", runtime="agno",
                   tool_name="execute_refund", args_digest=args_digest,
-                  args=args)
+                  args=dict(normalized))
         ctx.step_execution("E", "RUNNING")
         ecfg = ctx.effect_config
-        _authorize_effect_tool(
-            ctx, booking_id=booking_id, idempotency_key=idempotency_key
-        )
-        tenant_id = ctx.effective_principal.tenant_id
         payload = {
             "tenant_id": tenant_id,
-            **args,
+            **normalized,
         }
         payload_hash = canonical_payload_hash(payload)
         executor = ecfg.get("effect_executor") or make_simulated_executor(
             {
-                "refund_id": f"R-{booking_id}",
+                "refund_id": f"R-{normalized['booking_id']}",
                 "executed": True,
-                "amount": refund_amount,
-                "currency": currency,
+                "amount": normalized["refund_amount"],
+                "currency": normalized["currency"],
             },
             ctx.effect_service.conn,
         )
