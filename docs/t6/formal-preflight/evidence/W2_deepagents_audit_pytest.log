@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- D:\all\pythoncode\atlas-agent-runtime-evaluation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\admin\.codex\worktrees\t6fp-w2\atlas-agent-runtime-evaluation
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.16.10, cov-6.3.0
+collecting ... collected 36 items
+
+tests/test_t6_deepagents_budget.py::test_positive_model_and_tool_calls_reserve_and_settle_provider_usage PASSED [  2%]
+tests/test_t6_deepagents_budget.py::test_missing_usage_settles_estimate_fallback_never_zero PASSED [  5%]
+tests/test_t6_deepagents_budget.py::test_model_budget_exhaustion_raises_typed_refusal_before_provider_call PASSED [  8%]
+tests/test_t6_deepagents_budget.py::test_tool_budget_exhaustion_returns_structured_refusal_never_executes PASSED [ 11%]
+tests/test_t6_deepagents_budget.py::test_unknown_outcome_keeps_hold_and_denies_subsequent_reservations PASSED [ 13%]
+tests/test_t6_deepagents_budget.py::test_recovery_replay_reuses_reservations_without_double_count PASSED [ 16%]
+tests/test_t6_deepagents_budget.py::test_recovery_rejects_unregistered_run_fail_closed PASSED [ 19%]
+tests/test_t6_deepagents_budget.py::test_missing_invocation_context_fails_closed_before_any_work PASSED [ 22%]
+tests/test_t6_deepagents_budget.py::test_missing_principal_fails_closed_before_any_work PASSED [ 25%]
+tests/test_t6_deepagents_budget.py::test_multi_run_concurrency_enforces_shared_tenant_budget PASSED [ 27%]
+tests/test_t6_deepagents_budget.py::test_async_guard_symmetric_reserve_settle PASSED [ 30%]
+tests/test_t6_deepagents_budget.py::test_builder_completeness_subagent_middleware PASSED [ 33%]
+tests/test_t6_deepagents_budget.py::test_inject_budget_middleware_into_subagents_prepends_guards PASSED [ 36%]
+tests/test_t6_phase1_integration.py::test_shared_budget_state_semantics_across_deepagents_and_agno PASSED [ 38%]
+tests/test_t6_phase1_integration.py::test_model_call_precheck_and_exhaustion_in_both_runtimes PASSED [ 41%]
+tests/test_t6_phase1_integration.py::test_tool_call_precheck_and_exhaustion_in_both_runtimes PASSED [ 44%]
+tests/test_t6_phase1_integration.py::test_provider_reported_and_estimate_fallback_usage_both_runtimes PASSED [ 47%]
+tests/test_t6_phase1_integration.py::test_unknown_outcome_keeps_estimate_and_denies_new_work_both_runtimes PASSED [ 50%]
+tests/test_t6_phase1_integration.py::test_idempotent_usage_and_conflicting_payload_rejection PASSED [ 52%]
+tests/test_t6_phase1_integration.py::test_deepagents_crash_replay_reuses_same_budget PASSED [ 55%]
+tests/test_t6_phase1_integration.py::test_agno_queue_retry_and_fallback_do_not_double_count PASSED [ 58%]
+tests/test_t6_phase1_integration.py::test_agno_worker_crash_recovery_reuses_same_budget PASSED [ 61%]
+tests/test_t6_phase1_integration.py::test_concurrent_workers_share_tenant_budget_across_runtimes PASSED [ 63%]
+tests/test_t6_phase1_integration.py::test_cross_tenant_isolation_under_rls PASSED [ 66%]
+tests/test_t6_phase1_integration.py::test_missing_principal_and_context_fail_closed_both_runtimes PASSED [ 69%]
+tests/test_t6_phase1_integration.py::test_metering_persistence_failure_fails_closed_both_runtimes PASSED [ 72%]
+tests/test_t6_phase1_integration.py::test_side_effect_denied_after_exhaustion_deepagents PASSED [ 75%]
+tests/test_t6_phase1_integration.py::test_side_effect_denied_after_exhaustion_agno PASSED [ 77%]
+tests/test_t6_phase1_integration.py::test_t5_p2_regression_constraints PASSED [ 80%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_parallel_tool_calls_and_forged_args_ignored PASSED [ 83%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_subagent_tool_call_guarded PASSED [ 86%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_builtin_filesystem_tool_guarded PASSED [ 88%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_distinct_invocation_identical_messages_reuses_reservation PASSED [ 91%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_async_parallel_tool_calls PASSED [ 94%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_per_tool_call_dimension_enforced_on_da_path PASSED [ 97%]
+tests/audit_t6_w2_deepagents_probes.py::test_audit_partial_dimension_reservation_leak_on_exhaustion PASSED [100%]
+
+============================= 36 passed in 13.81s =============================
