@@ -56,6 +56,7 @@ VALID_PRINCIPAL_TYPES = frozenset({"controller", "worker", "test"})
 #: roles simply expand to no permissions; the role set stays authoritative.
 ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     "effect_operator": frozenset({"effect:execute", "effect:reconcile"}),
+    "approval_admin": frozenset({"approval:approve", "approval:revoke"}),
     "read_only": frozenset(),
 }
 

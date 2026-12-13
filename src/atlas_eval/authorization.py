@@ -15,8 +15,9 @@ Contract: docs/t4/T4_AUTHORIZATION_CONTRACT.md (FROZEN).
   never ALLOW on uncertain state.
 - Effect-class ALLOW decisions are audited (``authorization_decision``); an
   audit-write failure converts the ALLOW into a fail-closed DENY.
-- The approval layer is reserved (L5): no current tool requires approval and
-  client-provided approvals cannot elevate a decision.
+- The approval layer is now mandatory for approval-demanding effects (T5).
+  Client-provided approval references are credentials, never identity/role
+  claims, and cannot elevate an otherwise denied T4 decision.
 """  # noqa: D400
 
 from __future__ import annotations
@@ -51,7 +52,16 @@ _LAYER_REGISTRY = "L0"
 _LAYER_APPROVAL = "L5"
 _LAYER_INFRA = "L7"
 _REASON_INFRA = "authorization_unavailable"
-_REASON_APPROVAL = "approval_not_required_not_issued"
+_REASON_APPROVAL = "approval_required"
+BUSINESS_ARG_FIELDS = frozenset(
+    {
+        "booking_id",
+        "refund_amount",
+        "currency",
+        "reason",
+        "idempotency_key",
+    }
+)
 
 #: Security-adjacent field names that are ALWAYS unrecognized tool arguments
 #: (defense in depth; the per-tool schema already rejects them).
@@ -61,8 +71,6 @@ _FORBIDDEN_ARG_FIELDS = frozenset(
         "principal_id",
         "roles",
         "approved",
-        "approval_id",
-        "approval_token",
         "authorization",
     }
 )
@@ -106,6 +114,8 @@ def _definition(
     side_effect_class: str,
     required_role: str | None,
     schema: dict[str, str],
+    *,
+    approval_required: bool = False,
 ) -> ToolDefinition:
     return ToolDefinition(
         tool_id=tool_id,
@@ -113,7 +123,7 @@ def _definition(
         resource_type=resource_type,
         side_effect_class=side_effect_class,
         required_role=required_role,
-        approval_required=False,  # reserved for T5; no approval-demanding tool
+        approval_required=approval_required,
         schema=MappingProxyType(dict(schema)),
     )
 
@@ -143,7 +153,10 @@ TOOL_REGISTRY: Mapping[str, ToolDefinition] = MappingProxyType(
                 "currency": "str",
                 "reason": "str",
                 "idempotency_key": "str",
+                "approval_id": "str",
+                "approval_token": "str",
             },
+            approval_required=True,
         ),
     }
 )
@@ -225,14 +238,35 @@ def normalize_tool_args(tool_id: str, raw_args: Any) -> tuple[dict, str]:
     unknown = set(raw) - set(schema)
     if unknown:
         # Explicitly covers tenant_id / principal_id / roles / approved /
-        # approval_id / approval_token / authorization and any other field.
+        # authorization and any other non-schema field.  Approval credentials
+        # are schema-visible for the effect boundary but are not authority.
         raise AuthorizationError(INVALID_ARGUMENTS)
 
-    normalized = {
-        field: _validate_value(field, spec, raw[field])
-        for field, spec in schema.items()
-    }
-    digest = canonical_payload_hash(normalized)
+    normalized: dict[str, Any] = {}
+    optional_fields = {"approval_id", "approval_token"}
+    for field, spec in schema.items():
+        if field not in raw:
+            if field in optional_fields:
+                continue
+            normalized[field] = _validate_value(field, spec, None)
+            continue
+        normalized[field] = _validate_value(field, spec, raw[field])
+    # Business args and approval credentials have separate binding semantics.
+    # The digest is over business args only, so a token rotation never changes
+    # the T2/T4 payload identity.
+    if tool_id == "execute_refund":
+        approval_id = normalized.get("approval_id")
+        approval_token = normalized.get("approval_token")
+        if (approval_id is None) != (approval_token is None):
+            raise AuthorizationError(INVALID_ARGUMENTS)
+        digest_payload = {
+            field: normalized[field]
+            for field in schema
+            if field in BUSINESS_ARG_FIELDS and field in normalized
+        }
+    else:
+        digest_payload = normalized
+    digest = canonical_payload_hash(digest_payload)
     return normalized, digest
 
 
@@ -328,6 +362,24 @@ class AuthorizationService:
                 ),
                 resource_tenant_id=security.tenant_id,
             )
+            # T5 W1 boundary: an approval-required effect is never allowed
+            # by T4 alone.  Credentials in normalized args are not authority;
+            # the runtime integration must call ApprovalService with the full
+            # server binding after this T4 ALLOW-candidate decision.  This
+            # fail-closed gate avoids a credential-only bypass at this commit.
+            if definition.is_effect and definition.approval_required:
+                if decision.allowed:
+                    return (
+                        _deny(
+                            _LAYER_APPROVAL,
+                            _REASON_APPROVAL,
+                            tool_id,
+                            args_digest,
+                        ),
+                        definition,
+                        normalized,
+                        args_digest,
+                    )
             if definition.is_effect and decision.allowed:
                 # Effect-class ALLOW is only valid once audited; an audit
                 # failure must fail closed.
