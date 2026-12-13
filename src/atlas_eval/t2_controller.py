@@ -70,7 +70,11 @@ from .t1_controller import (
 )
 from .run_registry import RunRegistry
 from .security_context import SecurityContext
-from .t1_runtime import agno_session_id, controller_security_context
+from .t1_runtime import (
+    agno_session_id,
+    controller_security_context,
+    T2_APPROVAL_TOKEN_ENV,
+)
 
 # ---------------------------------------------------------------------------
 # Frozen contract constants
@@ -97,7 +101,6 @@ WORKER_CONTRACT_STUB = "T2_WORKER_CONTRACT_V1"
 WORKER_CONTRACT_FORMAL = "T2_RUNTIME_CONTRACT_V1"
 
 CRASH_HOOK_ENV = "ATLAS_EVAL_ALLOW_CRASH_HOOKS"
-T2_APPROVAL_TOKEN_ENV = "ATLAS_EVAL_T2_APPROVAL_TOKEN"
 
 
 class T2RunResult:

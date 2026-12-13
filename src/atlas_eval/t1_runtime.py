@@ -45,6 +45,10 @@ from .effects import (
     make_simulated_executor,
 )
 
+# Controller -> worker process-local bearer-token channel. The token itself
+# is never serialized into worker configuration or evidence artifacts.
+T2_APPROVAL_TOKEN_ENV = "ATLAS_EVAL_T2_APPROVAL_TOKEN"
+
 
 @dataclass
 class T1RuntimeContext:

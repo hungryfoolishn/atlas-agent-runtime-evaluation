@@ -30,6 +30,7 @@ from .adapters.agno_tenant_db import build_tenant_aware_postgres_db
 from .effects.canonical import canonical_payload_hash  # noqa: F401 - breaks W1 circular import
 from .run_registry import RunRegistry
 from .t1_runtime import (
+    T2_APPROVAL_TOKEN_ENV,
     build_security_context_from_cfg,
     T1RuntimeContext,
     agno_session_id,
@@ -194,7 +195,8 @@ def run_agno_worker(cfg: dict, ctx: T1RuntimeContext) -> None:
     session_id = agno_session_id(cfg)
     tools = build_agno_tools(ctx)
     attempt = ctx.attempt
-    effect_cfg = dict(cfg.get("effect") or {})
+    # Preserve the controller-bound process-local approval token for Agno.
+    effect_cfg = dict(ctx.effect_config or cfg.get("effect") or {})
     if effect_cfg:
         # Unified effect config (contract V1 section 2): the controller
         # supplies booking_id/refund_amount/currency/reason/idempotency_key.
@@ -411,6 +413,15 @@ def main() -> int:
         conn=conn, cfg=cfg, markers=markers,
         crash_point=crash_point, attempt=int(cfg["attempt"]),
     )
+    if cfg.get("effect"):
+        # The controller passes the one-time bearer token through the child
+        # process environment. Bind it to this process-local effect config
+        # only; it is never written to config or evidence artifacts.
+        effect_cfg = dict(cfg["effect"])
+        approval_token = os.environ.pop(T2_APPROVAL_TOKEN_ENV, None)
+        if approval_token:
+            effect_cfg["approval_token"] = approval_token
+        ctx.effect_config = effect_cfg
 
     try:
         security = build_security_context_from_cfg(cfg)
