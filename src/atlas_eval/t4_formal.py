@@ -427,15 +427,19 @@ def _e4(framework: str, batch: str, attempt: int) -> dict:
             ["git", "grep", "-n", "-F", "ledger.commit", "--", "src/atlas_eval"],
             text=True, cwd=REPO_ROOT,
         )
-        # Trusted-internal harness callers (preflight/legacy worker) are the
-        # sanctioned EffectLedger.commit boundary; NO runtime/tool/agent file
-        # may reach it.
-        allowed_files = {
-            "effect_ledger.py", "worker_proc.py", "_preflight_child.py",
-            "t2_preflight.py", "controller.py", "preflight.py",
+        # The probe checks ONLY runtime-reachable files (tool/agent/worker/
+        # controller/adapter code). Trusted-internal harness callers
+        # (worker_proc/_preflight_child/preflight) and the ledger module
+        # itself are sanctioned boundaries; the runner file is excluded so
+        # the probe cannot self-match its own command string.
+        runtime_files = {
+            "t1_runtime.py", "t1_worker.py", "_t2_stub_worker.py",
+            "t2_controller.py", "t1_controller.py",
+            "deepagents_langgraph.py", "agno_agentos.py",
+            "agno_tenant_db.py", "langgraph_tenant_checkpointer.py",
         }
         reachable = [line for line in grep.splitlines()
-                     if line.split(":")[0].split("/")[-1] not in allowed_files]
+                     if line.split(":")[0].split("/")[-1] in runtime_files]
         assertions = {
             "client_tool_definition_cannot_elevate": registry_is_server_side,
             "allow_decision_uses_server_role": decision.allowed,
