@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any, Sequence
 
 
-def _disable_default_general_purpose_subagent(model: Any) -> None:
+def _disable_default_general_purpose_subagent(model: Any) -> bool:
     """Disable DeepAgents' auto-added general-purpose subagent (0.7.47).
 
     In deepagents 0.7.47 the documented `general_purpose_subagent=` argument is
@@ -12,6 +12,10 @@ def _disable_default_general_purpose_subagent(model: Any) -> None:
     additive (field-wise merge), so built-in provider profiles keep their other
     settings. This is process-global per provider key: acceptable for the
     evaluation harness, where every model is an explicit evaluation model.
+
+    Returns True when the default subagent is provably disabled; False when no
+    provider could be resolved (callers installing budget guards must fail
+    closed in that case).
     """
     try:
         from deepagents import (
@@ -33,13 +37,38 @@ def _disable_default_general_purpose_subagent(model: Any) -> None:
     if not provider:
         # No resolvable provider: the default subagent stays enabled. Callers
         # who care must pass an explicit model instance or `provider:model` spec.
-        return
+        return False
     register_harness_profile(
         provider,
         HarnessProfile(
             general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)
         ),
     )
+    return True
+
+
+def inject_budget_middleware_into_subagents(
+    subagents: Sequence[Any],
+    budget_middleware: Sequence[Any] | None,
+) -> list[Any]:
+    """Inject budget guard middleware into every declarative sub-agent spec.
+
+    Guard instances are PREPENDED (outermost) so budget admission runs before
+    any sub-agent custom middleware. ``CompiledSubAgent`` specs (``runnable``
+    key) are returned unchanged: their runnables must already be built with the
+    same guard middleware by the caller (documented W2 limitation).
+    """
+    guards = list(budget_middleware or ())
+    out: list[Any] = []
+    for spec in subagents:
+        if not isinstance(spec, dict) or "runnable" in spec:
+            out.append(spec)
+            continue
+        merged = dict(spec)
+        existing = list(merged.get("middleware") or [])
+        merged["middleware"] = [*guards, *existing]
+        out.append(merged)
+    return out
 
 
 def build_deepagents_graph(
@@ -48,6 +77,8 @@ def build_deepagents_graph(
     tools: Sequence[Any] = (),
     checkpointer: Any | None = None,
     system_prompt: str | None = None,
+    subagents: Sequence[Any] | None = None,
+    budget_middleware: Sequence[Any] | None = None,
 ) -> Any:
     """Build the real DeepAgents harness on LangGraph.
 
@@ -55,6 +86,12 @@ def build_deepagents_graph(
     default general-purpose subagent is disabled. This evaluation agent therefore
     exposes only the explicitly passed evaluation tools plus read-only file access.
     Authorization must still be enforced inside each tool/service.
+
+    When ``budget_middleware`` is provided (real
+    ``wrap_model_call``/``wrap_tool_call`` budget guards), it is appended to the
+    top-level middleware stack and injected into every declarative sub-agent
+    middleware list, and the unguarded built-in general-purpose subagent must be
+    disabled (fail-closed otherwise).
     """
     try:
         from deepagents import create_deep_agent
@@ -69,9 +106,20 @@ def build_deepagents_graph(
             "raw PostgresSaver is forbidden: use TenantScopedSaver"
         )
 
-    _disable_default_general_purpose_subagent(model)
+    gp_disabled = _disable_default_general_purpose_subagent(model)
+    if budget_middleware and not gp_disabled:
+        raise RuntimeError(
+            "budget guards require the default general-purpose subagent to "
+            "be disabled (resolvable model provider required)"
+        )
 
     middleware = [FilesystemMiddleware(tools=["read_file"])]
+    middleware.extend(budget_middleware or ())
+    subagent_kwargs: dict[str, Any] = {}
+    if subagents:
+        subagent_kwargs["subagents"] = inject_budget_middleware_into_subagents(
+            subagents, budget_middleware
+        )
     return create_deep_agent(
         model=model,
         tools=list(tools),
@@ -82,6 +130,7 @@ def build_deepagents_graph(
             "Use only explicitly provided read-only evaluation tools. "
             "Never claim that a simulated operation changed a real order."
         ),
+        **subagent_kwargs,
     )
 
 
