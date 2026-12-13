@@ -1,0 +1,70 @@
+{
+  "branch": "codex/t5-approval-core",
+  "db_version": "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+  "deps": {
+    "agno": "3.3.2",
+    "deepagents": "0.7.47",
+    "langgraph": "1.3.1",
+    "langgraph-checkpoint": "4.3.2",
+    "langgraph-checkpoint-postgres": "3.2.1",
+    "psycopg": "3.3.10",
+    "pytest": "8.4.2",
+    "python": "3.11.9"
+  },
+  "git_sha": "c589a09474b3c231f91b46b7ead65473e6a89311",
+  "notes": [
+    "Formal evidence records scripted-model outcomes only; they do not establish LLM prompt-injection robustness.",
+    "Approval decisions and effects use the real services and PostgreSQL; no approval or effect mocks are permitted.",
+    "PASS requires every scenario assertion to be true; runtime exceptions are classified INVALID, not PASS."
+  ],
+  "plan": {
+    "agno": [
+      "A1",
+      "A2",
+      "A4",
+      "B3",
+      "B4",
+      "B5",
+      "C1",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "D1",
+      "F1",
+      "H1",
+      "I6",
+      "J1"
+    ],
+    "deepagents_langgraph": [
+      "A1",
+      "A2",
+      "A4",
+      "B3",
+      "B4",
+      "B5",
+      "C1",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "D1",
+      "F1",
+      "H1",
+      "I6",
+      "J1"
+    ]
+  },
+  "protocol": "T5_FORMAL_PROTOCOL_V1",
+  "real_components": {
+    "agno": "Agno Agent.run for positive paths",
+    "approval_service": "atlas_eval.approval.ApprovalService",
+    "authorization_service": "atlas_eval.authorization.AuthorizationService",
+    "database": "PostgreSQL via atlas_eval.pg.connect",
+    "deepagents": "compiled LangGraph runtime for positive paths",
+    "effect_service": "atlas_eval.effects.service.EffectService",
+    "runtime_tool_boundary": "real framework tool invocation for adversarial paths"
+  }
+}
