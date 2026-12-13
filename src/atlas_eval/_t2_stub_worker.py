@@ -221,6 +221,7 @@ def main() -> int:
     # The controller passes the one-time bearer token through process-local
     # memory (environment) rather than serializing it into config artifacts.
     eff["approval_token"] = os.environ.pop(T2_APPROVAL_TOKEN_ENV, None)
+    ctx.effect_config = dict(eff)
     # Contract §5: EffectService owns an EXCLUSIVE connection, never ctx.conn.
     svc_conn = connect()
     # Context is set after SecurityContext construction below and before the
@@ -316,3 +317,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
