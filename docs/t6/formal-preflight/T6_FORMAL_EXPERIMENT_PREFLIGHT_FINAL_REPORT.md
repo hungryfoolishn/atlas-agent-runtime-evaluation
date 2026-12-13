@@ -21,7 +21,7 @@ No formal batch is authorized.
 | Original Phase 1 base | `411f5ceb1c89f00fee65be6fd4e40332bfb6d692` |
 | Preflight baseline commit | `b486826` |
 | Final code/design freeze SHA | `e3d6da4` |
-| Final report commit | the commit immediately containing this report on `codex/t6-formal-preflight` |
+| Final report commit | `4840153` |
 | Branch | `codex/t6-formal-preflight` |
 | Working tree | clean after final report commit |
 | Remote sync | pushed after commit |
