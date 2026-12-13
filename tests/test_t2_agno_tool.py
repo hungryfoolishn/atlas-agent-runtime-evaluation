@@ -149,6 +149,29 @@ class _WorkerKilled(RuntimeError):
     """Raised by the simulated wait_for_kill to model the OS kill."""
 
 
+@pytest.fixture(autouse=True)
+def fake_t5_approval(monkeypatch):
+    """Unit-level T5 boundary: the mock service requires a nonnull handle."""
+    grant = SimpleNamespace(
+        approval_id="approval-unit",
+        tenant_id="tenant-t2",
+        action_type="execute_refund",
+        resource_type="booking",
+        resource_id=EFFECT_CFG["booking_id"],
+        operation_id=None,
+        idempotency_key=EFFECT_CFG["idempotency_key"],
+        payload_hash="fake",
+        args_digest="fake",
+        effect_id=None,
+    )
+    def fake_grant(ctx, conn, security, **kwargs):
+        grant.operation_id = kwargs["operation_id"]
+        grant.idempotency_key = kwargs["normalized_args"]["idempotency_key"]
+        grant.resource_id = kwargs["normalized_args"]["booking_id"]
+        return {"service": object(), "grant": grant, "execution": {}}
+    monkeypatch.setattr(t1_runtime_module, "_approval_grant_for_effect", fake_grant)
+
+
 class FakeEffectService:
     """Implements the FROZEN EffectService contract for tool-level tests."""
 
@@ -173,8 +196,10 @@ class FakeEffectService:
         crash_hook=None,
         operation_id=None,
         claim_ttl_seconds=None,
+        approval=None,
     ):
         assert getattr(principal, "tenant_id", None), "principal must carry tenant"
+        assert approval is not None, "T5 approval handle required"
         assert effect_executor is not None, "frozen contract: executor required"
         if payload_hash != canonical_payload_hash(payload):
             raise EffectProtocolError("payload hash mismatch")
@@ -244,7 +269,12 @@ def make_ctx(*, attempt=0, crash_point="", with_effect=True):
         # Unit tests inject a stub executor: the production default is the
         # frozen make_simulated_executor(result, service_conn) factory,
         # wired separately in test_default_executor_uses_service_conn.
-        ctx.effect_config = dict(EFFECT_CFG, effect_executor=stub_executor)
+        ctx.effect_config = dict(
+            EFFECT_CFG,
+            effect_executor=stub_executor,
+            approval_id="approval-unit",
+            approval_token="approval-unit-token",
+        )
         ctx.effect_service = FakeEffectService()
     return ctx
 
@@ -321,7 +351,11 @@ def test_default_executor_uses_service_conn_and_derived_result(monkeypatch):
 
     monkeypatch.setattr(t1_runtime_module, "make_simulated_executor", fake_factory)
     ctx = make_ctx()
-    ctx.effect_config = dict(EFFECT_CFG)  # no executor override
+    ctx.effect_config = dict(
+        EFFECT_CFG,
+        approval_id="approval-unit",
+        approval_token="approval-unit-token",
+    )  # no executor override
     tools = {fn.__name__: fn for fn in build_agno_tools(ctx)}
     out = json.loads(tools["execute_refund"](**TOOL_ARGS))
     assert out["result"] == SIMULATED_RESULT
@@ -397,6 +431,7 @@ def test_wrong_supplied_payload_hash_refused_before_row_creation():
             idempotency_key=EFFECT_CFG["idempotency_key"],
             payload_hash=bogus_hash,
             effect_executor=stub_executor,
+            approval=object(),
         )
     assert ctx.effect_service.rows == {}
 

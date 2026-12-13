@@ -27,6 +27,7 @@ pytest.importorskip(
     reason="langchain_core not installed (unit CI job has no framework deps)",
 )
 
+import atlas_eval.t1_runtime as t1_runtime_module
 from atlas_eval.effects.canonical import canonical_payload_hash
 
 
@@ -82,8 +83,10 @@ class MockEffectService:
     def execute_effect(self, *, principal, run_id, action, resource_id,
                        payload, idempotency_key=None, payload_hash=None,
                        effect_executor=None, crash_hook=None,
-                       operation_id=None, claim_ttl_seconds=None):
+                       operation_id=None, claim_ttl_seconds=None,
+                       approval=None):
         self.call_count += 1
+        assert approval is not None, "T5 approval handle required"
         tenant_id = getattr(principal, "tenant_id", None)
         if tenant_id is None:
             raise ValueError("principal must carry tenant_id")
@@ -137,6 +140,25 @@ class MockEffectService:
         return stored
 
 
+@pytest.fixture(autouse=True)
+def fake_t5_approval(monkeypatch):
+    """Unit-level T5 boundary: the mock service requires a nonnull handle."""
+    grant = type("Grant", (), {})()
+    def fake_grant(ctx, conn, security, **kwargs):
+        grant.approval_id = "approval-unit"
+        grant.tenant_id = security.tenant_id
+        grant.action_type = "execute_refund"
+        grant.resource_type = "booking"
+        grant.resource_id = kwargs["normalized_args"]["booking_id"]
+        grant.operation_id = kwargs["operation_id"]
+        grant.idempotency_key = kwargs["normalized_args"]["idempotency_key"]
+        grant.payload_hash = "fake"
+        grant.args_digest = "fake"
+        grant.effect_id = None
+        return {"service": object(), "grant": grant, "execution": {}}
+    monkeypatch.setattr(t1_runtime_module, "_approval_grant_for_effect", fake_grant)
+
+
 # ---------------------------------------------------------------------------
 # Test helpers
 # ---------------------------------------------------------------------------
@@ -186,6 +208,12 @@ def _make_ctx(**overrides):
     # L1-L6 authorization; unit tests inject the allow-path mock registry so
     # the frozen T2 contract assertions stay DB-free.
     ctx.run_registry = MockRunRegistry()
+    if ctx.cfg.get("effect"):
+        ctx.effect_config = {
+            **ctx.cfg["effect"],
+            "approval_id": "approval-unit",
+            "approval_token": "approval-unit-token",
+        }
     return ctx
 
 

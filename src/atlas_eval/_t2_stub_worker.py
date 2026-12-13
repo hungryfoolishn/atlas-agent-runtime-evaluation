@@ -39,6 +39,7 @@ from .effects import EffectService, canonical_payload_hash, make_simulated_execu
 from .pg import HARNESS_SCHEMA, connect, set_tenant_context
 from .t1_runtime import (
     T1RuntimeContext,
+    _approval_grant_for_effect,
     _authorize_refund_effect_core,
     build_security_context_from_cfg,
 )
