@@ -1,0 +1,57 @@
+{
+  "audit_id": "T6FP-W1",
+  "title": "W1 Budget Core independent audit evidence",
+  "date": "2026-12-14",
+  "worktree": "C:/Users/admin/.codex/worktrees/t6fp-w1/atlas-agent-runtime-evaluation",
+  "branch": "codex/t6-formal-preflight-w1-budget-audit",
+  "base_commit": "b486826",
+  "database_dsn": "postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test",
+  "runtime_code_modified": false,
+  "audit_only_test_added": "tests/audit_t6_w1_budget_probes.py",
+  "test_commands": [
+    {
+      "command": "ATLAS_EVAL_PG_DSN='postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test' PYTHONPATH=<worktree>/src pytest.exe tests/test_t6_budget_core.py -v --tb=short",
+      "result": "24 passed in 4.22s"
+    },
+    {
+      "command": "ATLAS_EVAL_PG_DSN='postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test' PYTHONPATH=<worktree>/src pytest.exe tests/test_t6_phase1_integration.py -v --tb=short",
+      "result": "16 passed in 8.49s"
+    },
+    {
+      "command": "ATLAS_EVAL_PG_DSN='postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test' PYTHONPATH=<worktree>/src pytest.exe tests/audit_t6_w1_budget_probes.py -v --tb=short",
+      "result": "5 passed"
+    },
+    {
+      "command": "combined run (saved output: evidence/T6FP-W1_pytest_output.txt)",
+      "result": "45 passed in 11.52s"
+    }
+  ],
+  "probe_observations": [
+    {
+      "probe": "test_probe_rls_default_deny_and_cross_tenant_invisibility",
+      "observed": "PASS: no-GUC connection sees 0 rows in budget_state/budget_reservations/budget_usage_records (FORCE RLS NULL predicate = deny-all); relrowsecurity=relforcerowsecurity=true for all three; cross-tenant get_reservation returns None and get_budget_states for another tenant's run returns []"
+    },
+    {
+      "probe": "test_probe_per_tool_call_second_tool_policy_conflict",
+      "observed": "PASS (finding T6FP-W1-002): publishing a second per_tool_call policy (different tool_id) under the same (policy_id, policy_version) raises budget_policy_conflict; only 1 run-scope per_tool_call row exists afterwards. Cause: PRIMARY KEY (policy_id, policy_version, dimension, scope) excludes tool_id, so ON CONFLICT skips the second row and the post-insert verification denies it."
+    },
+    {
+      "probe": "test_probe_cross_dimension_concurrency_count_race",
+      "observed": "PASS (finding T6FP-W1-001): with run-scope concurrency limit 1, concurrent reservations of dimensions token and tool_call (barrier-synchronized, 2 connections) were BOTH admitted; 2 live RESERVED rows exist afterwards. Same-dimension reservations serialize on their own budget_state FOR UPDATE rows, so the race only manifests across dimensions."
+    },
+    {
+      "probe": "test_probe_settlement_above_estimate_pushes_ledger_over_limit",
+      "observed": "PASS (finding T6FP-W1-003): settle(actual=100) and reconcile(confirmed_consumed, actual=200) on estimated=1 reservations leave budget_state used = reserved+committed-released = 100 and 200 respectively against limit_value=10 with no error, no audit overage row, and no DB-level constraint; the next reserve is denied (fail-closed) but the ledger itself exceeds the frozen invariant."
+    },
+    {
+      "probe": "test_probe_idempotent_replay_not_owner_fenced",
+      "observed": "PASS (finding T6FP-W1-004): replaying reserve with the same idempotency key but a different owner_token/principal returns the ORIGINAL reservation object, embedding the original owner_token/claim_epoch; the replaying caller can then settle the hold successfully. Fence binds to the handle, not the caller identity."
+    }
+  ],
+  "findings_index": [
+    "T6FP-W1-001 (P2) cross-dimension concurrency-limit TOCTOU",
+    "T6FP-W1-002 (P2) per_tool_call PK blocks multiple tools per policy version",
+    "T6FP-W1-003 (P3) settlement/reconcile ledger deltas are unguarded (over-limit ledger possible)",
+    "T6FP-W1-004 (P3) idempotent replay grants original owner fence to replaying caller"
+  ]
+}
