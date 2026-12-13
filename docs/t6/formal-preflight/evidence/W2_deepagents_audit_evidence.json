@@ -1,0 +1,123 @@
+{
+  "audit": "T6 Formal Preflight W2 - DeepAgents/LangGraph Runtime Independent Audit",
+  "audit_id": "T6FP-W2",
+  "branch": "codex/t6-formal-preflight-w2-deepagents-audit",
+  "base_commit": "b486826",
+  "date": "2026-12-14",
+  "environment": {
+    "python": "3.11.9",
+    "deepagents": "0.7.47",
+    "langchain": "1.5.3",
+    "langgraph": "1.3.1",
+    "psycopg": "3.3.10",
+    "postgres_server": "16.16",
+    "pg_dsn": "postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test"
+  },
+  "commands": [
+    {
+      "command": "pytest.exe tests/test_t6_deepagents_budget.py tests/test_t6_phase1_integration.py",
+      "env": {"ATLAS_EVAL_PG_DSN": "postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test", "PYTHONPATH": "<worktree>/src"},
+      "result": "29 passed in 11.39s",
+      "kind": "recommended formal suites (baseline)"
+    },
+    {
+      "command": "pytest.exe tests/audit_t6_w2_deepagents_probes.py",
+      "result": "7 passed in 3.29s",
+      "kind": "audit-only probes"
+    },
+    {
+      "command": "pytest.exe tests/test_t6_deepagents_budget.py tests/test_t6_phase1_integration.py tests/audit_t6_w2_deepagents_probes.py -v --tb=short",
+      "result": "36 passed in 13.81s",
+      "kind": "final recorded run",
+      "log": "docs/t6/formal-preflight/evidence/W2_deepagents_audit_pytest.log"
+    }
+  ],
+  "verification_matrix": [
+    {"item": "root model-call coverage via wrap_model_call", "verdict": "PASS", "evidence": "src/atlas_eval/budget_integration.py:519-547; tests/test_t6_deepagents_budget.py::test_positive_model_and_tool_calls_reserve_and_settle_provider_usage; exhaustion test asserts provider invoked only for admitted call"},
+    {"item": "sub-agent model-call coverage", "verdict": "PASS", "evidence": "tests/test_t6_deepagents_budget.py::test_builder_completeness_subagent_middleware (3 model_call reservations incl. sub-agent); audit probe test_audit_subagent_tool_call_guarded (4 model_call reservations: 2 parent + 2 sub)"},
+    {"item": "sub-agent middleware completeness", "verdict": "PASS", "evidence": "src/atlas_eval/adapters/deepagents_langgraph.py:50-71 (guards prepended into declarative specs); :105-113 fail-closed on unresolvable provider; compiled runnable specs are documented caller responsibility"},
+    {"item": "root/sub-agent tool-call coverage via wrap_tool_call", "verdict": "PASS", "evidence": "src/atlas_eval/budget_integration.py:613-648; audit probe test_audit_subagent_tool_call_guarded (sub lookup executed once, tool_call used=2 incl. task)"},
+    {"item": "built-in middleware tools guarded", "verdict": "PASS", "evidence": "audit probe test_audit_builtin_filesystem_tool_guarded (deepagents read_file reserved before dispatch, settled after outcome)"},
+    {"item": "exhaustion before model/provider side effects", "verdict": "PASS", "evidence": "test_model_budget_exhaustion_raises_typed_refusal_before_provider_call (MODEL_CALL_BUDGET_EXHAUSTED, model.calls==1)"},
+    {"item": "exhaustion before tool side effects (T5/T2 untouched)", "verdict": "PASS", "evidence": "budget_integration.py:591-611; test_side_effect_denied_after_exhaustion_deepagents (approval not consumed, no effect row/journal)"},
+    {"item": "retry/replay/recovery without duplicate reservations", "verdict": "PASS", "evidence": "test_recovery_replay_reuses_reservations_without_double_count; test_deepagents_crash_replay_reuses_same_budget (UNKNOWN replay -> BUDGET_RECONCILIATION_REQUIRED; verifier reconcile; identical row sets before/after)"},
+    {"item": "worker restart rebinding to (tenant_id, run_id)", "verdict": "PASS", "evidence": "budget_integration.py:219-239 (resolve_context on every guarded call); fresh-runtime rebinding asserted at test_deepagents_crash_replay_reuses_same_budget:1391-1393; unregistered run fails closed"},
+    {"item": "context/principal cannot be forged from model/tool args", "verdict": "PASS", "evidence": "budget_integration.py:82-96,377-393 (identity only from server-issued BudgetInvocationContext; principal server-configured); audit probe test_audit_parallel_tool_calls_and_forged_args_ignored (forged tenant/run in tool args ignored); test_cross_tenant_isolation_under_rls"},
+    {"item": "async symmetric coverage", "verdict": "PASS", "evidence": "awrap_model_call/awrap_tool_call (budget_integration.py:549-579,650-687); test_async_guard_symmetric_reserve_settle; audit probe test_audit_async_parallel_tool_calls"},
+    {"item": "parallel tool calls", "verdict": "PASS", "evidence": "audit probe test_audit_parallel_tool_calls_and_forged_args_ignored (2 tool calls in one turn -> 2 committed tool_call reservations, both executed)"},
+    {"item": "per_tool_call policy on DA path", "verdict": "PASS", "evidence": "audit probe test_audit_per_tool_call_dimension_enforced_on_da_path (PER_TOOL_CALL_BUDGET_EXHAUSTED refusal, tool not executed)"},
+    {"item": "T4 authorization -> T6 budget -> T5 approval/T2 effect ordering", "verdict": "FAIL (Candidate A)", "evidence": "docs/t6/T6_RUNTIME_INTEGRATION_CONTRACT_V1.md section 5 (frozen order); Agno implements it (agno_budget.py:810-832; asserted in test_side_effect_denied_after_exhaustion_agno:2087-2095); DeepAgents path has no T4 seam (budget_integration.py:613-648 reserves before handler; _da_refund_tool at test_t6_phase1_integration.py:694-722 has no authorize_tool_call)"}
+  ],
+  "findings": [
+    {
+      "id": "T6FP-W2-001",
+      "title": "DeepAgents path has no T4 authorization before the T6 budget seam (frozen order violated/not implemented)",
+      "severity": "High",
+      "blocking": true,
+      "evidence": [
+        "docs/t6/T6_RUNTIME_INTEGRATION_CONTRACT_V1.md section 5 (frozen order T4 -> T6 -> T5/T2 for effect-class tools)",
+        "src/atlas_eval/budget_integration.py:613-648 (wrap_tool_call reserves before any tool-internal authorization; no authorize hook, unlike src/atlas_eval/agno_budget.py:810-832)",
+        "tests/test_t6_phase1_integration.py:694-722 (_da_refund_tool performs T5/T2 only, no authorize_tool_call) and :2003-2046 (no T4 assertion) vs :2049-2096 (Agno asserts auth audit precedes tool budget reservations)"
+      ],
+      "reproduction": "Run the phase1 DA side-effect test and inspect audit_events on the langgraph run: no authorization_decision audit exists; tool-scope budget_reserved precedes any authorization.",
+      "impact": "On DeepAgents, budget is consumed before authorization; unauthorized effect-class attempts consume tool/token budget (Agno charges nothing); required T4 -> T6 -> T5/T2 ordering cannot be demonstrated for Candidate A.",
+      "recommendation": "Add an authorize(tool_id, args) hook to BudgetGuardMiddleware invoked after _scope/resolve_context but before _reserve in wrap_tool_call/awrap_tool_call (or an outermost AuthorizationMiddleware on the tool seam); add a DA test asserting min(auth audit id) < min(tool-scope budget_reserved audit id)."
+    },
+    {
+      "id": "T6FP-W2-002",
+      "title": "Model-seam logical key is message-content-only: distinct invocations with identical messages replay a committed reservation and the provider call is uncounted",
+      "severity": "Medium",
+      "blocking": false,
+      "evidence": [
+        "src/atlas_eval/budget_integration.py:121-138 (_message_identity_digest hashes messages only), :523",
+        "src/atlas_eval/budget.py:1598-1640 (idempotent reserve returns existing COMMITTED reservation, no headroom re-check), :1750-1751 + _replay_settlement (identical payload replay accepted)",
+        "tests/audit_t6_w2_deepagents_probes.py::test_audit_distinct_invocation_identical_messages_reuses_reservation (model.calls==2 but exactly 1 model_call/token reservation, used_amount==1)"
+      ],
+      "reproduction": "pytest tests/audit_t6_w2_deepagents_probes.py -k distinct_invocation",
+      "impact": "Re-invoking a run with identical message content on a fresh thread (controller retry with new thread, repeated identical sub-agent task) executes a provider call consuming zero budget; repeatable under-counting of model/token dimensions.",
+      "recommendation": "Mix a server-issued per-invocation nonce (or thread_id/invocation id) into the model-seam logical key while preserving checkpoint-replay reuse."
+    },
+    {
+      "id": "T6FP-W2-003",
+      "title": "Denials leak RESERVED holds from earlier dimensions of a multi-dimension reserve (both seams)",
+      "severity": "Medium",
+      "blocking": false,
+      "evidence": [
+        "src/atlas_eval/budget_integration.py:395-445 (_reserve loops dimensions without cleanup on later-dimension failure), :637-638, :519-534",
+        "audit probe test_audit_per_tool_call_dimension_enforced_on_da_path (tool_call statuses ['COMMITTED','RESERVED'] after per_tool_call refusal)",
+        "audit probe test_audit_partial_dimension_reservation_leak_on_exhaustion (model_call statuses ['COMMITTED','RESERVED'] after token denial)"
+      ],
+      "reproduction": "pytest tests/audit_t6_w2_deepagents_probes.py -k 'per_tool_call or partial_dimension'",
+      "impact": "Leaked RESERVED holds occupy headroom until owner-TTL expiry plus verifier reclaim/sweep; sweep then commits UNKNOWN holds at estimate (budget consumed for calls that never executed); repeated denials can starve a run's budget without any work.",
+      "recommendation": "On dimension N failure, mark dimensions 1..N-1 UNKNOWN/RELEASED in _reserve, or bound owner TTL for guard-created holds and document the sweep semantics."
+    },
+    {
+      "id": "T6FP-W2-004",
+      "title": "Async guarded path shares one thread-local psycopg connection across coroutines (safe today, fragile)",
+      "severity": "Low",
+      "blocking": false,
+      "evidence": [
+        "src/atlas_eval/budget_integration.py:201,210-217 (threading.local service, one connection per thread)",
+        "audit probe test_audit_async_parallel_tool_calls PASSES because guard DB work is fully synchronous between awaits"
+      ],
+      "reproduction": "pytest tests/audit_t6_w2_deepagents_probes.py -k async_parallel",
+      "impact": "None today; any future await inside reserve/settle/resolve_context would interleave transactions on the shared connection.",
+      "recommendation": "Document the 'guard DB work stays synchronous' invariant in BudgetRuntime or key services per async task (contextvars) instead of per thread."
+    },
+    {
+      "id": "T6FP-W2-005",
+      "title": "Generic tool_call reservations carry no tool identity (tool_id=None) in rows, audit events and audit payload",
+      "severity": "Low",
+      "blocking": false,
+      "evidence": [
+        "src/atlas_eval/budget_integration.py:414-415 (effective_tool only for per_tool_call dimension)",
+        "budget_reserved audit payload includes dimension but not tool_id (src/atlas_eval/budget.py)",
+        "audit probe test_audit_subagent_tool_call_guarded asserts observed tool_id=None on tool_call rows"
+      ],
+      "reproduction": "Inspect any tool_call-dimension reservation row produced by the formal suites.",
+      "impact": "Persisted per-tool attribution exists only with a per_tool_call policy; forensics must rely on non-persisted in-process events.",
+      "recommendation": "Persist raw tool_id as metadata on tool_call-dimension reservations/audit payloads (admission stays dimension-scoped)."
+    }
+  ],
+  "verdict": "Blocked for formal-preflight sign-off on the DeepAgents runtime by T6FP-W2-001; T6FP-W2-002/003 should be fixed before the formal batch; T6FP-W2-004/005 advisory."
+}
