@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "audit": "T6 Formal Preflight W3 - Agno / Metering / Cost Independent Audit",
+    "branch": "codex/t6-formal-preflight-w3-agno-metering-audit",
+    "base_commit": "b486826",
+    "date": "2026-12-14",
+    "agno_version": "3.3.2",
+    "postgresql": "16.0 (atlas_eval_test)",
+    "python": "3.11.9",
+    "pg_dsn": "postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test",
+    "worktree": "C:/Users/admin/.codex/worktrees/t6fp-w3/atlas-agent-runtime-evaluation"
+  },
+  "commands": [
+    {
+      "command": "$env:ATLAS_EVAL_PG_DSN='postgresql://atlas_eval:atlas_eval@localhost:5432/atlas_eval_test'; $env:PYTHONPATH='<worktree>/src'; D:/all/pythoncode/atlas-agent-runtime-evaluation/.venv/Scripts/pytest.exe tests/test_t6_agno_budget.py tests/test_t6_phase1_integration.py -q",
+      "result": "33 passed in 11.25s"
+    },
+    {
+      "command": "pytest.exe tests/audit_t6_w3_identity_usage_edges.py tests/audit_t6_w3_streaming.py tests/audit_t6_w3_cost_and_gaps.py -q",
+      "result": "13 passed (audit-only, new)"
+    },
+    {
+      "command": "pytest.exe tests/test_t6_agno_budget.py tests/test_t6_phase1_integration.py tests/audit_t6_w3_identity_usage_edges.py tests/audit_t6_w3_streaming.py tests/audit_t6_w3_cost_and_gaps.py -v",
+      "result": "46 passed in 13.14s"
+    }
+  ],
+  "audit_tests_added": [
+    "tests/audit_t6_w3_identity_usage_edges.py",
+    "tests/audit_t6_w3_streaming.py",
+    "tests/audit_t6_w3_cost_and_gaps.py"
+  ],
+  "verified_ok": [
+    {"item": "primary model wrapped in BudgetGuardedModel", "evidence": "src/atlas_eval/agno_budget.py:884-958; tests/test_t6_agno_budget.py::test_primary_model_call_reserves_and_settles_provider_usage"},
+    {"item": "every fallback model wrapped (on_error, on_rate_limit, on_context_overflow) with attempt-indexed retry reservation", "evidence": "src/atlas_eval/agno_budget.py:917-948; tests/test_t6_agno_budget.py::test_fallback_models_are_wrapped_metered_and_primary_unknown (primary UNKNOWN, fallback provider_report, retry committed once)"},
+    {"item": "sync seam (Agent.run) reserve-before-call / settle-after-outcome", "evidence": "src/atlas_eval/agno_budget.py:680-703"},
+    {"item": "async seam (Agent.arun)", "evidence": "src/atlas_eval/agno_budget.py:738-761; tests/test_t6_agno_budget.py::test_async_model_seam_reserves_and_settles"},
+    {"item": "stream seams implemented (response_stream / aresponse_stream)", "evidence": "src/atlas_eval/agno_budget.py:705-734, 763-792; audit tests drive them (see T6FP-W3-004/005)"},
+    {"item": "tool hook ordering: T4 authorization first, then budget reservation, then guarded chain", "evidence": "src/atlas_eval/agno_budget.py:800-871; tests/test_t6_agno_budget.py::test_tool_call_guard_reserves_settles_and_orders_t4_before_budget"},
+    {"item": "T4 denial raises StopAgentRun before any reservation; tool never executes", "evidence": "tests/test_t6_agno_budget.py::test_t4_denial_stops_run_and_never_reserves_budget"},
+    {"item": "budget exhaustion raises typed BudgetExhausted before provider call; does not trigger Agno fallback/retry", "evidence": "tests/test_t6_agno_budget.py::test_model_budget_exhaustion_raises_typed_and_skips_fallback, ::test_token_budget_exhaustion_denies_before_provider, ::test_tool_budget_exhaustion_denies_before_side_effects"},
+    {"item": "missing provider usage settles estimate_fallback (approximate), never zero", "evidence": "tests/test_t6_agno_budget.py::test_missing_usage_settles_estimate_fallback_never_zero; src/atlas_eval/budget.py:1791-1805"},
+    {"item": "provider/executor settlement without actual_amount refused (budget_missing_usage)", "evidence": "src/atlas_eval/budget.py:1791-1799"},
+    {"item": "cache hit settles zero_cache_hit without double-count", "evidence": "tests/test_t6_agno_budget.py::test_cache_hit_settles_zero_cost_without_double_count"},
+    {"item": "provider failure marks UNKNOWN (unknown_keep_estimate); queue/worker recovery re-resolves same (tenant, run) budget; sweep commits at estimate", "evidence": "tests/test_t6_agno_budget.py::test_provider_failure_marks_unknown_and_recovery_sweep_settles, ::test_worker_crash_recovery_rebinds_same_budget_identity; tests/test_t6_phase1_integration.py::test_agno_worker_crash_recovery_reuses_same_budget"},
+    {"item": "queue retry replays same idempotency keys; no second reservation or budget_reserved audit", "evidence": "tests/test_t6_agno_budget.py::test_queue_retry_replays_same_reservations_idempotently; tests/test_t6_phase1_integration.py::test_agno_queue_retry_and_fallback_do_not_double_count"},
+    {"item": "successful provider call + failed usage persistence fails closed (budget_metering_failed); best-effort UNKNOWN keeps estimate; never zero", "evidence": "tests/test_t6_agno_budget.py::test_metering_persistence_failure_fails_closed_and_keeps_unknown; tests/test_t6_phase1_integration.py::test_metering_persistence_failure_fails_closed_both_runtimes; src/atlas_eval/agno_budget.py:508-545"},
+    {"item": "UNKNOWN reconciliation: verifier reconcile (confirmed_consumed/confirmed_not_executed/inconclusive) and conservative sweep; no generic UNKNOWN->RESERVED; nothing zeroed", "evidence": "src/atlas_eval/budget.py:2047-2534; tests/test_t6_budget_core.py::test_unknown_reconciliation_paths, ::test_conservative_sweep_commits_expired_unknown_at_estimate, ::test_expired_lease_reclaim_goes_through_unknown"},
+    {"item": "ESTIMATED vs PROVIDER_REPORTED distinction exists via measurement_source + approximate flag", "evidence": "src/atlas_eval/budget.py:101-112; settle paths 1784-1852; tests/test_t6_phase1_integration.py::test_provider_reported_and_estimate_fallback_usage_both_runtimes (see T6FP-W3-003 for the partial-usage caveat)"},
+    {"item": "fail-closed preconditions: missing principal / missing context reject before any work and audit budget_context_rejected", "evidence": "src/atlas_eval/agno_budget.py:212-229; tests/test_t6_agno_budget.py::test_missing_principal_fails_closed_before_any_work, ::test_missing_budget_context_fails_closed_before_any_work"},
+    {"item": "budget identity is (tenant_id, run_id) only; Agno job/worker ids never used", "evidence": "src/atlas_eval/agno_budget.py:636-645; tests/test_t6_agno_budget.py::test_worker_crash_recovery_rebinds_same_budget_identity"},
+    {"item": "raw PostgresDb rejected in guarded agent builder", "evidence": "src/atlas_eval/agno_budget.py:912-915"},
+    {"item": "budget identity guard: guarded models may not be nested", "evidence": "src/atlas_eval/agno_budget.py:597-601"},
+    {"item": "Agno-internal fallback deepcopy keeps the budget runtime by reference (guarded fallback survives FallbackConfig.resolve_models)", "evidence": "src/atlas_eval/agno_budget.py:618-632; agno/models/fallback.py:48-68"}
+  ],
+  "findings": [
+    {
+      "id": "T6FP-W3-001",
+      "severity": "HIGH",
+      "blocking": "blocking for formal per-call metering claims (per-call token/model_call accounting unreliable for distinct calls with equal message counts); not blocking for aggregate smoke evidence",
+      "title": "Same-count distinct invocation identity: distinct provider calls are conflated with queue-retry replays",
+      "evidence": [
+        "src/atlas_eval/agno_budget.py:73-81 (_step_identity = message count only)",
+        "src/atlas_eval/agno_budget.py:636-645 (_call_identity = (ctx.run_id, message count))",
+        "src/atlas_eval/agno_budget.py:295-318 (idempotency keys built from step_id)",
+        "src/atlas_eval/budget.py:1893-1902 (budget_usage_conflict on replay with different actual_amount)",
+        "tests/audit_t6_w3_identity_usage_edges.py:208 (silent under-metering when usage identical)",
+        "tests/audit_t6_w3_identity_usage_edges.py:243 (fail-closed conflict when usage differs)"
+      ],
+      "reproduction": "Two distinct Agent.run() invocations under one (tenant_id, run_id) with the same model and same message count. Identical usage: the second real provider call executes but is never metered (single reservation, actual stays 33, approximate=False, no marker). Different usage (77 vs 33): the second provider call completes and the run then fails with budget_usage_conflict; the 77 tokens are lost.",
+      "impact": "A replayed queue attempt and a genuinely new invocation are indistinguishable by design key. Genuine additional consumption can be silently dropped (under-metering, no approximate marker) or fail the whole run after the provider call (fail-closed, but for the wrong reason). Per-call metering evidence and model_call counts are unreliable for same-count distinct calls.",
+      "recommendation": "Add a replay-stable but invocation-unique step ordinal from server-side state (e.g., a harness-issued per-(tenant, run) sequence persisted by the controller/worker before each logical call, or include the model-visible message digest), and keep queue-retry replay resolved by an explicit replay token delivered by the queue envelope - never by Agno job ids (frozen contract section 7 allows harness correlation ids; it forbids Agno job ids)."
+    },
+    {
+      "id": "T6FP-W3-002",
+      "severity": "LOW",
+      "blocking": "not blocking (fail-closed preserved; untyped error is an evidence-quality issue)",
+      "title": "Malformed usage fails the run AFTER a successful provider call with an untyped error; hold resolves via UNKNOWN/sweep",
+      "evidence": [
+        "src/atlas_eval/agno_budget.py:85-95 (_usage_total int() parse, no guard)",
+        "src/atlas_eval/agno_budget.py:680-703 (settle after inner_call; failure inside inner processing hits fail_model_call)",
+        "tests/audit_t6_w3_identity_usage_edges.py:278"
+      ],
+      "reproduction": "Provider returns MessageMetrics(total_tokens='not-a-number'). Agno's own metrics accumulation raises TypeError after invoke() succeeded; the wrapper's failure path marks UNKNOWN; the recovery sweep later commits the estimate (512).",
+      "impact": "The run fails after real provider consumption with a raw Python TypeError surfaced to the caller instead of a typed budget error; accounting is bounded (UNKNOWN -> sweep at estimate, never zero), but diagnosis is poor and the failure point is inside framework code rather than the metering seam.",
+      "recommendation": "Wrap usage parsing in the seam: treat non-numeric/invalid usage as missing (estimate_fallback, approximate=true) or raise typed budget_metering_failed; never let raw parse errors escape after a successful provider call."
+    },
+    {
+      "id": "T6FP-W3-003",
+      "severity": "LOW",
+      "blocking": "not blocking (evidence fidelity issue)",
+      "title": "Partial provider usage is settled as exact PROVIDER_REPORTED (approximate=False)",
+      "evidence": [
+        "src/atlas_eval/agno_budget.py:85-95 (sums whatever fields exist)",
+        "src/atlas_eval/agno_budget.py:381-392 (any non-None total -> provider_report, approximate False)",
+        "tests/audit_t6_w3_identity_usage_edges.py:317"
+      ],
+      "reproduction": "Provider metrics with input_tokens=10, output_tokens=0/missing, total_tokens=0 -> token settled as provider_report, actual=10, approximate=False.",
+      "impact": "A partial measurement is indistinguishable from a complete one in evidence: usage_records carry provider_report/approximate=False even though output tokens were absent. Under-counting is recorded as exact.",
+      "recommendation": "Settle as provider_report only when the usage object is structurally complete (total>0 or input+output both present); otherwise use estimate_fallback/estimate semantics with approximate=true, or add a partial flag."
+    },
+    {
+      "id": "T6FP-W3-004",
+      "severity": "HIGH",
+      "blocking": "blocking for any streaming-mode budget/metering evidence (over-metering 2x, marked exact)",
+      "title": "Streaming token usage is double-counted: usage-bearing stream deltas AND the model_request_completed event are both summed",
+      "evidence": [
+        "src/atlas_eval/agno_budget.py:705-734 (sync stream sums _event_usage across all events)",
+        "src/atlas_eval/agno_budget.py:763-792 (async stream, same)",
+        "src/atlas_eval/agno_budget.py:116-131 (_event_usage counts response_usage on deltas and input/output/total on completed events)",
+        "agno/models/base.py:1513+1521-1530 (base Model yields model_response, then a completed event carrying the same metrics)",
+        "agno/models/base.py:1951-2054 + agno/models/response.py:174 (ModelResponse.tool_calls defaults to [] so _populate_stream_data yields EVERY delta, including usage-only deltas)",
+        "agno/models/openai/chat.py:1021 (OpenAI chat streaming sets response_usage on the usage delta)",
+        "agno/agent/_response.py:1042-1045 (structured output forces stream_model_response=False)",
+        "tests/audit_t6_w3_streaming.py:241 (sync: 40 real tokens settled as 80, provider_report, approximate=False)",
+        "tests/audit_t6_w3_streaming.py:262 (async: 25 settled as 50)",
+        "tests/audit_t6_w3_streaming.py:288 (structured output: 40 settled as 80 even with no usage deltas)"
+      ],
+      "reproduction": "agent.run(..., stream=True) with a provider that sends usage on stream deltas: token reservation settles provider_report at exactly 2x the real usage, approximate=False. Same result for arun(stream=True) and for any output_schema streaming run (stream_model_response=False yields the non-streamed ModelResponse with response_usage plus the completed event).",
+      "impact": "Streaming runs systematically over-charge the token budget by 2x (marked as exact provider_reported, not approximate). Leads to premature TOKEN_BUDGET_EXHAUSTED denials and invalid streaming metering evidence. Fail-closed direction, but the measurement is wrong.",
+      "recommendation": "In the stream seams, count usage from exactly one authority per inner model iteration: either (a) only the model_request_completed events (drop response_usage from deltas), or (b) accumulate delta usage and skip completed events, keyed per model_request_started/completed pair. Add a streaming settlement test with a usage-bearing stream to the frozen suite."
+    },
+    {
+      "id": "T6FP-W3-005",
+      "severity": "MEDIUM",
+      "blocking": "not blocking for current evidence; blocking before any formal streaming claims",
+      "title": "Zero streaming coverage in the frozen suites (sync and async stream seams untested until this audit)",
+      "evidence": [
+        "grep of tests/ for stream=True|invoke_stream|response_stream: no hits outside audit files",
+        "tests/audit_t6_w3_streaming.py:221-380 (new coverage)",
+        "docs/t6/T6_RUNTIME_INTEGRATION_CONTRACT_V1.md section 3 Candidate B (requires wrapping response_stream and async variants)"
+      ],
+      "reproduction": "Run the frozen W3 suites: no test exercises agent.run(stream=True) or arun(stream=True); the seams shipped unexecuted by the evidence suite.",
+      "impact": "The double-count defect (T6FP-W3-004) shipped undetected. Interrupted-stream behavior was verified correct by this audit (UNKNOWN keep estimate, sweep at estimate, never zero) but only via audit-only tests.",
+      "recommendation": "Promote at least: streaming success (estimate and provider paths), streaming interruption, async streaming interruption, and a double-count regression test into the frozen suite before any formal streaming runs."
+    },
+    {
+      "id": "T6FP-W3-006",
+      "severity": "INFO",
+      "blocking": "blocking only for real-cost PASS claims (already declared not available)",
+      "title": "Cost dimension is design-supported only: interface verified, price-version binding verified, no price catalog, no runtime wiring; real-cost claims are NOT_VERIFIABLE",
+      "evidence": [
+        "src/atlas_eval/budget.py:1313-1317 (cost reserve requires price_version)",
+        "src/atlas_eval/budget.py:1809-1816 (cost settle requires price_version, falls back to reservation binding)",
+        "src/atlas_eval/budget.py:1615-1630 (price_version bound into idempotency conflict check)",
+        "tests/audit_t6_w3_cost_and_gaps.py:270 (reserve without price_version refused; binding preserved on settle; replay under different price_version -> budget_idempotency_conflict)",
+        "grep: no dimension='cost' reservation anywhere in src/ (no runtime wiring in agno_budget or budget_integration)",
+        "grep: NOT_VERIFIABLE appears nowhere in repo; docs/t6/T6_RISK_REGISTER.md:20 (T6-R06) and docs/t6/T6_PREFLIGHT_FINAL_REPORT.md:77 declare no real cost meter"
+      ],
+      "reproduction": "Static inspection + targeted real-PG test of the W1 cost interface.",
+      "impact": "Cost budgets are never enforced in Agno/DeepAgents runtime paths; token-based approximations are the only proxy. Without a frozen price catalog and provider cost meter, cost settlements cannot be verified.",
+      "recommendation": "Keep cost as design-only. Any future cost claim must state NOT_VERIFIABLE until a frozen price catalog (price_version-resolved) and a provider cost/usage source are instrumented into the guarded seams."
+    },
+    {
+      "id": "T6FP-W3-007",
+      "severity": "MEDIUM",
+      "blocking": "blocking for structured-output / parser-model scenarios; not blocking for current harness scenarios (they do not use parser_model/output_model)",
+      "title": "parser_model and output_model bypass the guarded model seam entirely",
+      "evidence": [
+        "src/atlas_eval/agno_budget.py:884-958 (builder wraps only `model` and fallback_config lists)",
+        "agno/agent/agent.py:325-331, 505-511, 688-694 (Agent accepts parser_model/output_model as separate Model instances)",
+        "agno/agent/_response.py:370, 418, 473, 541, 592, 637, 673, 718 (parser/output models invoked directly via .response/.response_stream)",
+        "tests/audit_t6_w3_cost_and_gaps.py:331 (parser model executed a real provider call with zero reservations)"
+      ],
+      "reproduction": "build_guarded_agno_agent(model=..., parser_model=raw_model, output_schema=Answer); run the agent. The parser model invokes the provider but creates no reservation, no metering, and no budget enforcement.",
+      "impact": "Un-metered, unguarded provider consumption through structured-output paths: budget exhaustion, authorization-free model access (T4 does not cover models) and evidence loss. Analogous to the Candidate A sub-agent completeness gap the contract explicitly forbids (contract section 8.2).",
+      "recommendation": "In build_guarded_agno_agent, wrap parser_model and output_model (when Model instances) with role='parser'/'output-model'; if they are strings, resolve them the same way Agno does and wrap the result. Add a builder-completeness test mirroring the Candidate A sub-agent test."
+    },
+    {
+      "id": "T6FP-W3-008",
+      "severity": "MEDIUM",
+      "blocking": "not blocking (conservative direction, bounded by lease sweep); fix before formal tool-heavy runs",
+      "title": "StopAgentRun raised inside the guarded tool chain leaks a RESERVED tool hold until the sweep over-charges at estimate",
+      "evidence": [
+        "src/atlas_eval/agno_budget.py:859-866 (except BaseException: StopAgentRun re-raised without fail_tool_call/settle)",
+        "agno/tools/function.py:2813-2830 (sync _execute re-raises AgentRunException -> graceful run stop)",
+        "tests/audit_t6_w3_cost_and_gaps.py:365 (hold RESERVED, tool never executed; sweep later commits at estimate, approximate=True)"
+      ],
+      "reproduction": "Composed tool hook inside the budget hook raises StopAgentRun (e.g., a T5 approval denial): the run stops gracefully, the tool never executes, but the budget hook neither settles, releases, nor marks the tool hold UNKNOWN; the hold stays RESERVED until lease expiry, then the conservative sweep commits it at estimate (over-charge for work that never happened).",
+      "impact": "Never refunds or zeroes (fail-closed direction is preserved), but a denial inside the chain converts into a phantom charge after sweep, and the hold occupies the concurrency pool until expiry.",
+      "recommendation": "In the budget hook, treat StopAgentRun escaping from func as 'tool not executed': release the hold (owner_release, reason recorded in audit) or mark UNKNOWN, then re-raise. Keep BudgetExhausted handling unchanged."
+    }
+  ],
+  "non_blocking_observations": [
+    "Agno-internal model retries (inner model's `retries` knob) run inside a single guarded bracket: intermediate failed attempts' token consumption is not metered separately and the retry dimension is not reserved for them (only FallbackConfig attempts reserve retry). Contract attempt accounting covers harness-visible attempts only.",
+    "Cache-hit probe happens before the inner call; a race between probe and inner cache lookup could settle zero_cache_hit for a call the inner model served live (rare, bounded).",
+    "build_guarded_agno_agent rejects raw PostgresDb by exact class name (type(db).__name__ == 'PostgresDb'); a differently-named PostgresDb subclass would bypass the check.",
+    "AgnoBudgetRuntime._audit is best-effort and swallows audit failures (documented); W1 service-level audit failures roll back state mutations (covered by core tests).",
+    "Async tool hooks are skipped by Agno in the sync chain (agno warning); the sync budget hook works in async chains because Agno awaits awaitable hook results (agno/tools/function.py:2947-2969)."
+  ]
+}
