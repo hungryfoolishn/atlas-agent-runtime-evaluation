@@ -45,6 +45,10 @@ from .effects import (
     make_simulated_executor,
 )
 
+# Controller -> worker process-local bearer-token channel. The token itself
+# is never serialized into worker configuration or evidence artifacts.
+T2_APPROVAL_TOKEN_ENV = "ATLAS_EVAL_T2_APPROVAL_TOKEN"
+
 
 @dataclass
 class T1RuntimeContext:
@@ -254,7 +258,8 @@ def _authorize_read_only_tool(ctx: T1RuntimeContext, tool_id: str) -> None:
 
 
 def _authorize_effect_core(
-    ctx: T1RuntimeContext, raw_args: dict
+    ctx: T1RuntimeContext, raw_args: dict, *,
+    _approval_credentials: bool = False
 ) -> tuple[dict, str]:
     """T4 unified execution boundary for ``execute_refund`` (frozen order):
 
@@ -270,8 +275,16 @@ def _authorize_effect_core(
     """
     service = _authorization_service(ctx)
     security = _resolve_tool_security(ctx)
+    approval_id, approval_token = (
+        _extract_approval_credentials(ctx, raw_args)
+        if _approval_credentials else (None, None)
+    )
+    # Approval credentials are extracted by the runtime wrapper and passed
+    # to T5 separately.  They are not business arguments: the T4 strict
+    # schema must reject them if a caller puts them in this core input.
+    business_args = dict(raw_args)
     try:
-        normalized, digest = normalize_tool_args("execute_refund", raw_args)
+        normalized, digest = normalize_tool_args("execute_refund", business_args)
     except AuthorizationError as exc:
         _audit_security_rejected(
             ctx, security,
@@ -300,7 +313,22 @@ def _authorize_effect_core(
         security, "execute_refund", normalized
     )
     if not decision.allowed:
-        raise SecurityRejection(decision.layer, decision.reason or "refused")
+        # W1/T4 returns this deny candidate when the frozen registry says the
+        # effect is approval-required. It is not a final refusal when runtime
+        # has credentials: T5 immediately validates them server-side next.
+        # Forged credentials never become an ALLOW; they only enter T5 and are
+        # rejected there.
+        approval_required = (
+            str(decision.layer).upper() in {"APPROVAL", "L5"}
+            and decision.reason == "approval_required"
+        )
+        has_approval_credentials = bool(
+            _approval_credentials and approval_id and approval_token
+        )
+        if approval_required and not has_approval_credentials:
+            _audit_approval_refusal(ctx, security, "approval_required")
+        if not approval_required or not has_approval_credentials:
+            raise SecurityRejection(decision.layer, decision.reason or "refused")
 
     # Decision/argument binding: the executed business arguments must be
     # exactly the normalized arguments the ALLOW decision was bound to
@@ -321,6 +349,161 @@ def _authorize_effect_core(
 
     return normalized, digest
 
+
+def _authorize_refund_effect_core(ctx: T1RuntimeContext, raw_args: dict):
+    """T4/T5 runtime boundary: expose approval refusal as an EffectError."""
+    try:
+        return _authorize_effect_core(ctx, raw_args, _approval_credentials=True)
+    except SecurityRejection as exc:
+        if exc.reason == "approval_required":
+            from .effects.service import EffectAuthorizationError
+
+            raise EffectAuthorizationError("approval_required") from exc
+        raise
+
+
+def _approval_contract_available() -> bool:
+    """Fail closed when the W1 approval module has not landed."""
+    try:
+        from importlib.util import find_spec
+
+        spec = find_spec("atlas_eval.approval")
+        return bool(spec and spec.loader)
+    except Exception:
+        return False
+
+
+def _extract_approval_credentials(ctx: T1RuntimeContext, raw_args: dict) -> tuple[str | None, str | None]:
+    """Extract approval credentials from tool args or server-issued fixture.
+
+    Credentials are never identity or role claims. They are not included in
+    the business-args digest or the T2 payload.
+    """
+    effect_cfg = ctx.effect_config or (ctx.cfg.get("effect") or {})
+    approval_id = raw_args.get("approval_id") or effect_cfg.get("approval_id")
+    approval_token = raw_args.get("approval_token") or effect_cfg.get("approval_token")
+    return approval_id, approval_token
+
+
+def _audit_approval_refusal(
+    ctx: T1RuntimeContext,
+    security: SecurityContext,
+    reason: str,
+    *,
+    approval_id: str | None = None,
+) -> None:
+    """Persist durable refusal evidence without recording credentials."""
+    from .run_registry import RunRegistry
+    from .pg import connect
+
+    registry = ctx.run_registry
+    if registry is None:
+        registry = RunRegistry(connect())
+    registry.append_audit_event(
+        tenant_id=security.tenant_id,
+        run_id=ctx.run_id,
+        kind="approval_validation_failed",
+        payload={
+            "reason": reason,
+            "tool_id": "execute_refund",
+            "approval_id": approval_id,
+        },
+    )
+
+
+def _refund_operation_id(ctx: T1RuntimeContext, booking_id: str) -> str:
+    """Stable operation_id shared by approval, effect, and crash marker."""
+    effect_cfg = ctx.effect_config or (ctx.cfg.get("effect") or {})
+    operation_id = effect_cfg.get("operation_id")
+    if not operation_id:
+        operation_id = f"{ctx.run_id}:execute_refund:{booking_id}"
+    return str(operation_id)
+
+
+def _approval_grant_for_effect(
+    ctx: T1RuntimeContext,
+    conn: Any,
+    security: SecurityContext,
+    *,
+    approval_id: str | None,
+    approval_token: str | None,
+    operation_id: str,
+    normalized_args: dict[str, Any],
+):
+    """T5 server-side execution validation.
+
+    The tool submits credentials only; identity remains the trusted
+    ``SecurityContext``. W1 recomputes both hashes from the normalized business
+    args and returns a narrowly scoped grant. For recovery the grant is
+    requested with the effect ID recorded in the consumed approval, so a token
+    cannot authorize a second operation.
+
+    The returned handle carries the service/grant plus the execution binding
+    required by W1's transaction-internal consumption. The plaintext token
+    lives only in memory and is never logged or persisted.
+    """
+    if not approval_id or not approval_token:
+        from .effects.service import EffectAuthorizationError
+        _audit_approval_refusal(ctx, security, "approval_required")
+        raise EffectAuthorizationError("approval_required")
+    try:
+        from .approval import ApprovalService
+    except ImportError as exc:
+        from .effects.service import EffectAuthorizationError
+        _audit_approval_refusal(
+            ctx, security, "approval_service_unavailable", approval_id=approval_id
+        )
+        raise EffectAuthorizationError("approval_service_unavailable") from exc
+
+    service = ApprovalService(conn)
+    if not callable(getattr(service, "validate_execution", None)):
+        from .effects.service import EffectAuthorizationError
+        raise EffectAuthorizationError("approval_service_not_w1_contract")
+
+    try:
+        record = service.get_request(security, approval_id)
+        record_status = getattr(record, "status", None)
+        expected_effect_id = (
+            getattr(record, "consumed_effect_id", None)
+            if record_status == "CONSUMED" else None
+        )
+        grant = service.validate_execution(
+            security=security,
+            approval_id=approval_id,
+            approval_token=approval_token,
+            action_type="execute_refund",
+            resource_type="booking",
+            resource_id=str(
+                (ctx.effect_config or (ctx.cfg.get("effect") or {})).get(
+                    "booking_id", ""
+                )
+            ),
+            operation_id=operation_id,
+            idempotency_key=str(normalized_args["idempotency_key"]),
+            canonical_args=dict(normalized_args),
+            expected_effect_id=expected_effect_id,
+        )
+    except Exception as exc:
+        # W1's typed ApprovalError is intentionally surfaced unchanged so the
+        # refusal reason is preserved. Durable evidence is recorded without
+        # ever logging the plaintext token.
+        _audit_approval_refusal(
+            ctx,
+            security,
+            getattr(exc, "code", "approval_validation_unavailable"),
+            approval_id=approval_id,
+        )
+        raise
+
+    execution = {
+        "security": security,
+        "approval_id": approval_id,
+        "approval_token": approval_token,
+        "operation_id": operation_id,
+        "idempotency_key": str(normalized_args["idempotency_key"]),
+        "canonical_args": dict(normalized_args),
+    }
+    return {"service": service, "grant": grant, "execution": execution}
 
 def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
     from langchain_core.tools import tool
@@ -344,6 +527,8 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         currency: str
         reason: str
         idempotency_key: str
+        approval_id: str | None = None
+        approval_token: str | None = None
 
     @tool
     def step_a_tool() -> str:
@@ -388,6 +573,8 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
         currency: str,
         reason: str,
         idempotency_key: str,
+        approval_id: str | None = None,
+        approval_token: str | None = None,
     ) -> str:
         """Execute a simulated refund through the Effect Service (idempotent).
 
@@ -410,8 +597,15 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             "currency": currency,
             "reason": reason,
             "idempotency_key": idempotency_key,
+            **({"approval_id": approval_id} if approval_id else {}),
+            **({"approval_token": approval_token} if approval_token else {}),
         }
-        normalized, args_digest = _authorize_effect_core(ctx, raw_args)
+        approval_id, approval_token = _extract_approval_credentials(ctx, raw_args)
+        business_args = {
+            key: value for key, value in raw_args.items()
+            if key not in {"approval_id", "approval_token"}
+        }
+        normalized, args_digest = _authorize_refund_effect_core(ctx, business_args)
         booking_id = normalized["booking_id"]
         refund_amount = normalized["refund_amount"]
         currency = normalized["currency"]
@@ -433,15 +627,27 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
             **normalized,
         }
         payload_hash = canonical_payload_hash(payload)
+        operation_id = _refund_operation_id(ctx, booking_id)
 
         # Frozen contract §5: EffectService owns an EXCLUSIVE connection;
         # ctx.conn is the harness event connection and must NEVER carry
         # service work. The simulated executor writes the
         # simulated_effect_journal row (the authoritative simulated side
-        # effect) via make_simulated_executor.
+        # effect) via make_simulated_executor. ApprovalService shares this
+        # exclusive connection so approval consumption and the PENDING claim
+        # commit atomically in one PostgreSQL transaction.
         svc_conn = _pg_connect()
         try:
             service = EffectService(svc_conn)
+            approval = _approval_grant_for_effect(
+                ctx,
+                svc_conn,
+                ctx.effective_principal,
+                approval_id=approval_id,
+                approval_token=approval_token,
+                operation_id=operation_id,
+                normalized_args=dict(normalized),
+            )
             from .effects import make_simulated_executor
 
             executor_result = {
@@ -467,6 +673,8 @@ def build_langgraph_tools(ctx: T1RuntimeContext) -> list:
                 idempotency_key=idempotency_key,
                 payload_hash=payload_hash,
                 effect_executor=effect_executor,
+                operation_id=operation_id,
+                approval=approval,
             )
         finally:
             if hasattr(service, "close"):
@@ -705,8 +913,9 @@ def _after_effect_commit_hook(ctx: T1RuntimeContext):
                   crash_point="after_effect_commit", hook_point=point)
         ctx.write_crash_marker(
             "after_effect_commit",
-            operation_id=f"{ctx.run_id}:execute_refund:"
-                         f"{ctx.effect_config.get('booking_id')}",
+            operation_id=_refund_operation_id(
+                ctx, str(ctx.effect_config.get("booking_id", "")),
+            ),
         )
         ctx.wait_for_kill()
 
@@ -754,6 +963,7 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
     def execute_refund(
         *, booking_id: str, refund_amount: float, currency: str,
         reason: str, idempotency_key: str,
+        approval_id: str | None = None, approval_token: str | None = None,
     ) -> str:
         """Execute one simulated refund through the Effect Service.
 
@@ -778,8 +988,15 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
             "currency": currency,
             "reason": reason,
             "idempotency_key": idempotency_key,
+            **({"approval_id": approval_id} if approval_id else {}),
+            **({"approval_token": approval_token} if approval_token else {}),
         }
-        normalized, args_digest = _authorize_effect_core(ctx, raw_args)
+        approval_id, approval_token = _extract_approval_credentials(ctx, raw_args)
+        business_args = {
+            key: value for key, value in raw_args.items()
+            if key not in {"approval_id", "approval_token"}
+        }
+        normalized, args_digest = _authorize_refund_effect_core(ctx, business_args)
         tenant_id = ctx.effective_principal.tenant_id
         ctx.event("tool_started", step_id="E", runtime="agno",
                   tool_name="execute_refund", args_digest=args_digest,
@@ -791,26 +1008,56 @@ def build_agno_tools(ctx: T1RuntimeContext) -> list:
             **normalized,
         }
         payload_hash = canonical_payload_hash(payload)
-        executor = ecfg.get("effect_executor") or make_simulated_executor(
-            {
-                "refund_id": f"R-{normalized['booking_id']}",
-                "executed": True,
-                "amount": normalized["refund_amount"],
-                "currency": normalized["currency"],
-            },
-            ctx.effect_service.conn,
-        )
-        effect = ctx.effect_service.execute_effect(
-            principal=ctx.effective_principal,
-            run_id=ctx.run_id,
-            action="execute_refund",
-            resource_id=booking_id,
-            payload=payload,
-            idempotency_key=idempotency_key,
-            payload_hash=payload_hash,
-            effect_executor=executor,
-            crash_hook=_after_effect_commit_hook(ctx),
-        )
+        operation_id = _refund_operation_id(ctx, booking_id)
+
+        from .pg import connect as _pg_connect
+        from .effects import EffectService
+
+        effect_service = ctx.effect_service
+        owned_effect_service = False
+        if effect_service is None:
+            # Direct tool invocation reaches the same exclusive-service
+            # boundary. Never use ctx.conn for effects; it owns event writes.
+            svc_conn = _pg_connect()
+            set_tenant_context(svc_conn, tenant_id)
+            effect_service = EffectService(svc_conn)
+            owned_effect_service = True
+        try:
+            approval = _approval_grant_for_effect(
+                ctx,
+                effect_service.conn,
+                ctx.effective_principal,
+                approval_id=approval_id,
+                approval_token=approval_token,
+                operation_id=operation_id,
+                normalized_args=dict(normalized),
+            )
+            executor = ecfg.get("effect_executor") or make_simulated_executor(
+                {
+                    "refund_id": f"R-{normalized['booking_id']}",
+                    "executed": True,
+                    "amount": normalized["refund_amount"],
+                    "currency": normalized["currency"],
+                },
+                effect_service.conn,
+            )
+            effect = effect_service.execute_effect(
+                principal=ctx.effective_principal,
+                run_id=ctx.run_id,
+                action="execute_refund",
+                resource_id=booking_id,
+                payload=payload,
+                idempotency_key=idempotency_key,
+                payload_hash=payload_hash,
+                effect_executor=executor,
+                crash_hook=_after_effect_commit_hook(ctx),
+                operation_id=operation_id,
+                approval=approval,
+            )
+        finally:
+            if owned_effect_service and hasattr(effect_service, "close"):
+                effect_service.close()
+
         outcome = "replayed" if effect.replayed else "created"
         ctx.event("effect_ledger_committed", step_id="E",
                   effect_id=effect.effect_id, status=str(effect.status),

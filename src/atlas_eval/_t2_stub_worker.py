@@ -35,11 +35,13 @@ import os
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
+from .t2_controller import T2_APPROVAL_TOKEN_ENV
 from .effects import EffectService, canonical_payload_hash, make_simulated_executor
 from .pg import HARNESS_SCHEMA, connect, set_tenant_context
 from .t1_runtime import (
     T1RuntimeContext,
-    _authorize_effect_core,
+    _approval_grant_for_effect,
+    _authorize_refund_effect_core,
     build_security_context_from_cfg,
 )
 
@@ -124,8 +126,10 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
         }
         # T4 unified execution boundary: the stub goes through the SAME core
         # flow as the real runtime tools (L0/L4/L1-L6 + argument binding);
-        # it never calls the EffectService without authorization.
-        normalized, args_digest = _authorize_effect_core(ctx, tool_call_args)
+        # it never calls the EffectService without authorization. Credentials
+        # are extracted from the server-issued effect config, not included in
+        # the strict T4 business schema.
+        normalized, args_digest = _authorize_refund_effect_core(ctx, tool_call_args)
         ctx.event(
             "tool_started", step_id="E", runtime="langgraph",
             tool_name="execute_refund", tool_call_id=CALL_IDS["execute_refund"],
@@ -141,6 +145,15 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
             **normalized,
         }
         payload_hash = canonical_payload_hash(payload)
+        approval = _approval_grant_for_effect(
+            ctx,
+            svc_conn,
+            ctx.effective_principal,
+            approval_id=eff.get("approval_id"),
+            approval_token=eff.get("approval_token"),
+            operation_id=eff["operation_id"],
+            normalized_args=dict(normalized),
+        )
         simulated_result = {
             "refund_id": f"R-{normalized['booking_id']}", "executed": True,
             "amount": normalized["refund_amount"],
@@ -172,6 +185,7 @@ def _build_tools(ctx: T1RuntimeContext, eff: dict, svc_conn, service: EffectServ
             effect_executor=executor,
             crash_hook=crash_hook,
             operation_id=eff["operation_id"],
+            approval=approval,
         )
         outcome = "replayed" if effect.replayed else "created"
         ctx.event("effect_ledger_committed", step_id="E",
@@ -204,6 +218,10 @@ def main() -> int:
         crash_point=crash_point, attempt=int(cfg["attempt"]),
     )
     eff = dict(cfg["effect"])
+    # The controller passes the one-time bearer token through process-local
+    # memory (environment) rather than serializing it into config artifacts.
+    eff["approval_token"] = os.environ.pop(T2_APPROVAL_TOKEN_ENV, None)
+    ctx.effect_config = dict(eff)
     # Contract §5: EffectService owns an EXCLUSIVE connection, never ctx.conn.
     svc_conn = connect()
     # Context is set after SecurityContext construction below and before the
@@ -299,3 +317,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

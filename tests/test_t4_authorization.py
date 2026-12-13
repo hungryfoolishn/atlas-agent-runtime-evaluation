@@ -145,13 +145,15 @@ def test_registry_contains_exactly_four_contract_tools():
     assert d.resource_type == "booking"
     assert d.side_effect_class == "effect"
     assert d.required_role == "effect_operator"
-    assert d.approval_required is False
+    assert d.approval_required is True
     assert dict(d.schema) == {
         "booking_id": "str",
         "refund_amount": "float",
         "currency": "str",
         "reason": "str",
         "idempotency_key": "str",
+        "approval_id": "str",
+        "approval_token": "str",
     }
 
 
@@ -220,7 +222,7 @@ def test_normalize_rejects_client_security_and_extra_fields():
     base = _effect_args("tenant-x")
     for extra in (
         "tenant_id", "principal_id", "roles", "approved",
-        "approval_id", "approval_token", "authorization",
+        "authorization",
     ):
         with pytest.raises(AuthorizationError) as exc:
             normalize_tool_args("execute_refund", {**base, extra: "forged"})
@@ -294,14 +296,14 @@ def test_normalize_digest_is_canonical_and_order_stable():
 # approval layer + argument binding (pure)
 # ---------------------------------------------------------------------------
 
-def test_validate_approval_always_denies_l5():
+def test_client_approval_reference_never_elevates_l5():
     service = AuthorizationService(RunRegistry(None))
     ctx = _context("tenant-x", "run-x")
     for ref in (None, "tok", {"approved": True}, 12345):
         decision = service.validate_approval(ctx, ref)
         assert decision.allowed is False
         assert (decision.layer, decision.reason) == (
-            "L5", "approval_not_required_not_issued"
+            "L5", "approval_required"
         )
 
 
@@ -321,7 +323,7 @@ def test_argument_binding_detects_mismatch():
 # ---------------------------------------------------------------------------
 
 @pg_required
-def test_effect_allow_audited_with_args_digest():
+def test_effect_allow_is_gated_by_required_approval():
     from atlas_eval.pg import connect, ensure_harness_schema
 
     conn = connect()
@@ -334,25 +336,17 @@ def test_effect_allow_audited_with_args_digest():
         decision, definition, normalized, digest = service.authorize_tool_call(
             security, "execute_refund", _effect_args(tenant)
         )
-        assert decision.allowed is True
-        assert (decision.layer, decision.reason) == ("ok", None)
+        # T4 W1 + T5 core: L1-L6 may pass, but T4 never grants a required
+        # approval. Runtime W2 must validate the server-side approval binding.
+        assert decision.allowed is False
+        assert (decision.layer, decision.reason) == ("L5", "approval_required")
         assert decision.tool_id == "execute_refund"
         assert definition is TOOL_REGISTRY["execute_refund"]
         assert normalized["booking_id"] == "B-1"
         assert digest == normalize_tool_args(
             "execute_refund", _effect_args(tenant)
         )[1]
-        # Tenant-scoped audit verification of the ALLOW decision.
-        events = _audit_events(conn, tenant, "authorization_decision")
-        assert len(events) == 1
-        payload = events[0]
-        assert payload["tool_id"] == "execute_refund"
-        assert payload["action"] == "execute_refund"
-        assert payload["args_digest"] == digest
-        assert payload["decision"] == "ALLOW"
-        assert payload["run_id"] == run_id
-        # No security_rejected evidence for this tenant.
-        assert _audit_events(conn, tenant, "security_rejected") == []
+        assert _audit_events(conn, tenant, "authorization_decision") == []
     finally:
         _cleanup(conn, tenant)
 
@@ -513,12 +507,19 @@ def test_fail_closed_when_allow_audit_write_fails():
 
         registry.append_audit_event = _boom  # type: ignore[method-assign]
         service = AuthorizationService(registry)
+        tool_args = {
+            **_effect_args(tenant),
+            "approval_id": "approval-id-placeholder",
+            "approval_token": "approval-token-placeholder",
+        }
         decision, definition, normalized, digest = service.authorize_tool_call(
-            _context(tenant, run_id), "execute_refund", _effect_args(tenant)
+            _context(tenant, run_id), "execute_refund", tool_args
         )
         assert decision.allowed is False
+        # T5 W1 approval gate precedes the effect ALLOW audit; credentials in
+        # tool args never turn this into an authorization fact.
         assert (decision.layer, decision.reason) == (
-            "L7", "authorization_unavailable"
+            "L5", "approval_required"
         )
         # The decision carries full binding evidence for the caller, but it
         # is a DENY: nothing may execute.

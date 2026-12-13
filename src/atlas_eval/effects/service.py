@@ -7,6 +7,7 @@ Split from __init__ for readability; the public API remains
 from __future__ import annotations
 
 import functools
+import inspect
 import json
 import os
 import uuid
@@ -224,6 +225,18 @@ class EffectRejectedSignal(Exception):
 class EffectExecutionError(EffectError):
     """Executor raised an unexpected error; the row was moved to UNKNOWN
     and the original exception is available as __cause__."""
+
+
+class EffectAuthorizationError(EffectError):
+    """T5 approval enforcement refused the effect path (fail closed)."""
+
+
+class _FreshClaimLost(Exception):
+    """Internal marker for a fresh-claim race lost after approval consumption.
+
+    The surrounding phase transaction rolls back, so a consumed approval is
+    never left behind without its bound PENDING effect row.
+    """
 
 
 def _public_exit(fn):
@@ -514,14 +527,32 @@ class EffectService:
         crash_hook: CrashHook | None = None,
         operation_id: str | None = None,
         claim_ttl_seconds: float | None = None,
+        approval: Any | None = None,
     ) -> EffectResult:
-        """Execute or replay one business effect (frozen semantics)."""
+        """Execute or replay one business effect (frozen semantics).
+
+        ``approval`` is required for ``execute_refund`` and optional for
+        other actions. The accepted shapes are ``{"service": ApprovalService,
+        "grant": ApprovalExecutionGrant}`` or ``(ApprovalService, grant)``.
+        EffectService validates the grant against the exact effect binding,
+        consumes it inside the fresh-claim transaction, and revalidates the
+        CONSUMED binding for replay / live-PENDING / recovery paths.
+        """
         self._guard_exclusive_connection()
         tenant_id = self._tenant_of(principal)
         self._set_session_tenant(tenant_id)
         self._validate_ids(run_id=run_id, action=action, resource_id=resource_id)
         hash_ = canonical_payload_hash(payload)
         key = self._resolve_key(tenant_id, action, resource_id, idempotency_key)
+        args_digest = canonical_payload_hash({
+            k: v for k, v in payload.items() if k != "tenant_id"
+        }) if action == "execute_refund" else None
+        if action == "execute_refund":
+            self._require_approval_binding(
+                approval, tenant_id=tenant_id, action=action,
+                resource_id=resource_id, payload_hash=hash_,
+                args_digest=args_digest, operation_id=operation_id,
+            )
         if effect_executor is None:
             raise EffectProtocolError("effect_executor is required")
         hook = self._resolve_crash_hook(crash_hook)
@@ -549,12 +580,18 @@ class EffectService:
                     tenant_id=tenant_id, run_id=run_id, operation_id=operation_id,
                     key=key, action=action, resource_id=resource_id,
                     payload_hash=hash_, ttl_seconds=ttl,
+                    approval=approval,
                 )
                 if row is not None:
                     break
                 continue  # lost the fresh-claim race; re-read
             if row["status"] in (EffectStatus.COMMITTED, EffectStatus.REJECTED):
                 self._assert_binding(row, action, hash_, resource_id)
+                if action == "execute_refund":
+                    self._validate_consumed_approval(
+                        approval, principal, tenant_id, row,
+                        payload_hash=hash_, args_digest=args_digest,
+                    )
                 self._run_phase(lambda: self._audit(
                     "effect_replayed",
                     tenant_id=tenant_id, run_id=row["run_id"], effect_id=row["effect_id"],
@@ -568,6 +605,11 @@ class EffectService:
                     fencing_token=row["claim_epoch"],
                 )
             if row["status"] == EffectStatus.UNKNOWN:
+                if action == "execute_refund":
+                    self._validate_consumed_approval(
+                        approval, principal, tenant_id, row,
+                        payload_hash=hash_, args_digest=args_digest,
+                    )
                 self._run_phase(lambda: self._audit(
                     "effect_unknown",
                     tenant_id=tenant_id, run_id=row["run_id"], effect_id=row["effect_id"],
@@ -579,6 +621,11 @@ class EffectService:
                     f"effect {row['effect_id']} is UNKNOWN; reconciliation required"
                 )
             # PENDING: observable while the claim is live; steal once expired.
+            if action == "execute_refund":
+                self._validate_consumed_approval(
+                    approval, principal, tenant_id, row,
+                    payload_hash=hash_, args_digest=args_digest,
+                )
             if self._claim_is_live(row):
                 return EffectResult(
                     effect_id=row["effect_id"], status=EffectStatus.PENDING,
@@ -754,6 +801,253 @@ class EffectService:
 
 
     # ------------------------------------------------------------------
+    # T5 approval enforcement helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _approval_parts(approval: Any) -> tuple[Any, Any, dict | None]:
+        """Return ``(service, grant, execution)`` for an approval handle.
+
+        ``execution`` is the server-built credential/binding material needed by
+        W1's transaction-internal API. A bare ``(service, grant)`` tuple is
+        accepted for API compatibility but cannot consume W1's typed contract,
+        so it fails closed before a fresh claim.
+        """
+        if approval is None:
+            return None, None, None
+        execution = None
+        if isinstance(approval, tuple) and len(approval) == 2:
+            service, grant = approval
+        elif isinstance(approval, tuple) and len(approval) == 3:
+            service, grant, execution = approval
+        elif isinstance(approval, dict):
+            service = approval.get("service") or approval.get("approval_service")
+            grant = approval.get("grant") or approval.get("approval_grant")
+            execution = approval.get("execution")
+        else:
+            service = getattr(approval, "service", None)
+            grant = getattr(approval, "grant", None)
+            execution = getattr(approval, "execution", None)
+        if service is None or grant is None:
+            raise EffectAuthorizationError("invalid_approval_handle")
+        return service, grant, execution
+
+    @staticmethod
+    def _grant_field(grant: Any, name: str) -> Any:
+        if isinstance(grant, dict):
+            return grant.get(name)
+        return getattr(grant, name, None)
+
+    def _approval_service_for_transaction(self, service: Any) -> Any:
+        """Return a transaction-internal approval object on this connection.
+
+        W1 exposes either ``ApprovalService.consume_for_effect`` or the
+        equivalent transaction-internal ``ApprovalLedger``. Both share the
+        EffectService's exclusive connection; no other object is trusted.
+        """
+        if service is None:
+            raise EffectAuthorizationError("approval_service_missing")
+        conn = getattr(service, "conn", None)
+        if conn is not self.conn:
+            raise EffectAuthorizationError(
+                "approval_service_connection_mismatch"
+            )
+        if callable(getattr(service, "consume_for_effect", None)):
+            return service
+        try:
+            from ..approval import ApprovalLedger
+        except ImportError as exc:
+            raise EffectAuthorizationError(
+                "approval_service_unavailable"
+            ) from exc
+        transactional = ApprovalLedger(conn)
+        if not callable(getattr(transactional, "consume_for_effect", None)):
+            raise EffectAuthorizationError("approval_service_not_w1_contract")
+        return transactional
+
+    def _require_approval_binding(
+        self,
+        approval: Any,
+        *,
+        tenant_id: str,
+        action: str,
+        resource_id: str,
+        payload_hash: str,
+        args_digest: str | None,
+        operation_id: str | None,
+    ) -> tuple[Any, Any]:
+        """Validate the static grant/effect binding before touching the ledger."""
+        service, grant, _execution = self._approval_parts(approval)
+        if service is None or grant is None:
+            self._run_phase(lambda: self._audit(
+                "approval_validation_failed",
+                tenant_id=tenant_id, action=action, resource_id=resource_id,
+                payload_hash=payload_hash, args_digest=args_digest,
+                operation_id=operation_id, reason="approval_required",
+            ))
+            raise EffectAuthorizationError("approval_required")
+
+        def _field(name: str) -> Any:
+            return self._grant_field(grant, name)
+
+        expected = {
+            "tenant_id": tenant_id,
+            "operation_id": operation_id,
+            "action_type": action,
+            "resource_type": "booking",
+            "resource_id": resource_id,
+            "payload_hash": payload_hash,
+            "args_digest": args_digest,
+        }
+        mismatched = {
+            name: {"expected": expected[name], "actual": _field(name)}
+            for name, expected_value in expected.items()
+            if _field(name) != expected_value
+        }
+        if mismatched or not _field("approval_id"):
+            self._run_phase(lambda: self._audit(
+                "approval_validation_failed",
+                tenant_id=tenant_id, approval_id=_field("approval_id"),
+                action=action, resource_id=resource_id,
+                payload_hash=payload_hash, args_digest=args_digest,
+                operation_id=operation_id, reason="approval_binding_mismatch",
+            ))
+            raise EffectAuthorizationError("approval_binding_mismatch")
+        self._approval_service_for_transaction(service)
+        return service, grant
+
+    def _validate_consumed_approval(
+        self,
+        approval: Any,
+        principal: Any,
+        tenant_id: str,
+        row: dict,
+        *,
+        payload_hash: str,
+        args_digest: str | None,
+    ) -> None:
+        """Replay/recovery gate: revalidate token and exact consumed binding.
+
+        W1 rechecks the token digest, approval state, requester, operation,
+        payload/args hashes, and the consumed effect ID. EffectService then
+        rechecks the returned grant against the authoritative effect row.
+        """
+        service, grant, execution = self._approval_parts(approval)
+        if service is None or grant is None:
+            self._audit_consumed_refusal(
+                tenant_id=tenant_id, row=row, approval_id=None,
+                reason="approval_required",
+            )
+            raise EffectAuthorizationError("approval_required")
+        approval_id = self._grant_field(grant, "approval_id")
+        if not approval_id:
+            self._audit_consumed_refusal(
+                tenant_id=tenant_id, row=row, approval_id=None,
+                reason="approval_binding_mismatch",
+            )
+            raise EffectAuthorizationError("approval_binding_mismatch")
+        self._approval_service_for_transaction(service)
+        if not callable(getattr(service, "validate_execution", None)):
+            self._audit_consumed_refusal(
+                tenant_id=tenant_id, row=row, approval_id=approval_id,
+                reason="approval_service_not_w1_contract",
+            )
+            raise EffectAuthorizationError("approval_service_not_w1_contract")
+        if execution is None:
+            self._audit_consumed_refusal(
+                tenant_id=tenant_id, row=row, approval_id=approval_id,
+                reason="approval_execution_binding_missing",
+            )
+            raise EffectAuthorizationError(
+                "approval_execution_binding_missing"
+            )
+        try:
+            validated = service.validate_execution(
+                security=principal,
+                approval_id=approval_id,
+                approval_token=execution["approval_token"],
+                action_type=row["action"],
+                resource_type="booking",
+                resource_id=row["resource_id"],
+                operation_id=row["operation_id"],
+                idempotency_key=self._grant_field(grant, "idempotency_key"),
+                canonical_args=execution["canonical_args"],
+                expected_effect_id=row["effect_id"],
+            )
+        except Exception as exc:
+            reason = getattr(exc, "code", "approval_validation_unavailable")
+            self._audit_consumed_refusal(
+                tenant_id=tenant_id, row=row, approval_id=approval_id,
+                reason=reason,
+            )
+            if exc.__class__.__name__ == "ApprovalError":
+                raise
+            raise EffectAuthorizationError(
+                "approval_validation_unavailable"
+            ) from exc
+
+        expected = {
+            "tenant_id": tenant_id,
+            "action_type": row["action"],
+            "resource_type": "booking",
+            "resource_id": row["resource_id"],
+            "operation_id": row["operation_id"],
+            "payload_hash": row["payload_hash"],
+            "args_digest": args_digest,
+            "effect_id": row["effect_id"],
+        }
+        mismatched = {
+            name: {"expected": expected[name],
+                   "actual": self._grant_field(validated, name)}
+            for name, expected_value in expected.items()
+            if self._grant_field(validated, name) != expected_value
+        }
+        if mismatched:
+            self._audit_consumed_refusal(
+                tenant_id=tenant_id, row=row, approval_id=approval_id,
+                reason="approval_binding_mismatch",
+            )
+            raise EffectAuthorizationError("approval_binding_mismatch")
+
+    def _audit_consumed_refusal(
+        self, *, tenant_id: str, row: dict, approval_id: Any, reason: str
+    ) -> None:
+        self._run_phase(lambda: self._audit(
+            "approval_validation_failed",
+            tenant_id=tenant_id, run_id=row.get("run_id"),
+            effect_id=row.get("effect_id"),
+            operation_id=row.get("operation_id"),
+            idempotency_key=row.get("idempotency_key"),
+            action=row.get("action"), resource_id=row.get("resource_id"),
+            payload_hash=row.get("payload_hash"),
+            approval_id=approval_id, reason=reason,
+        ))
+
+    def _consume_approval_for_fresh_claim(
+        self, service: Any, grant: Any, execution: dict | None, *,
+        tenant_id: str, effect_id: str, action: str, resource_id: str,
+        operation_id: str | None,
+    ) -> None:
+        """Call W1's transaction-internal consumption hook, never swallow."""
+        transactional = self._approval_service_for_transaction(service)
+        if execution is None:
+            raise EffectAuthorizationError(
+                "approval_execution_binding_missing"
+            )
+        transactional.consume_for_effect(
+            security=execution["security"],
+            approval_id=self._grant_field(grant, "approval_id"),
+            approval_token=execution["approval_token"],
+            effect_id=effect_id,
+            action_type=action,
+            resource_type="booking",
+            resource_id=resource_id,
+            operation_id=operation_id,
+            idempotency_key=execution["idempotency_key"],
+            canonical_args=execution["canonical_args"],
+        )
+
+    # ------------------------------------------------------------------
     # claim + execution internals
     # ------------------------------------------------------------------
 
@@ -761,27 +1055,68 @@ class EffectService:
         self, *, tenant_id: str, run_id: str, operation_id: str | None,
         key: str, action: str, resource_id: str, payload_hash: str,
         ttl_seconds: float,
+        approval: Any | None = None,
     ) -> dict | None:
         effect_id = f"fx-{uuid.uuid4().hex[:16]}"
         owner_token = uuid.uuid4().hex
 
         def _statements() -> bool:
-            inserted = self.ledger.insert_pending(
-                effect_id=effect_id, tenant_id=tenant_id, run_id=run_id,
-                operation_id=operation_id, idempotency_key=key, action=action,
-                resource_id=resource_id, payload_hash=payload_hash,
-                owner_token=owner_token, ttl_seconds=ttl_seconds,
-            )
-            if inserted:
+            # Approval consumption and the PENDING effect insert must commit
+            # or roll back together.  The transaction also leaves the
+            # connection usable for durable refusal evidence on failure.
+            with self.conn.transaction():
+                if approval is not None:
+                    approval_service, approval_grant, approval_execution = \
+                        self._approval_parts(approval)
+                    self._consume_approval_for_fresh_claim(
+                        approval_service, approval_grant, approval_execution,
+                        tenant_id=tenant_id, effect_id=effect_id,
+                        action=action, resource_id=resource_id,
+                        operation_id=operation_id,
+                    )
+                inserted = self.ledger.insert_pending(
+                    effect_id=effect_id, tenant_id=tenant_id, run_id=run_id,
+                    operation_id=operation_id, idempotency_key=key,
+                    action=action, resource_id=resource_id,
+                    payload_hash=payload_hash, owner_token=owner_token,
+                    ttl_seconds=ttl_seconds,
+                )
+                if not inserted:
+                    # Lost the fresh-claim race after consuming the approval.
+                    # The transaction rolls both back, restoring APPROVED
+                    # before the race is retried.
+                    raise _FreshClaimLost()
                 self._audit(
                     "effect_created",
                     tenant_id=tenant_id, run_id=run_id, effect_id=effect_id,
-                    idempotency_key=key, action=action, resource_id=resource_id,
-                    payload_hash=payload_hash, owner_token=owner_token, claim_epoch=1,
+                    idempotency_key=key, action=action,
+                    resource_id=resource_id, payload_hash=payload_hash,
+                    owner_token=owner_token, claim_epoch=1,
                 )
-            return inserted
+            return True
 
-        inserted = self._run_phase(_statements)
+        try:
+            inserted = self._run_phase(_statements)
+        except _FreshClaimLost:
+            return None
+        except Exception as exc:
+            reason = getattr(exc, "code", "approval_consumption_failed")
+            approval_parts = (
+                self._approval_parts(approval) if approval is not None else (None, None, None)
+            )
+            self._run_phase(lambda: self._audit(
+                "approval_validation_failed",
+                tenant_id=tenant_id, effect_id=effect_id,
+                operation_id=operation_id, action=action,
+                resource_id=resource_id,
+                approval_id=self._grant_field(approval_parts[1], "approval_id"),
+                reason=reason,
+            ))
+            if exc.__class__.__name__ == "ApprovalError":
+                raise
+            raise EffectAuthorizationError(
+                "approval_consumption_failed"
+            ) from exc
         if not inserted:
             return None
         return self.ledger.find_full(tenant_id, key)

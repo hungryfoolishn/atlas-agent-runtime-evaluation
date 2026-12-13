@@ -38,6 +38,7 @@ from atlas_eval.adapters.agno_tenant_db import (
     TenantAwarePostgresDb,
     build_tenant_aware_postgres_db,
 )
+from atlas_eval.approval import ApprovalService
 from atlas_eval.effects.service import EffectService
 from atlas_eval.effects.canonical import canonical_payload_hash
 from atlas_eval.pg import connect, ensure_harness_schema, reset_tenant_context, set_tenant_context
@@ -131,6 +132,62 @@ def _controller_security(registry, run_id, tenant_id):
     )
 
 
+def _direct_approval(conn, security, args):
+    """Create a real approved T5 grant bound to exact business arguments."""
+    canonical_args = {
+        key: args[key]
+        for key in (
+            "booking_id", "refund_amount", "currency", "reason",
+            "idempotency_key",
+        )
+    }
+    operation_id = (
+        f"{security.request_id}:execute_refund:{args['booking_id']}"
+    )
+    approver = SecurityContext(
+        tenant_id=security.tenant_id,
+        principal_id=f"{security.principal_id}-approver",
+        principal_type="controller",
+        roles=("approval_admin",),
+        request_id=f"{security.request_id}-approver",
+        authentication="harness_server_issued",
+    )
+    service = ApprovalService(conn)
+    record, token = service.create_request(
+        security,
+        action_type="execute_refund",
+        resource_type="booking",
+        resource_id=args["booking_id"],
+        operation_id=operation_id,
+        idempotency_key=args["idempotency_key"],
+        canonical_args=canonical_args,
+    )
+    service.approve_request(
+        approver, record.approval_id, "legacy T3 regression approval"
+    )
+    conn.commit()
+    grant = service.validate_execution(
+        security,
+        approval_id=record.approval_id,
+        approval_token=token,
+        action_type="execute_refund",
+        resource_type="booking",
+        resource_id=args["booking_id"],
+        operation_id=operation_id,
+        idempotency_key=args["idempotency_key"],
+        canonical_args=canonical_args,
+    )
+    execution = {
+        "security": security,
+        "approval_id": record.approval_id,
+        "approval_token": token,
+        "operation_id": operation_id,
+        "idempotency_key": args["idempotency_key"],
+        "canonical_args": dict(canonical_args),
+    }
+    return {"service": service, "grant": grant, "execution": execution}
+
+
 def _cleanup(conn, tenants_runs):
     cur = conn.cursor()
     for tenant, run_ids in tenants_runs:
@@ -157,6 +214,10 @@ def _cleanup(conn, tenants_runs):
         )
         cur.execute(
             "DELETE FROM atlas_eval.effect_ledger WHERE tenant_id=%s", (tenant,)
+        )
+        cur.execute(
+            "DELETE FROM atlas_eval.approval_requests WHERE tenant_id=%s",
+            (tenant,),
         )
         cur.execute(
             "DELETE FROM atlas_eval.audit_events WHERE tenant_id=%s "
@@ -696,6 +757,7 @@ def test_t3_d_same_key_cross_tenant_effects_are_independent():
             }
             svc_conn = connect()
             service = EffectService(svc_conn)
+            approval = _direct_approval(svc_conn, security, payload)
             effect = service.execute_effect(
                 principal=security,
                 run_id=values["run_id"],
@@ -703,9 +765,11 @@ def test_t3_d_same_key_cross_tenant_effects_are_independent():
                 resource_id=booking_id,
                 payload=payload,
                 idempotency_key=effect_key,
+                operation_id=f"{values['run_id']}:execute_refund:{booking_id}",
                 effect_executor=lambda payload, ctx: {
                     "refund_id": f"R-{values['tenant_id']}", "executed": True
                 },
+                approval=approval,
             )
             svc_conn.commit()
             service.close()
@@ -739,6 +803,7 @@ def test_t3_f_effect_lookup_and_transition_are_tenant_scoped():
         }
         svc_conn = connect()
         service = EffectService(svc_conn)
+        approval = _direct_approval(svc_conn, beta["security"], beta_payload)
         effect = service.execute_effect(
             principal=beta["security"],
             run_id=beta["run_id"],
@@ -746,7 +811,9 @@ def test_t3_f_effect_lookup_and_transition_are_tenant_scoped():
             resource_id=booking_id,
             payload=beta_payload,
             idempotency_key=beta_key,
+            operation_id=f"{beta['run_id']}:execute_refund:{booking_id}",
             effect_executor=lambda payload, ctx: {"refund_id": "R-T3F", "executed": True},
+            approval=approval,
         )
         svc_conn.commit()
         service.close()

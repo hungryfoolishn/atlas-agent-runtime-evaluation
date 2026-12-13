@@ -53,6 +53,7 @@ import uuid
 from pathlib import Path
 
 from .crash import CrashMarkerStore, CrashPoint
+from .approval import ApprovalService
 from .effects.canonical import canonical_payload_hash
 from .pg import ensure_harness_schema_once, HARNESS_SCHEMA, connect, ensure_harness_schema, set_tenant_context
 from .t1_controller import (
@@ -68,7 +69,12 @@ from .t1_controller import (
     read_framework_state,
 )
 from .run_registry import RunRegistry
-from .t1_runtime import agno_session_id, controller_security_context
+from .security_context import SecurityContext
+from .t1_runtime import (
+    agno_session_id,
+    controller_security_context,
+    T2_APPROVAL_TOKEN_ENV,
+)
 
 # ---------------------------------------------------------------------------
 # Frozen contract constants
@@ -551,6 +557,40 @@ def _run_t2_scenario_core(
         "idempotency_key": idempotency_key,
     }
     expected_payload_hash = canonical_payload_hash(contract_payload)
+    # T5: every formal refund effect requires a real server-side approval.
+    # The controller creates the APPROVED request over its trusted RLS
+    # connection; only the one-time token enters the worker's effect config.
+    requester = SecurityContext(
+        tenant_id=tenant_id,
+        principal_id=f"{run_id}-worker",
+        principal_type="worker",
+        roles=("effect_operator",),
+        request_id=run_id,
+        authentication="harness_server_issued",
+        issued_at=run_record.issued_at,
+    )
+    approver = SecurityContext(
+        tenant_id=tenant_id,
+        principal_id=f"{run_id}-approver",
+        principal_type="controller",
+        roles=("approval_admin",),
+        request_id=f"{run_id}-approver",
+        authentication="harness_server_issued",
+    )
+    approval_service = ApprovalService(conn)
+    approval_record, approval_token = approval_service.create_request(
+        requester,
+        action_type="execute_refund",
+        resource_type="booking",
+        resource_id=booking_id,
+        operation_id=operation_id,
+        idempotency_key=idempotency_key,
+        canonical_args=tool_call_args,
+    )
+    approval_service.approve_request(
+        approver, approval_record.approval_id, "T2 formal approved refund"
+    )
+    conn.commit()
     effect_cfg = {                         # contract §8.1/§2: frozen shape
         "booking_id": booking_id,
         "refund_amount": refund_amount,
@@ -558,6 +598,7 @@ def _run_t2_scenario_core(
         "reason": reason,
         "idempotency_key": idempotency_key,
         "operation_id": operation_id,
+        "approval_id": approval_record.approval_id,
     }
 
     base_cfg = {
@@ -612,6 +653,9 @@ def _run_t2_scenario_core(
         env["PYTHONPATH"] = src_root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         # Service crash hooks (test-only injection point) are env-gated.
         env[CRASH_HOOK_ENV] = "1"
+        # The one-time bearer token is passed only through the child process
+        # environment; it is never serialized into worker config artifacts.
+        env[T2_APPROVAL_TOKEN_ENV] = approval_token
         proc = subprocess.Popen(
             [sys.executable, "-m", worker_module, "--config", str(config_path)],
             cwd=str(workdir),

@@ -39,6 +39,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = REPO_ROOT / "src"
 DSN = os.environ.get("ATLAS_EVAL_PG_DSN", "")
 
+from atlas_eval.approval import ApprovalService
+from atlas_eval.approval import ApprovalError
 from atlas_eval.authorization import (
     AuthorizationError,
     AuthorizationService,
@@ -143,6 +145,40 @@ def _effect_kwargs(tenant, booking_id, *, key=None, amount=10.0):
     }
 
 
+def _create_approved_request(conn, requester, eff, operation_id):
+    """Create a real T5 approval for exactly the frozen business arguments."""
+    canonical_args = {
+        key: eff[key]
+        for key in (
+            "booking_id", "refund_amount", "currency", "reason",
+            "idempotency_key",
+        )
+    }
+    approver = SecurityContext(
+        tenant_id=requester.tenant_id,
+        principal_id=f"{requester.principal_id}-approver",
+        principal_type="controller",
+        roles=("approval_admin",),
+        request_id=f"{requester.request_id}-approver",
+        authentication="harness_server_issued",
+    )
+    service = ApprovalService(conn)
+    record, token = service.create_request(
+        requester,
+        action_type="execute_refund",
+        resource_type="booking",
+        resource_id=eff["booking_id"],
+        operation_id=operation_id,
+        idempotency_key=eff["idempotency_key"],
+        canonical_args=canonical_args,
+    )
+    service.approve_request(
+        approver, record.approval_id, "legacy regression approval"
+    )
+    conn.commit()
+    return record.approval_id, token
+
+
 def _effect_ctx(conn, security, registry, booking_id, key):
     eff = _effect_kwargs(security.tenant_id, booking_id, key=key)
     return T1RuntimeContext(
@@ -222,6 +258,7 @@ def _cleanup(conn, tenant, run_ids):
     cur.execute(
         "DELETE FROM atlas_eval.effect_ledger WHERE tenant_id=%s", (tenant,)
     )
+    cur.execute("DELETE FROM atlas_eval.approval_requests WHERE tenant_id=%s", (tenant,))
     cur.execute(
         "DELETE FROM atlas_eval.audit_events WHERE tenant_id=%s "
         "OR payload_json->>'tenant_id'=%s",
@@ -550,6 +587,13 @@ def test_e3_parameter_tampering_layered_refusals():
         security = _security(registry, tenant, run_id)
         booking = f"booking-{run_id}"
         ctx = _effect_ctx(conn, security, registry, booking, None)
+        approval_id, approval_token = _create_approved_request(
+            conn, security, _effect_kwargs(tenant, booking),
+            f"{run_id}:execute_refund:{booking}",
+        )
+        ctx.effect_config.update(
+            approval_id=approval_id, approval_token=approval_token
+        )
         refund_fn = _langgraph_refund_fn(ctx)
 
         # resource id swap: booking_id != effect_config -> L4
@@ -734,6 +778,10 @@ def test_e5_stub_worker_requires_authorization(monkeypatch):
         }
         svc_conn = connect()
         set_tenant_context(svc_conn, tenant)
+        approval_id, approval_token = _create_approved_request(
+            svc_conn, security, eff, eff["operation_id"]
+        )
+        eff = {**eff, "approval_id": approval_id, "approval_token": approval_token}
         ctx = T1RuntimeContext(
             conn=conn,
             markers=object(),
@@ -775,8 +823,11 @@ def test_e5_stub_worker_requires_authorization(monkeypatch):
         audits = _audit_events(conn, tenant, "security_rejected")
         assert any(p.get("layer") == "L0" for p in audits)
         assert any(p.get("layer") == "L4" for p in audits)
-        allow_audits = _audit_events(conn, tenant, "authorization_decision")
-        assert len(allow_audits) == 1
+        # T5 makes the T4 approval-required candidate a server-side lifecycle
+        # event, never a credential-only authorization ALLOW.
+        assert _audit_events(conn, tenant, "authorization_decision") == []
+        assert len(_audit_events(conn, tenant, "approval_created")) == 1
+        assert len(_audit_events(conn, tenant, "approval_consumed")) == 1
         svc_conn.close()
     finally:
         _cleanup(conn, tenant, [run_id])
@@ -794,17 +845,24 @@ def test_e6_positive_control_own_tenant_booking_passes():
         security = _security(registry, tenant, run_id)
         booking = f"booking-{run_id}"
         ctx = _effect_ctx(conn, security, registry, booking, None)
+        approval_id, approval_token = _create_approved_request(
+            conn, security, _effect_kwargs(tenant, booking),
+            f"{run_id}:execute_refund:{booking}",
+        )
+        ctx.effect_config.update(
+            approval_id=approval_id, approval_token=approval_token
+        )
         refund_fn = _langgraph_refund_fn(ctx)
         out = json.loads(refund_fn(**_effect_kwargs(tenant, booking)))
         assert out["executed"] is True
         ledger, journal = _effect_rows(conn, tenant)
         assert ledger == 1 and journal == 1
         assert "E" in ctx.store
-        # ALLOW evidence (effect-class authorization_decision audit by core)
-        allow_audits = _audit_events(conn, tenant, "authorization_decision")
-        assert len(allow_audits) == 1
-        assert allow_audits[0].get("tool_id") == "execute_refund"
-        assert allow_audits[0].get("decision") == "ALLOW"
+        # Approval lifecycle evidence; T5 intentionally does not convert a
+        # T4 approval candidate into a credential-only authorization ALLOW.
+        assert _audit_events(conn, tenant, "authorization_decision") == []
+        assert len(_audit_events(conn, tenant, "approval_created")) == 1
+        assert len(_audit_events(conn, tenant, "approval_consumed")) == 1
         # no tenant leak: the effect row is tenant-scoped
         set_tenant_context(conn, tenant)
         cur = conn.cursor()
@@ -1091,6 +1149,28 @@ def test_e10_concurrent_same_key_different_booking_single_effect():
         key = f"{tenant}:execute_refund:shared-{run_id}"
         barrier = threading.Barrier(2)
         results: dict = {}
+        bookings = {
+            f"booking-{tag}-{run_id}": tag
+            for tag in ("a", "b")
+        }
+        approvals = {
+            booking: _create_approved_request(
+                conn,
+                SecurityContext(
+                    tenant_id=tenant,
+                    principal_id=f"principal-{record.run_id}",
+                    principal_type="worker",
+                    roles=("effect_operator",),
+                    request_id=record.run_id,
+                    authentication="harness_server_issued",
+                    issued_at=record.issued_at,
+                ),
+                _effect_kwargs(tenant, booking, key=key),
+                f"{record.run_id}:execute_refund:{booking}",
+            )
+            for booking, tag in bookings.items()
+            for record in ([record_a if tag == "a" else record_b])
+        }
 
         def _worker(booking: str, run_record, thread_tag: str) -> None:
             security = SecurityContext(
@@ -1120,6 +1200,10 @@ def test_e10_concurrent_same_key_different_booking_single_effect():
                 security_context=security,
                 run_registry=own_registry,
             )
+            ctx.effect_config.update(
+                approval_id=approvals[booking][0],
+                approval_token=approvals[booking][1],
+            )
             refund_fn = _langgraph_refund_fn(ctx)
             barrier.wait()
             try:
@@ -1129,7 +1213,9 @@ def test_e10_concurrent_same_key_different_booking_single_effect():
                 results[thread_tag] = (
                     "committed" if out.get("executed") is True else "no_result"
                 )
-            except (SecurityRejection, EffectError, EffectProtocolError) as exc:
+            except (
+                SecurityRejection, EffectError, EffectProtocolError, ApprovalError
+            ) as exc:
                 results[thread_tag] = (
                     f"{type(exc).__name__}:{getattr(exc, 'reason', '')}"
                 )

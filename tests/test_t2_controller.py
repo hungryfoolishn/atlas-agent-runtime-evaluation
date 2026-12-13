@@ -546,9 +546,12 @@ def test_t2_formal_entry_contract_gates(tmp_path):
         tmp_path / "runtime_integration" / "deepagents_langgraph" / "t2b" / r.data["run_id"]
     )
     cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+    # T5 boundary: the approval_id is non-secret; the one-time token is
+    # process-local and must never be serialized into persisted config.
     assert set(cfg["effect"]) == {
         "booking_id", "refund_amount", "currency", "reason",
-        "idempotency_key", "operation_id",
+        "idempotency_key", "operation_id", "approval_id",
     }
+    assert "approval_token" not in (run_dir / "config.json").read_text(encoding="utf-8")
     assert cfg["run_id"].startswith("t2run-")  # contract §6
     _assert_window_pass(r, run_dir)
