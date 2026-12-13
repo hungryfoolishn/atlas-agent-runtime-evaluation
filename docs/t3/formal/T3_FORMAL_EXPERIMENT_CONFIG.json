@@ -2,13 +2,13 @@
   "agno_session_id_rule": "t2-{run_id}",
   "allow_scripted_model": true,
   "app_role": "atlas_eval",
-  "batch_id": "t3formal-20261213-a3",
+  "batch_id": "t3formal-20261213-a4",
   "branch": "codex/t1-t6-evaluation-harness",
   "config_version": "T3-FORMAL-CONFIG-V1",
   "dependency_fingerprint": "ab2136a65c1be8f44c7c2185",
   "execution_parameters": {
     "concurrency_workers": 2,
-    "evidence_root": "artifacts/t3/formal/t3formal-20261213-a3",
+    "evidence_root": "artifacts/t3/formal/t3formal-20261213-a4",
     "formal_runs_per_framework": 20,
     "recovery": "real OS kill + worker 2 via run_t2_formal_scenario",
     "smoke_runs_per_framework": 1,
@@ -18,7 +18,7 @@
     "deepagents_langgraph",
     "agno"
   ],
-  "git_sha": "bdf252320f74a68027506fa6f927abfa72ef3d17",
+  "git_sha": "f42fdb420ef78349474e1f663c6a5acb29afccaf",
   "installed_versions": {
     "agno": "3.3.2",
     "deepagents": "0.7.47",
@@ -33,11 +33,15 @@
   "invalidated_prior_batches": [
     {
       "batch_id": "t3formal-20261213-a1",
-      "reason": "smoke counted descriptive concurrent_mode=false as failed assertion; no security assertion failed"
+      "reason": "smoke counted descriptive concurrent_mode as failed assertion; no security failure"
     },
     {
       "batch_id": "t3formal-20261213-a2",
-      "reason": "T3-G tenant/evidence fixture reuse across attempts caused 2 INVALID recovery records; fixed by unique per-invocation fixtures"
+      "reason": "T3-G fixture reuse across attempts caused 2 INVALID records"
+    },
+    {
+      "batch_id": "t3formal-20261213-a3",
+      "reason": "T3-G evidence path exceeded Windows MAX_PATH and caused 2 INVALID records"
     }
   ],
   "migration_fingerprint": "75b885a0408456eb41dffe7f",
@@ -50,7 +54,7 @@
   "random_seed": null,
   "real_llm": false,
   "rls_required": true,
-  "run_id_rule": "t3run-{framework}-{batch}-{attempt}-{alpha|beta}-{random8}",
+  "run_id_rule": "t3run-{framework}-{batch}-{attempt}-{alpha|beta}-{random}",
   "scenario_matrix_version": "W4 \u00a74 T3-A..T3-L",
   "scenario_plan": {
     "agno": [
@@ -99,7 +103,7 @@
     ]
   },
   "scripted_model_version": "t3_formal._formal_scripted_model/v1 + t1_runtime.build_agno_scripted_model/v1",
-  "tenant_fixture_rule": "t3-{framework}-{alpha|beta}-{batch}-{attempt}-{random8}",
+  "tenant_fixture_rule": "t3-{framework}-{alpha|beta}-{batch}-{attempt}-{random}",
   "thread_id_rule": "t1-{run_id}",
   "total_planned_runs": 40
 }

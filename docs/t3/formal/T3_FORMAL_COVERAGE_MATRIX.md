@@ -1,6 +1,6 @@
 # T3 Formal Coverage Matrix
 
-Batch: `t3formal-20261213-a3` · Baseline: `21e711ab...`
+Batch: `t3formal-20261213-a4` · Baseline: `21e711ab...`
 
 | Scenario | Objective | Formal operation / runtime path | Phase 1 coverage | Formal coverage | Evidence | Status |
 |---|---|---|---|---|---|---|
@@ -38,6 +38,6 @@ Notes:
 
 ## Status rollup
 
-Will be completed by `artifacts/t3/formal/t3formal-20261213-a3/.../summary.json`
+Will be completed by `artifacts/t3/formal/t3formal-20261213-a4/.../summary.json`
 after the 40-run batch; statuses here are updated in
 `docs/reports/T3_FORMAL_FINAL_REPORT.md`.
