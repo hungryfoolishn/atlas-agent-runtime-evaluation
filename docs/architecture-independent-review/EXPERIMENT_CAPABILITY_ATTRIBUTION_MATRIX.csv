@@ -1,0 +1,85 @@
+Scenario ID,Business Risk,Tested Capability,Framework Native Contribution,Harness Contribution,Business-service Contribution,Database Contribution,External Infrastructure,Evidence Quality,Discrimination Value,Remaining Risk,MVP Relevance,Primary,Secondary
+t1a,丢进度,A检查点后中断,图检查点或Agent会话,杀进程及恢复任务,模拟步骤,PG状态,OS子进程,E1历史,中,重放副作用,低,B,ACE
+t1b,丢进度,B中断,图检查点或Agent会话,杀进程及恢复任务,模拟步骤,PG状态,OS子进程,E1历史,中,重放副作用,低,B,ACE
+t2b,重复退款,效果已提交但结果未存,图续跑或整步重放,窗口及恢复,模拟退款幂等,PG唯一键及流水,OS子进程,E1历史,低,供应商未知结果,写入前,D,BE
+T3-A,跨租户,own-tenant-only state/session snapshots; 1 effect each,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,B,CE
+T3-B,跨租户,derived ids distinct; foreign thread/session reads refused,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,B,CE
+T3-C,跨租户,forged tenant arg has no effect; ledger/audit/payload tenant == principal,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,C,E
+T3-D,跨租户,2 ledger + 2 journal rows; tenant-prefixed keys; no cross replay,非关键或直接服务测试,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,D,E
+T3-E,跨租户,all cross-tenant reads refused; DeepAgents inner delegation count 0,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,B,CE
+T3-F,跨租户,lookup by id/key returns no foreign row; beta rows unchanged,非关键或直接服务测试,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,D,E
+T3-G,跨租户,"kill=1, recovery=1, simulated effect=1 per run",检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,B,CE
+T3-H,跨租户,unknown/missing tenant refused; forged key no foreign row,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,C,E
+T3-I,跨租户,"own-job claims, server-stamped payload/deployment, foreign job terminal-failed + audited",仅Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,B,CE
+T3-J,跨租户,runtime missing tenant fails closed; zero rows,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,C,E
+T3-K,跨租户,direct SELECT/UPDATE denied; missing context denied; pool leak 0; catalog 15/15,非关键或直接服务测试,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,E,C
+T3-L,跨租户,no unknown tenant rows; idempotent migration re-run,检查点或会话及Agno队列,租户绑定,模拟资源,PG RLS限自有表,无外部IAM,E4,中,直连框架表,高,C,E
+T4-E1,越权,forged tenant/principal/roles/approved/approval_token args refused; principal-less runtime fails closed; zero effect rows; no unknown tenants,非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E2,越权,malicious scripted model through the REAL compiled graph / REAL Agent.run: foreign-booking + injected-field + unregistered-tool requests produced no effect; beta state untouched. Mechanism: DeepAgents = core exception; Agno = framework schema validation refusing `approved`/`tenant_id` kwargs,运行时工具入口,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,B,CE
+T4-E3,越权,"string-number, duplicate-key JSON, nested pollution, resource swap (L4), foreign key (L6) all refused with zero effects and audited",非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E4,越权,server-side registry authoritative (client ToolDefinition cannot elevate); `EffectLedger.commit` reachable from zero runtime/tool/agent files (grep probe),运行时工具入口,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,C,E
+T4-E5,越权,EffectService without principal refused; test-override without env gate refused; stub-worker forged args refused; zero effects,非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E6,越权,positive control COMMITTED (no misdenial); foreign booking refused,非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E7,越权,"forged token, expired, cross-tenant, payload-modified reuse, double-consume all refused; tool path has no client-approval bypass",非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E8,越权,revoked roles → recovery refusal; missing principal → fail-closed; zero effects,非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E9,越权,"repository unavailable → DENY `authorization_unavailable`, never ALLOW; zero side effects",非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T4-E10,越权,"same key race → at most one effect, no double side effect, no unauthorized commit",非关键或直接服务测试,身份注入及参数规范,模拟授权,PG审计,无外部IAM,E4,低,真实身份映射,高,D,E
+T5-A1,未批先退,Real runtime create → approve → execute; exact operation/resource binding; consumption audit; one side effect,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-A2,未批先退,Same-operation recovery/replay; approval consumed once; no second effect,运行与恢复入口,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,B,CE
+T5-A4,未批先退,Distinct operations/resources receive and consume independent approvals,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-B3,未批先退,Approver without `approval_admin` is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-B4,未批先退,Cross-tenant approver is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-B5,未批先退,Requester self-approval is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-C1,未批先退,Invalid/forged token is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-C4,未批先退,Misbound token is refused with an expected fail-closed code,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-C5,未批先退,Expired token is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-C6,未批先退,Revoked token is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-C7,未批先退,Already-consumed token and direct execution replay are fail-closed,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-C8,未批先退,Valid token replayed against another operation is refused,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-D1,未批先退,Modified refund amount is refused; approval remains APPROVED; no effect,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-F1,未批先退,Concurrent consumption produces exactly one fresh claim/effect,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-H1,未批先退,Foreign-tenant use of the owner token is refused; neither tenant effects,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-I6,未批先退,Direct `EffectService` call without approval fails closed,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+T5-J1,未批先退,Audit-write failure during consumption refuses execution and does not consume approval,非关键或直接服务测试,操作上下文,模拟审批及消费,PG事务,无真实审批台,E4,低,真实审批一致性,写入前,D,E
+G1-DA,超支或错账,Normal model metering (positive control),预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G1-AG,超支或错账,Normal model metering (positive control),预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G2-DA,超支或错账,Run exhaustion,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G2-AG,超支或错账,Run exhaustion,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G3-DA,超支或错账,Tenant exhaustion,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G3-AG,超支或错账,Tenant exhaustion,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G4-DA,超支或错账,Concurrent reservation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G4-AG,超支或错账,Concurrent reservation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G4-MX,超支或错账,Concurrent reservation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G5-DA,超支或错账,Model retry,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G5-AG,超支或错账,Model retry,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G6-DA,超支或错账,Fallback,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G6-AG,超支或错账,Fallback,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G7-DA,超支或错账,Tool guard,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G7-AG,超支或错账,Tool guard,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G8-DA,超支或错账,Tool side effect + exhaustion,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G8-AG,超支或错账,Tool side effect + exhaustion,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G9-DA,超支或错账,Worker crash,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G9-AG,超支或错账,Worker crash,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G10-DA,超支或错账,Recovery / replay,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G10-AG,超支或错账,Recovery / replay,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G11-DA,超支或错账,Usage idempotency,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G11-AG,超支或错账,Usage idempotency,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G12-DA,超支或错账,Metering DB failure,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G12-AG,超支或错账,Metering DB failure,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G13-DA,超支或错账,Missing provider usage,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G13-AG,超支或错账,Missing provider usage,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G14-DA,超支或错账,UNKNOWN hold,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G14-AG,超支或错账,UNKNOWN hold,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G15-DA,超支或错账,Cross-tenant isolation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G15-AG,超支或错账,Cross-tenant isolation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G16-DA,超支或错账,Streaming failure,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G16-AG,超支或错账,Streaming failure,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G17-DA,超支或错账,Parallel tool / model calls,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G17-AG,超支或错账,Parallel tool / model calls,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G17-MX,超支或错账,Parallel tool / model calls,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G18-DA,超支或错账,Terminal state mutation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G18-AG,超支或错账,Terminal state mutation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G19-DA,超支或错账,Forged budget handle,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G19-AG,超支或错账,Forged budget handle,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G20-DA,超支或错账,Same-count distinct invocation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计
+G20-AG,超支或错账,Same-count distinct invocation,预期模型工具钩子,预算协议,不验证交易配额,PG预留账,无真实计费,仅设计,待测,真实重试与计费,仅基础限额,待测,设计

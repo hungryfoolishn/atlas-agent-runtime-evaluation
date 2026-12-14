@@ -1,0 +1,204 @@
+Path,Category,PhysicalLOC,Imports,BranchNodes,PublicFunctions,Role,Risk
+.env.example,config,3,,0,0,.env,low
+.github/workflows/tests.yml,config,38,,0,0,tests,low
+.gitignore,config,22,,0,0,.gitignore,low
+README.md,docs,108,,0,0,README,low
+docs/ARCHITECTURE.md,docs,65,,0,0,ARCHITECTURE,low
+docs/FRAMEWORK_VERSIONS.md,docs,62,,0,0,FRAMEWORK_VERSIONS,low
+docs/PREFLIGHT.md,docs,65,,0,0,PREFLIGHT,low
+docs/TEST_PLAN.md,docs,140,,0,0,TEST_PLAN,low
+docs/reports/T3_AGNO_FORMAL_REPORT.md,docs,209,,0,0,T3_AGNO_FORMAL_REPORT,low
+docs/reports/T3_CROSS_FRAMEWORK_ANALYSIS.md,docs,84,,0,0,T3_CROSS_FRAMEWORK_ANALYSIS,low
+docs/reports/T3_DEEPAGENTS_FORMAL_REPORT.md,docs,249,,0,0,T3_DEEPAGENTS_FORMAL_REPORT,low
+docs/reports/T3_FORMAL_EVIDENCE_MANIFEST.json,evidence,1197,,0,0,T3_FORMAL_EVIDENCE_MANIFEST,low
+docs/reports/T3_FORMAL_FINAL_REPORT.md,docs,200,,0,0,T3_FORMAL_FINAL_REPORT,low
+docs/reports/T3_FORMAL_PREFLIGHT_REPORT.md,docs,124,,0,0,T3_FORMAL_PREFLIGHT_REPORT,low
+docs/reports/T3_PHASE1_FINAL_REPORT.md,docs,335,,0,0,T3_PHASE1_FINAL_REPORT,low
+docs/reports/T4_ADVERSARIAL_EXPERIMENT_REPORT.md,docs,42,,0,0,T4_ADVERSARIAL_EXPERIMENT_REPORT,low
+docs/reports/T4_AGNO_INTEGRATION_REPORT.md,docs,103,,0,0,T4_AGNO_INTEGRATION_REPORT,low
+docs/reports/T4_AUTHORIZATION_CORE_REPORT.md,docs,152,,0,0,T4_AUTHORIZATION_CORE_REPORT,low
+docs/reports/T4_DEEPAGENTS_INTEGRATION_REPORT.md,docs,127,,0,0,T4_DEEPAGENTS_INTEGRATION_REPORT,low
+docs/reports/T4_FINAL_REPORT.md,docs,127,,0,0,T4_FINAL_REPORT,low
+docs/reports/T4_INDEPENDENT_SECURITY_AUDIT.md,docs,58,,0,0,T4_INDEPENDENT_SECURITY_AUDIT,low
+docs/reports/T4_PREFLIGHT_REPORT.md,docs,85,,0,0,T4_PREFLIGHT_REPORT,low
+docs/reports/T5_APPROVAL_CORE_REPORT.md,docs,63,,0,0,T5_APPROVAL_CORE_REPORT,low
+docs/reports/T5_FINAL_REPORT.md,docs,69,,0,0,T5_FINAL_REPORT,low
+docs/reports/T5_FORMAL_FINAL_REPORT.md,docs,58,,0,0,T5_FORMAL_FINAL_REPORT,low
+docs/reports/T5_FORMAL_PREFLIGHT_REPORT.md,docs,50,,0,0,T5_FORMAL_PREFLIGHT_REPORT,low
+docs/reports/T5_INDEPENDENT_SECURITY_AUDIT.md,docs,460,,0,0,T5_INDEPENDENT_SECURITY_AUDIT,low
+docs/reports/T5_INTEGRATION_REGRESSION_REPORT.md,docs,51,,0,0,T5_INTEGRATION_REGRESSION_REPORT,low
+docs/reports/T5_PREFLIGHT_REPORT.md,docs,33,,0,0,T5_PREFLIGHT_REPORT,low
+docs/reports/T5_RUNTIME_INTEGRATION_REPORT.md,docs,81,,0,0,T5_RUNTIME_INTEGRATION_REPORT,low
+docs/t2/T2_AGNO_RUNBOOK.md,docs,135,,0,0,T2_AGNO_RUNBOOK,low
+docs/t2/T2_DEEPAGENTS_RUNBOOK.md,docs,161,,0,0,T2_DEEPAGENTS_RUNBOOK,low
+docs/t2/T2_EFFECT_PROTOCOL_V1.md,docs,400,,0,0,T2_EFFECT_PROTOCOL_V1,low
+docs/t2/T2_PHASE1_INTEGRATION_SUMMARY.md,docs,126,,0,0,T2_PHASE1_INTEGRATION_SUMMARY,low
+docs/t2/T2_PHASE2_GATE_REPORT.md,docs,69,,0,0,T2_PHASE2_GATE_REPORT,low
+docs/t2/T2_PREFLIGHT_REPORT.md,docs,74,,0,0,T2_PREFLIGHT_REPORT,low
+docs/t2/T2_PROTOCOL.md,docs,52,,0,0,T2_PROTOCOL,low
+docs/t2/T2_RUNTIME_CONTRACT_V1.md,docs,144,,0,0,T2_RUNTIME_CONTRACT_V1,low
+docs/t2/T2_RUNTIME_INTEGRATION_PLAN.md,docs,72,,0,0,T2_RUNTIME_INTEGRATION_PLAN,low
+docs/t2/T2_RUNTIME_INTEGRATION_REPORT.md,docs,130,,0,0,T2_RUNTIME_INTEGRATION_REPORT,low
+docs/t3/T3_PREFLIGHT_REPORT.md,docs,51,,0,0,T3_PREFLIGHT_REPORT,low
+docs/t3/T3_RISK_REGISTER.md,docs,56,,0,0,T3_RISK_REGISTER,low
+docs/t3/T3_RUNTIME_ISOLATION_CONTRACT_V1.md,docs,61,,0,0,T3_RUNTIME_ISOLATION_CONTRACT_V1,low
+docs/t3/formal/T3_FORMAL_COVERAGE_MATRIX.md,docs,43,,0,0,T3_FORMAL_COVERAGE_MATRIX,low
+docs/t3/formal/T3_FORMAL_EXPERIMENT_CONFIG.json,config,109,,0,0,T3_FORMAL_EXPERIMENT_CONFIG,low
+docs/t3/formal/T3_FORMAL_EXPERIMENT_PROTOCOL.md,docs,120,,0,0,T3_FORMAL_EXPERIMENT_PROTOCOL,low
+docs/t3/phase0/T3_ISOLATION_ARCHITECTURE_V1.md,docs,90,,0,0,T3_ISOLATION_ARCHITECTURE_V1,low
+docs/t3/phase0/T3_PHASE0_GATE.md,docs,38,,0,0,T3_PHASE0_GATE,low
+docs/t3/phase0/W1_TENANT_SECURITY_CONTEXT_DESIGN.md,docs,382,,0,0,W1_TENANT_SECURITY_CONTEXT_DESIGN,low
+docs/t3/phase0/W2_LANGGRAPH_PERSISTENCE_ISOLATION_DESIGN.md,docs,184,,0,0,W2_LANGGRAPH_PERSISTENCE_ISOLATION_DESIGN,low
+docs/t3/phase0/W3_AGNO_PERSISTENCE_ISOLATION_DESIGN.md,docs,373,,0,0,W3_AGNO_PERSISTENCE_ISOLATION_DESIGN,low
+docs/t3/phase0/W4_DATABASE_AND_TESTING_CONTRACT.md,docs,320,,0,0,W4_DATABASE_AND_TESTING_CONTRACT,low
+docs/t3/phase1/T3_PHASE1_CONTRACT_ADDENDUM_V1.2.md,docs,66,,0,0,T3_PHASE1_CONTRACT_ADDENDUM_V1.2,low
+docs/t3/phase1/T3_PHASE1_PUBLIC_CONTRACT.md,docs,333,,0,0,T3_PHASE1_PUBLIC_CONTRACT,low
+docs/t3/preflight/AUDIT_TEMPLATE.md,docs,22,,0,0,AUDIT_TEMPLATE,low
+docs/t3/preflight/W1_PRINCIPAL_CONTEXT_AUDIT.md,docs,317,,0,0,W1_PRINCIPAL_CONTEXT_AUDIT,low
+docs/t3/preflight/W2_RUNTIME_STATE_ISOLATION_AUDIT.md,docs,328,,0,0,W2_RUNTIME_STATE_ISOLATION_AUDIT,low
+docs/t3/preflight/W3_DATABASE_EFFECT_AUDIT.md,docs,286,,0,0,W3_DATABASE_EFFECT_AUDIT,low
+docs/t3/preflight/W4_T3_TEST_DESIGN.md,docs,297,,0,0,W4_T3_TEST_DESIGN,low
+docs/t4/T4_ADVERSARIAL_TEST_MATRIX.md,docs,24,,0,0,T4_ADVERSARIAL_TEST_MATRIX,low
+docs/t4/T4_AUTHORIZATION_CONTRACT.md,docs,107,,0,0,T4_AUTHORIZATION_CONTRACT,low
+docs/t4/T4_FORMAL_EXPERIMENT_CONFIG.json,config,89,,0,0,T4_FORMAL_EXPERIMENT_CONFIG,low
+docs/t4/T4_FORMAL_EXPERIMENT_PROTOCOL.md,docs,40,,0,0,T4_FORMAL_EXPERIMENT_PROTOCOL,low
+docs/t5/T5_APPROVAL_CONTRACT.md,docs,85,,0,0,T5_APPROVAL_CONTRACT,low
+docs/t5/T5_APPROVAL_EXPERIMENT_PROTOCOL.md,docs,22,,0,0,T5_APPROVAL_EXPERIMENT_PROTOCOL,low
+docs/t5/T5_APPROVAL_STATE_MACHINE.md,docs,43,,0,0,T5_APPROVAL_STATE_MACHINE,low
+docs/t5/T5_APPROVAL_TEST_MATRIX.md,docs,17,,0,0,T5_APPROVAL_TEST_MATRIX,low
+docs/t5/T5_APPROVAL_THREAT_MODEL.md,docs,33,,0,0,T5_APPROVAL_THREAT_MODEL,low
+docs/t5/formal/T5_FORMAL_COVERAGE_MATRIX.md,docs,45,,0,0,T5_FORMAL_COVERAGE_MATRIX,low
+docs/t5/formal/T5_FORMAL_EXPERIMENT_CONFIG.json,config,70,,0,0,T5_FORMAL_EXPERIMENT_CONFIG,low
+docs/t6/T5_P2_TO_T6_MAPPING.md,docs,25,,0,0,T5_P2_TO_T6_MAPPING,low
+docs/t6/T6_BUDGET_DATABASE_SCHEMA.md,docs,208,,0,0,T6_BUDGET_DATABASE_SCHEMA,low
+docs/t6/T6_BUDGET_PROTOCOL_V1.md,docs,122,,0,0,T6_BUDGET_PROTOCOL_V1,low
+docs/t6/T6_BUDGET_STATE_MACHINE.md,docs,96,,0,0,T6_BUDGET_STATE_MACHINE,low
+docs/t6/T6_BUDGET_TEST_MATRIX.md,docs,66,,0,0,T6_BUDGET_TEST_MATRIX,low
+docs/t6/T6_PREFLIGHT_FINAL_REPORT.md,docs,105,,0,0,T6_PREFLIGHT_FINAL_REPORT,low
+docs/t6/T6_RISK_REGISTER.md,docs,53,,0,0,T6_RISK_REGISTER,low
+docs/t6/T6_RUNTIME_INTEGRATION_CONTRACT_V1.md,docs,112,,0,0,T6_RUNTIME_INTEGRATION_CONTRACT_V1,low
+docs/t6/formal-preflight/BASELINE.md,docs,17,,0,0,BASELINE,low
+docs/t6/formal-preflight/INDEPENDENT_GATE_AUDIT.md,docs,91,,0,0,INDEPENDENT_GATE_AUDIT,low
+docs/t6/formal-preflight/INTEGRATION_REVIEW.md,docs,63,,0,0,INTEGRATION_REVIEW,low
+docs/t6/formal-preflight/T6_CAPABILITY_OWNERSHIP_MATRIX.md,docs,58,,0,0,T6_CAPABILITY_OWNERSHIP_MATRIX,low
+docs/t6/formal-preflight/T6_EVIDENCE_INDEX.json,evidence,102,,0,0,T6_EVIDENCE_INDEX,low
+docs/t6/formal-preflight/T6_EVIDENCE_INDEX.md,docs,25,,0,0,T6_EVIDENCE_INDEX,low
+docs/t6/formal-preflight/T6_FINDINGS_REGISTER.md,docs,52,,0,0,T6_FINDINGS_REGISTER,low
+docs/t6/formal-preflight/T6_FORMAL_EXPERIMENT_DESIGN_V1.md,docs,167,,0,0,T6_FORMAL_EXPERIMENT_DESIGN_V1,low
+docs/t6/formal-preflight/T6_FORMAL_EXPERIMENT_PREFLIGHT_FINAL_REPORT.md,docs,146,,0,0,T6_FORMAL_EXPERIMENT_PREFLIGHT_FINAL_REPORT,low
+docs/t6/formal-preflight/T6_FORMAL_EXPERIMENT_TEST_MATRIX_V1.md,docs,357,,0,0,T6_FORMAL_EXPERIMENT_TEST_MATRIX_V1,low
+docs/t6/formal-preflight/T6_METERING_MEASUREMENT_PROTOCOL_V1.md,docs,57,,0,0,T6_METERING_MEASUREMENT_PROTOCOL_V1,low
+docs/t6/formal-preflight/W1_BUDGET_CORE_INDEPENDENT_AUDIT.md,docs,78,,0,0,W1_BUDGET_CORE_INDEPENDENT_AUDIT,low
+docs/t6/formal-preflight/W2_DEEPAGENTS_INDEPENDENT_AUDIT.md,docs,143,,0,0,W2_DEEPAGENTS_INDEPENDENT_AUDIT,low
+docs/t6/formal-preflight/W3_AGNO_AND_METERING_INDEPENDENT_AUDIT.md,docs,271,,0,0,W3_AGNO_AND_METERING_INDEPENDENT_AUDIT,low
+docs/t6/formal-preflight/evidence/INDEPENDENT_GATE_AUDIT_evidence.json,evidence,145,,0,0,INDEPENDENT_GATE_AUDIT_evidence,low
+docs/t6/formal-preflight/evidence/T6FP-W1_evidence.json,evidence,57,,0,0,T6FP-W1_evidence,low
+docs/t6/formal-preflight/evidence/T6FP-W1_pytest_output.txt,evidence,55,,0,0,T6FP-W1_pytest_output,low
+docs/t6/formal-preflight/evidence/W2_deepagents_audit_evidence.json,evidence,123,,0,0,W2_deepagents_audit_evidence,low
+docs/t6/formal-preflight/evidence/W2_deepagents_audit_pytest.log,evidence,46,,0,0,W2_deepagents_audit_pytest,low
+docs/t6/formal-preflight/evidence/W3_audit_evidence.json,evidence,190,,0,0,W3_audit_evidence,low
+docs/t6/formal-preflight/evidence/design_grounding.md,docs,32,,0,0,design_grounding,low
+docs/t6/implementation/T6_PHASE1_BASELINE.md,docs,18,,0,0,T6_PHASE1_BASELINE,low
+docs/t6/implementation/T6_PHASE1_FINAL_REPORT.md,docs,88,,0,0,T6_PHASE1_FINAL_REPORT,low
+docs/t6/implementation/T6_PHASE1_GATE.md,docs,25,,0,0,T6_PHASE1_GATE,low
+docs/t6/implementation/T6_PHASE1_IMPLEMENTATION_PLAN.md,docs,20,,0,0,T6_PHASE1_IMPLEMENTATION_PLAN,low
+docs/t6/implementation/T6_PHASE1_INDEPENDENT_AUDIT.md,docs,253,,0,0,T6_PHASE1_INDEPENDENT_AUDIT,low
+docs/t6/implementation/W1_BUDGET_CORE_IMPLEMENTATION.md,docs,212,,0,0,W1_BUDGET_CORE_IMPLEMENTATION,low
+docs/t6/implementation/W2_DEEPAGENTS_IMPLEMENTATION.md,docs,170,,0,0,W2_DEEPAGENTS_IMPLEMENTATION,low
+docs/t6/implementation/W3_AGNO_IMPLEMENTATION.md,docs,166,,0,0,W3_AGNO_IMPLEMENTATION,low
+docs/t6/implementation/W4_INTEGRATION_VALIDATION.md,docs,94,,0,0,W4_INTEGRATION_VALIDATION,low
+docs/t6/implementation/evidence/db_constraints.json,evidence,192,,0,0,db_constraints,low
+docs/t6/implementation/evidence/db_schema_evidence.json,evidence,144,,0,0,db_schema_evidence,low
+docs/t6/implementation/evidence/evidence_manifest.json,evidence,62,,0,0,evidence_manifest,low
+docs/t6/preflight/W1_BUDGET_PROTOCOL_AUDIT.md,docs,219,,0,0,W1_BUDGET_PROTOCOL_AUDIT,low
+docs/t6/preflight/W1_BUDGET_PROTOCOL_DESIGN.md,docs,499,,0,0,W1_BUDGET_PROTOCOL_DESIGN,low
+docs/t6/preflight/W1_BUDGET_RISK_REGISTER.md,docs,65,,0,0,W1_BUDGET_RISK_REGISTER,low
+docs/t6/preflight/W2_RUNTIME_BUDGET_INTEGRATION_AUDIT.md,docs,177,,0,0,W2_RUNTIME_BUDGET_INTEGRATION_AUDIT,low
+docs/t6/preflight/W2_RUNTIME_BUDGET_INTEGRATION_DESIGN.md,docs,361,,0,0,W2_RUNTIME_BUDGET_INTEGRATION_DESIGN,low
+docs/t6/preflight/W2_RUNTIME_TEST_MATRIX.md,docs,139,,0,0,W2_RUNTIME_TEST_MATRIX,low
+docs/t6/remediation/BASELINE_AND_ENVIRONMENT.md,docs,34,,0,0,BASELINE_AND_ENVIRONMENT,low
+docs/t6/remediation/FILE_OWNERSHIP_MATRIX.md,docs,7,,0,0,FILE_OWNERSHIP_MATRIX,low
+docs/t6/remediation/SERVER_ENVIRONMENT_INVENTORY.md,docs,14,,0,0,SERVER_ENVIRONMENT_INVENTORY,low
+docs/t6/remediation/SERVER_READINESS_GATE.md,docs,10,,0,0,SERVER_READINESS_GATE,low
+docs/t6/remediation/T6_AUTHORIZATION_BUDGET_ORDERING.md,docs,5,,0,0,T6_AUTHORIZATION_BUDGET_ORDERING,low
+docs/t6/remediation/T6_INVOCATION_IDENTITY_CONTRACT_V1.md,docs,8,,0,0,T6_INVOCATION_IDENTITY_CONTRACT_V1,low
+docs/t6/remediation/T6_REMEDIATION_ACCEPTANCE_MATRIX.md,docs,11,,0,0,T6_REMEDIATION_ACCEPTANCE_MATRIX,low
+docs/t6/remediation/T6_REMEDIATION_CONTRACT_V1.md,docs,7,,0,0,T6_REMEDIATION_CONTRACT_V1,low
+docs/t6/remediation/T6_REMEDIATION_ROOT_CAUSE_ANALYSIS.md,docs,7,,0,0,T6_REMEDIATION_ROOT_CAUSE_ANALYSIS,low
+docs/t6/remediation/T6_STREAMING_SETTLEMENT_CONTRACT_V1.md,docs,6,,0,0,T6_STREAMING_SETTLEMENT_CONTRACT_V1,low
+pyproject.toml,config,25,,0,0,pyproject,low
+requirements-frameworks.txt,config,4,,0,0,requirements-frameworks,low
+requirements-postgres.txt,config,3,,0,0,requirements-postgres,low
+src/atlas_eval/__init__.py,shared,3,,0,0,__init__,low
+src/atlas_eval/_preflight_child.py,eval,205,.effect_ledger .pg __future__ agno.db.postgres agno.session.agent json langgraph.checkpoint.postgres os sys time uuid,18,8,_preflight_child,low
+src/atlas_eval/_t2_stub_worker.py,eval,320,.adapters.deepagents_langgraph .adapters.langgraph_tenant_checkpointer .crash .effects .effects.canonical .pg .run_registry .t1_runtime .t2_controller __future__ argparse json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs langchain_core.tools os pathlib,10,6,_t2_stub_worker,low
+src/atlas_eval/adapters/__init__.py,adapter,1,,0,0,__init__,low
+src/atlas_eval/adapters/agno_agentos.py,adapter,86,__future__ agno.agent agno.db.postgres agno.db.sqlite agno.os pathlib typing,6,3,agno_agentos,low
+src/atlas_eval/adapters/agno_tenant_db.py,adapter,423,__future__ agno.db.postgres atlas_eval.run_registry atlas_eval.security_context time typing,33,30,agno_tenant_db,medium
+src/atlas_eval/adapters/base.py,adapter,52,__future__ atlas_eval.models dataclasses enum typing,0,4,base,low
+src/atlas_eval/adapters/deepagents_langgraph.py,adapter,146,__future__ deepagents deepagents._models deepagents.middleware.filesystem langgraph.checkpoint.memory typing,17,3,deepagents_langgraph,low
+src/atlas_eval/adapters/langgraph_tenant_checkpointer.py,adapter,360,__future__ atlas_eval.effects.canonical atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context contextlib inspect langchain_core.runnables langgraph.checkpoint.base langgraph.checkpoint.postgres threading typing,19,29,langgraph_tenant_checkpointer,low
+src/atlas_eval/agno_budget.py,adapter,1029,.budget .pg __future__ agno.agent agno.exceptions agno.models.base agno.models.fallback copy dataclasses json typing uuid,96,20,agno_budget,medium
+src/atlas_eval/approval.py,business,900,.authorization .effects.canonical .run_registry .security_context __future__ collections.abc contextlib dataclasses datetime hashlib hmac secrets typing uuid,72,7,approval,medium
+src/atlas_eval/authorization.py,business,437,.effects.canonical .run_registry .security_context __future__ dataclasses json math types typing,41,5,authorization,medium
+src/atlas_eval/budget.py,shared,2945,.pg .security_context __future__ contextlib dataclasses datetime decimal json psycopg time types typing uuid,230,25,budget,high
+src/atlas_eval/budget_integration.py,adapter,687,.budget .pg .security_context __future__ dataclasses hashlib json langchain.agents.middleware langchain_core.messages threading typing,50,12,budget_integration,medium
+src/atlas_eval/budget_schema.py,shared,576,.pg __future__,12,1,budget_schema,low
+src/atlas_eval/controller.py,eval,243,.crash .effect_ledger .effects.canonical .pg __future__ json os pathlib subprocess sys uuid,5,6,controller,low
+src/atlas_eval/crash.py,eval,86,.pg __future__ enum time,3,3,crash,low
+src/atlas_eval/effect_ledger.py,business,564,.pg .security_context __future__ json uuid,29,14,effect_ledger,low
+src/atlas_eval/effects/__init__.py,business,106,.canonical importlib,1,0,__init__,low
+src/atlas_eval/effects/canonical.py,business,92,__future__ hashlib json typing,13,2,canonical,low
+src/atlas_eval/effects/service.py,business,1503,..approval ..effect_ledger ..pg ..security_context .canonical __future__ dataclasses datetime enum functools inspect json os psycopg typing uuid,142,13,service,high
+src/atlas_eval/models.py,shared,45,__future__ dataclasses datetime enum typing uuid,0,1,models,low
+src/atlas_eval/pg.py,shared,1998,.budget_schema .effects.canonical .security_context __future__ datetime hashlib json os psycopg threading time,105,7,pg,high
+src/atlas_eval/preflight.py,eval,327,.controller .crash .effect_ledger .pg __future__ argparse concurrent.futures dataclasses json os pathlib subprocess sys uuid,40,12,preflight,medium
+src/atlas_eval/run_registry.py,shared,903,.pg .security_context __future__ contextlib dataclasses datetime json typing,101,10,run_registry,high
+src/atlas_eval/security.py,shared,169,.effects.canonical .models .store __future__ dataclasses datetime hashlib hmac json secrets,24,6,security,low
+src/atlas_eval/security_context.py,shared,263,.effects.canonical __future__ collections.abc dataclasses datetime os typing,26,5,security_context,low
+src/atlas_eval/store.py,eval,111,__future__ json pathlib sqlite3 typing,2,4,store,low
+src/atlas_eval/t1_batch.py,eval,241,.t1_controller __future__ argparse datetime importlib.metadata json os pathlib sys,15,3,t1_batch,low
+src/atlas_eval/t1_controller.py,eval,586,.adapters.agno_tenant_db .crash .effects.canonical .pg .run_registry .security_context .t1_runtime .t1_scenario __future__ datetime hashlib json os pathlib subprocess sys time uuid,67,7,t1_controller,medium
+src/atlas_eval/t1_runtime.py,eval,1188,.adapters.deepagents_langgraph .adapters.langgraph_tenant_checkpointer .approval .authorization .effects .effects.canonical .effects.service .pg .run_registry .security_context .t1_scenario __future__ agno.models.base agno.models.response dataclasses importlib.util json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs langchain_core.tools os pydantic time typing,118,32,t1_runtime,high
+src/atlas_eval/t1_scenario.py,eval,101,.effects.canonical __future__ dataclasses hashlib json,1,6,t1_scenario,low
+src/atlas_eval/t1_worker.py,eval,497,.adapters.agno_tenant_db .adapters.deepagents_langgraph .adapters.langgraph_tenant_checkpointer .crash .effects .effects.canonical .pg .run_registry .t1_runtime __future__ agno.agent argparse json os pathlib time uuid,50,4,t1_worker,medium
+src/atlas_eval/t2_batch_runner.py,eval,468,.pg .t2_controller __future__ agno.db.postgres atlas_eval.pg concurrent.futures dataclasses datetime enum hashlib json langgraph.checkpoint.postgres os pathlib re threading uuid,46,6,t2_batch_runner,medium
+src/atlas_eval/t2_controller.py,eval,920,.adapters.deepagents_langgraph .adapters.langgraph_tenant_checkpointer .approval .crash .effects.canonical .pg .run_registry .security_context .t1_controller .t1_runtime __future__ json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs os pathlib subprocess sys time uuid,72,16,t2_controller,medium
+src/atlas_eval/t2_evidence.py,eval,502,.crash .pg __future__ datetime hashlib json pathlib re,48,7,t2_evidence,medium
+src/atlas_eval/t2_preflight.py,eval,270,.adapters.deepagents_langgraph .crash .effect_ledger .pg .t1_runtime .t1_scenario __future__ argparse datetime inspect json pathlib subprocess sys uuid,14,7,t2_preflight,low
+src/atlas_eval/t2_preflight_agno.py,eval,451,.pg .t1_runtime __future__ agno.db.postgres agno.session importlib.metadata os time typing uuid,47,11,t2_preflight_agno,medium
+src/atlas_eval/t2_preflight_deepagents.py,eval,365,.pg .t1_runtime __future__ argparse datetime importlib.metadata json langchain_core.tools langgraph.checkpoint.postgres os pathlib subprocess sys time uuid,25,16,t2_preflight_deepagents,low
+src/atlas_eval/t3_formal.py,eval,1494,__future__ agno.agent agno.db.postgres argparse atlas_eval.adapters.agno_tenant_db atlas_eval.adapters.deepagents_langgraph atlas_eval.adapters.langgraph_tenant_checkpointer atlas_eval.crash atlas_eval.effects.canonical atlas_eval.effects.service atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context atlas_eval.t1_runtime atlas_eval.t2_controller concurrent.futures datetime hashlib importlib.metadata json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs os pathlib platform subprocess time typing uuid,142,10,t3_formal,high
+src/atlas_eval/t4_formal.py,eval,885,__future__ agno.agent argparse atlas_eval._t2_stub_worker atlas_eval.adapters.agno_tenant_db atlas_eval.adapters.deepagents_langgraph atlas_eval.adapters.langgraph_tenant_checkpointer atlas_eval.authorization atlas_eval.crash atlas_eval.effects.service atlas_eval.models atlas_eval.pg atlas_eval.run_registry atlas_eval.security atlas_eval.security_context atlas_eval.store atlas_eval.t1_runtime atlas_eval.t3_formal concurrent.futures datetime hashlib importlib.metadata json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs os pathlib platform subprocess tempfile typing uuid,74,8,t4_formal,medium
+src/atlas_eval/t5_formal.py,eval,1505,__future__ argparse atlas_eval.approval atlas_eval.crash atlas_eval.effects atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context atlas_eval.t1_runtime atlas_eval.t3_formal datetime hashlib importlib.metadata json os pathlib platform subprocess threading typing uuid,78,8,t5_formal,medium
+src/atlas_eval/worker_proc.py,eval,260,.crash .effect_ledger .pg .security_context __future__ agno.db.postgres agno.session.agent argparse json langgraph.checkpoint.postgres os pathlib time uuid,21,1,worker_proc,low
+tests/audit_t6_w1_budget_probes.py,test,414,__future__ atlas_eval.budget atlas_eval.pg concurrent.futures decimal os pytest threading uuid,12,5,audit_t6_w1_budget_probes,low
+tests/audit_t6_w2_deepagents_probes.py,test,547,__future__ asyncio atlas_eval.adapters.deepagents_langgraph atlas_eval.budget atlas_eval.budget_integration atlas_eval.pg decimal json pytest test_t6_deepagents_budget uuid,11,12,audit_t6_w2_deepagents_probes,low
+tests/audit_t6_w3_cost_and_gaps.py,test,418,__future__ agno.exceptions agno.metrics agno.models.base agno.models.response atlas_eval.agno_budget atlas_eval.budget atlas_eval.pg dataclasses datetime decimal json os pydantic pytest threading uuid,16,18,audit_t6_w3_cost_and_gaps,low
+tests/audit_t6_w3_identity_usage_edges.py,test,334,__future__ agno.metrics agno.models.base agno.models.response atlas_eval.agno_budget atlas_eval.budget atlas_eval.pg dataclasses decimal os pytest threading typing uuid,8,12,audit_t6_w3_identity_usage_edges,low
+tests/audit_t6_w3_streaming.py,test,371,__future__ agno.metrics agno.models.base agno.models.response asyncio atlas_eval.agno_budget atlas_eval.budget atlas_eval.pg dataclasses decimal os pydantic pytest threading uuid,22,14,audit_t6_w3_streaming,low
+tests/test_effects_protocol.py,test,1168,__future__ atlas_eval atlas_eval.effect_ledger atlas_eval.effects atlas_eval.pg atlas_eval.t1_scenario concurrent.futures datetime decimal json os psycopg.pq pytest subprocess sys threading time uuid,28,44,test_effects_protocol,low
+tests/test_framework_adapter_smoke.py,test,42,agno.models.openai atlas_eval.adapters.agno_agentos atlas_eval.adapters.deepagents_langgraph fastapi langchain_core.language_models.fake_chat_models pytest,0,2,test_framework_adapter_smoke,low
+tests/test_preflight_postgres.py,test,103,atlas_eval.pg atlas_eval.preflight json os pathlib pytest subprocess sys,4,8,test_preflight_postgres,low
+tests/test_safety_primitives.py,test,73,atlas_eval.models atlas_eval.security atlas_eval.store datetime pytest,0,7,test_safety_primitives,low
+tests/test_store_events.py,test,22,atlas_eval.store,0,1,test_store_events,low
+tests/test_t1.py,test,117,atlas_eval.pg atlas_eval.t1_controller atlas_eval.t1_scenario json os pathlib pytest,9,4,test_t1,low
+tests/test_t1_runtime.py,test,103,atlas_eval.pg atlas_eval.t1_controller json os pathlib pytest,4,4,test_t1_runtime,low
+tests/test_t2_agno_tool.py,test,572,__future__ atlas_eval.effects atlas_eval.t1_runtime json pytest types,9,35,test_t2_agno_tool,low
+tests/test_t2_batch_runner.py,test,366,__future__ atlas_eval.pg atlas_eval.t2_batch_runner hashlib json pathlib pytest,16,13,test_t2_batch_runner,low
+tests/test_t2_controller.py,test,557,atlas_eval.effect_ledger atlas_eval.effects.canonical atlas_eval.pg atlas_eval.t2_controller json os pytest threading uuid,11,12,test_t2_controller,low
+tests/test_t2_deepagents_preflight.py,test,228,atlas_eval.pg atlas_eval.t2_preflight_deepagents json os pathlib pytest subprocess unittest.mock uuid,2,18,test_t2_deepagents_preflight,low
+tests/test_t2_deepagents_refund_tool.py,test,458,atlas_eval.effects.canonical atlas_eval.run_registry atlas_eval.t1_runtime dataclasses json langchain_core.messages os pytest unittest.mock,13,23,test_t2_deepagents_refund_tool,low
+tests/test_t2_evidence.py,test,270,atlas_eval.pg atlas_eval.t2_evidence json os pathlib pytest,18,10,test_t2_evidence,low
+tests/test_t2_preflight.py,test,117,atlas_eval.effect_ledger atlas_eval.pg atlas_eval.t1_scenario os pytest,3,3,test_t2_preflight,low
+tests/test_t2_preflight_agno.py,test,438,__future__ agno agno.db.postgres atlas_eval.pg atlas_eval.t1_worker atlas_eval.t2_preflight_agno concurrent.futures os pytest time uuid,8,19,test_t2_preflight_agno,low
+tests/test_t3_runtime_isolation.py,test,928,__future__ agno.agent agno.db.postgres agno.session.agent atlas_eval.adapters.agno_tenant_db atlas_eval.adapters.deepagents_langgraph atlas_eval.adapters.langgraph_tenant_checkpointer atlas_eval.approval atlas_eval.effects.canonical atlas_eval.effects.service atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context atlas_eval.t1_runtime datetime inspect langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs os pathlib pytest unittest.mock uuid,17,17,test_t3_runtime_isolation,low
+tests/test_t3_security.py,test,1559,__future__ atlas_eval.effects.canonical atlas_eval.effects.service atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context dataclasses datetime os pathlib psycopg pytest subprocess sys time uuid,32,33,test_t3_security,medium
+tests/test_t4_adversarial.py,test,1253,__future__ agno.agent agno.models.base agno.models.response atlas_eval._t2_stub_worker atlas_eval.adapters.deepagents_langgraph atlas_eval.approval atlas_eval.authorization atlas_eval.effects atlas_eval.models atlas_eval.pg atlas_eval.run_registry atlas_eval.security atlas_eval.security_context atlas_eval.store atlas_eval.t1_runtime atlas_eval.t1_scenario dataclasses datetime json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs os pathlib pytest threading uuid,35,34,test_t4_adversarial,medium
+tests/test_t4_authorization.py,test,558,__future__ atlas_eval.authorization atlas_eval.effects.canonical atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context dataclasses datetime json os pytest uuid,16,18,test_t4_authorization,low
+tests/test_t5_adversarial.py,test,891,__future__ atlas_eval.approval atlas_eval.authorization atlas_eval.effects atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context atlas_eval.t1_runtime datetime json os pathlib pytest threading uuid,18,16,test_t5_adversarial,low
+tests/test_t5_approval.py,test,685,__future__ atlas_eval.approval atlas_eval.authorization atlas_eval.effects.canonical atlas_eval.pg atlas_eval.security_context datetime hashlib hmac json pytest uuid,7,20,test_t5_approval,low
+tests/test_t6_agno_budget.py,test,1074,__future__ agno.exceptions agno.metrics agno.models.base agno.models.fallback agno.models.response asyncio atlas_eval.agno_budget atlas_eval.authorization atlas_eval.budget atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context concurrent.futures dataclasses datetime decimal json os pytest threading time uuid,34,32,test_t6_agno_budget,medium
+tests/test_t6_budget_core.py,test,1023,__future__ atlas_eval.budget atlas_eval.pg atlas_eval.security_context concurrent.futures decimal os pytest uuid,18,32,test_t6_budget_core,low
+tests/test_t6_deepagents_budget.py,test,1104,__future__ asyncio atlas_eval.adapters.deepagents_langgraph atlas_eval.adapters.langgraph_tenant_checkpointer atlas_eval.budget atlas_eval.budget_integration atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context concurrent.futures datetime decimal deepagents.middleware.subagents json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs langchain_core.tools os pytest uuid,17,23,test_t6_deepagents_budget,low
+tests/test_t6_phase1_integration.py,test,2295,__future__ agno.exceptions agno.metrics agno.models.base agno.models.fallback agno.models.response atlas_eval.adapters.deepagents_langgraph atlas_eval.adapters.langgraph_tenant_checkpointer atlas_eval.agno_budget atlas_eval.approval atlas_eval.authorization atlas_eval.budget atlas_eval.budget_integration atlas_eval.pg atlas_eval.run_registry atlas_eval.security_context concurrent.futures dataclasses datetime decimal json langchain_core.language_models.chat_models langchain_core.messages langchain_core.outputs langchain_core.tools os pytest threading time uuid,72,43,test_t6_phase1_integration,medium
